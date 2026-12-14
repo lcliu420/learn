@@ -1,0 +1,718 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第五章：JUC 并发工具</title><style>*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.75;color:#202124;background:#fff;margin:0}main{max-width:850px;margin:auto;padding:28px 24px 64px}h1{font-size:1.85rem;line-height:1.4;margin:1.5em 0 .6em}h2{font-size:1.4rem;line-height:1.4;margin:1.4em 0 .5em}h3{font-size:1.16rem}p{margin:.8em 0}hr{border:0;border-top:1px solid #ddd;margin:2em 0}pre{background:#f5f5f5;border:1px solid #e4e4e4;border-radius:10px;padding:14px;overflow:auto;line-height:1.5;tab-size:4}code{font-family:Consolas,monospace;font-size:.9em}p code,td code{background:#eee;border-radius:4px;padding:2px 4px}table{width:100%;border-collapse:collapse;margin:1.1em 0;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid #ddd}th{font-weight:700}figure,.card{border:1px solid #d6d6d6;border-radius:16px;margin:1.2em 0;padding:16px;break-inside:avoid}figure{display:block}figcaption,.caption{font-size:.85em;color:#666;margin-top:8px}svg{width:100%;height:auto;display:block}img{max-width:100%;height:auto}button{border:1px solid #ccc;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;background:white;color:#222}button.primary{background:#333;color:white}button:disabled{opacity:.4;cursor:default}input[type=checkbox],input[type=radio]{accent-color:#198779}label.check,label.option{display:block;padding:5px 0;cursor:pointer}label.check:has(input:checked){color:#777;text-decoration:line-through}.bartrack{height:8px;background:#eee;border-radius:6px;overflow:hidden}.barfill{height:100%;background:#159581;border-radius:6px}.flex{display:flex;align-items:center;gap:12px}.col2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.col3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tile{border:1px solid #ccc;border-radius:8px;padding:12px;text-align:center}.tile.blue{background:#3975c615;border-color:#3975c6}.tile.green{background:#15958115;border-color:#159581}.tile.gold{background:#bd873715;border-color:#bd8737}.tile.red{background:#c9545415;border-color:#c95454}.big{font-size:1.8em;font-weight:bold}.arrow{text-align:center;color:#777;font-size:1.4em;line-height:1.2}.controls{display:flex;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}.question{padding:12px 0;border-bottom:1px solid #ddd}.question .result{display:none}.good{color:#15836f}.bad{color:#bd4040}.note{font-size:.85em;color:#666;border-bottom:1px solid #ddd;padding-bottom:12px}.user{background:#e9f4fb;border-radius:18px;padding:16px;margin:0 0 24px auto;max-width:85%}.user img{display:block;width:250px;margin-bottom:12px}.rowbar{display:grid;grid-template-columns:135px 1fr 72px;gap:10px;align-items:center;margin:10px 0}.rowbar .bartrack{height:21px}.steptext{min-height:3em}.source{font-size:.8em;color:#666}.screenshot{display:block;width:420px;margin:auto}@media(max-width:520px){main{padding:15px}h1{font-size:1.5rem}.rowbar{grid-template-columns:100px 1fr 55px}.col3{grid-template-columns:1fr}figure,.card{padding:12px}}@media print{main{max-width:none;padding:0}button,.controls{display:none}body{font-size:11pt}pre{white-space:pre-wrap;word-break:break-word}h1,h2,h3{break-after:avoid}.card,figure{break-inside:avoid}}
+input[type=number],select{width:100%;font:inherit;padding:8px;border:1px solid #aaa;border-radius:7px;background:white;color:#222}.diagramrow{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin:9px 0}.diagramrow .tile{flex:1;min-width:75px}.diagramlabel{text-align:center;color:#666;font-size:.85em}.diagramarrow{color:#777;font-size:1.25em}.rowline{display:flex;gap:8px;align-items:center;margin:7px 0}.rowline .tile{flex:1;text-align:left}.tile{overflow-wrap:anywhere} .code-label{font-size:.85em;color:#666} .quizscore{font-size:1.3em;font-weight:700} .caption{line-height:1.5} @media print{input,select{border:none}}
+nav{position:sticky;top:0;background:white;border-bottom:1px solid #ddd;z-index:3;padding:8px;overflow:auto;white-space:nowrap}nav a{margin-right:12px;font-size:13px;color:#3975c6}h1{scroll-margin-top:60px}.cells{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.cell{flex:1;min-width:38px;border:1px solid #3975c6;background:#3975c615;border-radius:6px;padding:8px;text-align:center}.diagram{display:grid;gap:8px}.diagram .tile{overflow-wrap:anywhere}.card h3{margin-top:0}.status{min-height:48px}a{color:#2b64a4} @media print{nav,.controls,button{display:none}main{max-width:none}}</style></head><body><nav><a href="#s1">5.1</a><a href="#s2">5.2</a><a href="#s3">5.3</a><a href="#s4">5.4</a><a href="#s5">5.5</a><a href="#s6">5.6</a><a href="#s7">5.7</a><a href="#s8">5.8</a><a href="#s9">5.9</a><a href="#s10">5.10</a></nav><main><h1>第五章：JUC 并发工具</h1>
+<p>前四章我们已经学习了 Java 并发编程中最重要的基础知识和底层原理。从第五章开始，我们将逐渐从<strong>原理理解转向实际开发应用</strong>。Java 已经利用 synchronized、volatile、CAS、AQS 等机制封装了大量并发工具，让我们不必每次都从头实现线程安全、线程通信和资源管理。</p>
+<p>本章主要参考小林 coding v2.0 的 Java 并发篇和 Java 集合篇。ConcurrentHashMap、ThreadLocalMap 以及内存泄漏是资料中特别强调的面试重点。API、边界条件和源码细节为教学补充，以 JDK 8 经典实现和 JDK 21 API 为主要参考。</p>
+<figure><h3>第五章 · JUC 并发工具知识地图</h3><div class="diagram"><div class="tile blue"><b>5.1 JUC 包的整体结构</b><br><small>建立工具体系</small></div><div class="tile blue"><b>5.2 ConcurrentHashMap</b><br><small>线程安全的 Map</small></div><div class="tile blue"><b>5.3 CopyOnWriteArrayList</b><br><small>写时复制</small></div><div class="tile blue"><b>5.4 BlockingQueue</b><br><small>阻塞队列</small></div><div class="tile green"><b>5.5 CountDownLatch</b><br><small>等待多个任务完成</small></div><div class="tile green"><b>5.6 CyclicBarrier</b><br><small>多个线程相互等待</small></div><div class="tile green"><b>5.7 Semaphore</b><br><small>限制并发访问数量</small></div><div class="tile green"><b>5.8 ReentrantReadWriteLock</b><br><small>读写锁及锁降级</small></div><div class="tile gold"><b>5.9 ThreadLocal</b><br><small>线程局部变量</small></div><div class="tile gold"><b>5.10 ThreadLocalMap</b><br><small>底层原理与内存泄漏</small></div></div></figure>
+<h1 id="s1">5.1 JUC 包的整体结构</h1>
+<p>JUC 是 <code>java.util.concurrent</code> 的简称，于 Java 5 引入。它提供已经封装好的线程安全集合、原子类、锁、线程池以及线程协作工具。</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>代表工具</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>并发集合</td>
+<td>ConcurrentHashMap、CopyOnWriteArrayList、BlockingQueue</td>
+<td>安全地共享数据</td>
+</tr>
+<tr>
+<td>原子类 atomic</td>
+<td>AtomicInteger、AtomicReference、LongAdder</td>
+<td>原子更新数据</td>
+</tr>
+<tr>
+<td>锁机制 locks</td>
+<td>ReentrantLock、AQS、Condition、读写锁</td>
+<td>控制资源访问</td>
+</tr>
+<tr>
+<td>线程协作工具</td>
+<td>CountDownLatch、CyclicBarrier、Semaphore</td>
+<td>协调线程执行关系</td>
+</tr>
+<tr>
+<td>线程池与异步任务</td>
+<td>ThreadPoolExecutor、Future、CompletableFuture</td>
+<td>管理线程与任务</td>
+</tr>
+</tbody>
+</table>
+<p>ThreadLocal 实际属于 <code>java.lang</code>，并不属于 JUC。为了方便学习线程隔离机制，我们将它安排在本章。</p>
+<h1 id="s2">5.2 ConcurrentHashMap（非常重要）</h1>
+<h2>5.2.1 为什么需要 ConcurrentHashMap？</h2>
+<p>HashMap 本身不是线程安全的。多个线程同时修改同一个 HashMap，可能出现数据覆盖、丢失更新以及内部结构不一致等问题。</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>实现思想</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hashtable</td>
+<td>对许多方法使用 synchronized</td>
+</tr>
+<tr>
+<td>Collections.synchronizedMap()</td>
+<td>使用同步包装器保护 Map</td>
+</tr>
+<tr>
+<td>ConcurrentHashMap</td>
+<td>更加细粒度的并发控制机制</td>
+</tr>
+</tbody>
+</table>
+<h2>5.2.2 JDK 1.7 的底层实现：分段锁</h2>
+<p><strong>Segment 数组 + HashEntry 数组 + 链表。</strong> 每个 Segment 继承 ReentrantLock，相当于一个具有独立锁的小型哈希表。线程对不同 Segment 的写操作可以并发进行。这种将共享资源拆成多个部分、分别加锁的思想就是分段锁。</p>
+<figure><h3>JDK 1.7 ConcurrentHashMap</h3><div class="tile blue">ConcurrentHashMap</div><div class="arrow">↓</div><div class="col3"><div class="tile blue"><b>Segment 0</b><br>独立 ReentrantLock<br><br>桶 0 → Entry<br>桶 1<br>桶 2 → Entry</div><div class="tile blue"><b>Segment 1</b><br>独立 ReentrantLock<br><br>桶 0 → Entry<br>桶 1<br>桶 2 → Entry</div><div class="tile blue"><b>Segment 2</b><br>独立 ReentrantLock<br><br>桶 0 → Entry<br>桶 1<br>桶 2 → Entry</div></div><figcaption>不同 Segment 各自加锁。</figcaption></figure>
+<h2>5.2.3 JDK 1.8 的底层实现：CAS + synchronized</h2>
+<p>JDK 1.8 不再以 Segment 作为主要的存储和加锁结构，而是使用 <strong>Node 数组 + 链表 + 红黑树</strong>。线程安全主要通过 volatile、CAS、synchronized 等机制实现。</p>
+<figure><h3>JDK 1.8 ConcurrentHashMap</h3><div class="diagram"><div class="col2"><div class="tile blue">桶 0</div><div class="tile green">空桶：CAS 插入</div></div><div class="col2"><div class="tile blue">桶 1</div><div class="tile green">头节点 → Node → Node：synchronized</div></div><div class="col2"><div class="tile blue">桶 2</div><div class="tile green">TreeBin：红黑树</div></div><div class="col2"><div class="tile blue">桶 3</div><div class="tile green">空桶</div></div></div><div class="diagram"><div class="tile blue">计算 hash、初始化 table</div><div class="arrow">↓</div><div class="tile blue">定位桶</div><div class="arrow">↓</div><div class="tile blue">空桶 CAS / 非空桶 synchronized</div><div class="arrow">↓</div><div class="tile green">必要时树化或扩容</div></div><figcaption>简化结构与 put 流程。</figcaption></figure>
+<p>put() 的简化执行流程：计算 hash → 检查 table，必要时初始化 → 定位桶 → 空桶使用 CAS 尝试插入；普通非空桶使用 synchronized 检查并更新节点 → 必要时树化、更新计数或扩容。CAS 失败需要重新尝试；发现扩容转发节点还可能协助扩容。</p>
+<p>空桶插入只需要一次原子的条件更新；非空桶中的链表结构调整等操作相对复杂，需要同步保护。乐观并发控制和悲观锁可以结合使用。</p>
+<h2>5.2.4 JDK 1.7 与 JDK 1.8 的区别</h2>
+<table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>JDK 1.7</th>
+<th>JDK 1.8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>底层结构</td>
+<td>Segment、HashEntry、链表</td>
+<td>Node 数组、链表、红黑树</td>
+</tr>
+<tr>
+<td>主要锁机制</td>
+<td>ReentrantLock 分段锁</td>
+<td>CAS + synchronized</td>
+</tr>
+<tr>
+<td>写入锁粒度</td>
+<td>Segment 级别</td>
+<td>通常为桶级别</td>
+</tr>
+<tr>
+<td>查询方式</td>
+<td>通常不需要加锁</td>
+<td>通常不需要加锁</td>
+</tr>
+<tr>
+<td>链表树化</td>
+<td>不支持</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>扩容</td>
+<td>各 Segment 分别扩容</td>
+<td>支持多个线程协助扩容</td>
+</tr>
+</tbody>
+</table>
+<p>JDK 8 默认初始容量为 16，table 延迟初始化。树化阈值常量为 8、最小树化容量为 64，容量不足通常优先扩容；不要认为长度一到 8 就一定立即树化。ForwardingNode 标记已经迁移的桶。get() 通常无需获取互斥锁，依靠 volatile 等机制提供可见性。具体实现以对应 JDK 源码为准。</p>
+<h2>5.2.5 常用方法</h2>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>put / get</td>
+<td>添加或查询键值对</td>
+</tr>
+<tr>
+<td>putIfAbsent</td>
+<td>键不存在时才插入</td>
+</tr>
+<tr>
+<td>computeIfAbsent</td>
+<td>键不存在时计算并建立映射</td>
+</tr>
+<tr>
+<td>compute</td>
+<td>原子地计算指定键的映射</td>
+</tr>
+<tr>
+<td>merge</td>
+<td>合并指定键的值</td>
+</tr>
+<tr>
+<td>remove(key, value)</td>
+<td>键和值均匹配时才删除</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">import java.util.concurrent.ConcurrentHashMap;
+
+public class Main {
+    public static void main(String[] args)
+            throws InterruptedException {
+        ConcurrentHashMap&lt;String, Integer&gt; map =
+                new ConcurrentHashMap&lt;&gt;();
+        Runnable task = () -&gt; {
+            for (int i = 0; i &lt; 10000; i++) {
+                map.merge(&quot;Java&quot;, 1, Integer::sum);
+            }
+        };
+        Thread t1 = new Thread(task);
+        Thread t2 = new Thread(task);
+        t1.start();
+        t2.start();
+        t1.join();
+        t2.join();
+        System.out.println(map.get(&quot;Java&quot;));
+    }
+}
+</code></pre>
+<p>输出：<code>20000</code>。merge() 将指定 key 的读取、计算和更新作为原子操作处理。</p>
+<h2>5.2.6 常见误区</h2>
+<p><code>map.put(&quot;count&quot;, map.get(&quot;count&quot;) + 1);</code> 仍有丢失更新风险，应使用 <code>map.merge(&quot;count&quot;, 1, Integer::sum);</code>。ConcurrentHashMap 不允许 null 键或 null 值，get 返回 null 明确表示本次查询没有找到映射。迭代器弱一致，不保证看到所有并发修改，也不保证原子快照。Map 中的可变对象不会自动变成线程安全对象。计算函数应简短，不能递归修改同一个 Map 中的其他映射。</p>
+<h1 id="s3">5.3 CopyOnWriteArrayList（重点）</h1>
+<h2>5.3.1 写时复制</h2>
+<p>CopyOnWriteArrayList 是 ArrayList 的一种线程安全替代方案，核心思想是写时复制（Copy On Write，COW）。写线程创建新数组、复制原来的元素、在新数组上修改，最后发布新数组引用。</p>
+<figure><h3>写时复制过程</h3><div id="cow" class="status"></div><div class="controls"><button onclick="step('cow',-1)">上一步</button><button onclick="step('cow',0)">重置</button><button class="primary" onclick="step('cow',1)">下一步</button></div><figcaption>展示 add 的典型复制过程。</figcaption></figure>
+<h2>5.3.2 读写安全</h2>
+<p>读操作通常不需要加互斥锁，只读取已经发布的数组。写操作之间需要互斥，以避免覆盖彼此的更新；新数组通过具有 volatile 语义的引用发布。小林资料中的 Lock 描述对应经典实现思路：JDK 8 使用 ReentrantLock，较新的实现使用 synchronized。写时复制不是深拷贝，元素内部的可变状态不会自动得到保护。</p>
+<h2>5.3.3 快照迭代器</h2>
+<pre><code class="language-java">import java.util.Iterator;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+public class Main {
+    public static void main(String[] args) {
+        CopyOnWriteArrayList&lt;String&gt; list =
+                new CopyOnWriteArrayList&lt;&gt;();
+        list.add(&quot;A&quot;);
+        list.add(&quot;B&quot;);
+        Iterator&lt;String&gt; iterator = list.iterator();
+        list.add(&quot;C&quot;);
+        while (iterator.hasNext()) {
+            System.out.println(iterator.next());
+        }
+        System.out.println(&quot;当前集合：&quot; + list);
+    }
+}
+</code></pre>
+<p>输出：</p>
+<pre><code class="language-text">A
+B
+当前集合：[A, B, C]
+</code></pre>
+<p>迭代器保存创建时的底层数组快照，之后发布新数组不会修改旧数组；迭代器不支持 remove 等修改操作。</p>
+<h2>5.3.4 优缺点与场景</h2>
+<table>
+<thead>
+<tr>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>读取通常无需加锁</td>
+<td>写入需要复制数组</td>
+</tr>
+<tr>
+<td>适合高频读取</td>
+<td>大数组复制消耗内存</td>
+</tr>
+<tr>
+<td>支持快照式遍历</td>
+<td>旧迭代器看不到后续修改</td>
+</tr>
+<tr>
+<td>读写之间竞争较少</td>
+<td>高频写入效率可能很低</td>
+</tr>
+</tbody>
+</table>
+<p>典型场景：监听器、订阅者、配置项列表。ArrayList 适合单线程或外部同步；Vector 是传统同步 List；Collections.synchronizedList() 遍历仍需外部同步；CopyOnWriteArrayList 适合读多写少。</p>
+<h1 id="s4">5.4 BlockingQueue（重点）</h1>
+<h2>5.4.1 为什么需要阻塞队列？</h2>
+<p>生产者生成任务，消费者处理任务。如果队列为空，消费者需要等待；如果有界队列已满，生产者需要等待。BlockingQueue 自动封装了这类线程协作，不必自己反复编写 wait/notifyAll。</p>
+<figure><h3>有界阻塞队列 · 容量 3</h3><div id="queue"><div class="status" id="qstate"></div><div class="controls"><button onclick="produce()">生产 put</button><button onclick="consume()">消费 take</button><button onclick="resetQ()">重置</button></div><p id="qmsg" aria-live="polite"></p><small>模拟一次尝试；满/空时提示需要等待，不实际创建线程。</small></div></figure>
+<h2>5.4.2 四组常用 API</h2>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>抛异常</th>
+<th>立即返回特殊值</th>
+<th>阻塞等待</th>
+<th>限时等待</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>插入</td>
+<td>add(e)</td>
+<td>offer(e) 返回 false</td>
+<td>put(e)</td>
+<td>offer(e,time,unit)</td>
+</tr>
+<tr>
+<td>取出</td>
+<td>remove()</td>
+<td>poll() 返回 null</td>
+<td>take()</td>
+<td>poll(time,unit)</td>
+</tr>
+<tr>
+<td>查看队首</td>
+<td>element()</td>
+<td>peek() 返回 null</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>队列满时 add 抛 IllegalStateException，空时 remove/element 抛 NoSuchElementException。put/take 可以响应中断。BlockingQueue 不允许 null。不是所有方法都会阻塞。</p>
+<h2>5.4.3 常见实现与底层原理</h2>
+<table>
+<thead>
+<tr>
+<th>实现</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ArrayBlockingQueue</td>
+<td>固定容量、数组、FIFO；一把 ReentrantLock 与 notEmpty/notFull 两个 Condition</td>
+</tr>
+<tr>
+<td>LinkedBlockingQueue</td>
+<td>链表、FIFO；可设容量，默认 Integer.MAX_VALUE；典型实现分离 putLock 和 takeLock</td>
+</tr>
+<tr>
+<td>PriorityBlockingQueue</td>
+<td>优先级排序，逻辑无界</td>
+</tr>
+<tr>
+<td>SynchronousQueue</td>
+<td>不存储元素，直接交接</td>
+</tr>
+<tr>
+<td>DelayQueue</td>
+<td>只有延迟到期的元素才能取出，逻辑无界</td>
+</tr>
+<tr>
+<td>LinkedBlockingDeque</td>
+<td>可从两端插入与取出</td>
+</tr>
+</tbody>
+</table>
+<p>ConcurrentLinkedQueue 是非阻塞并发队列，空时 poll 返回 null；BlockingQueue 提供等待语义。不存在所有情况下谁更快的结论。队列容量应根据业务合理设置，避免积压耗尽内存。</p>
+<figure><h3>ArrayBlockingQueue 内部原理</h3><div class="tile blue">ReentrantLock</div><div class="arrow">↓</div><div class="cells"><div class="cell">A</div><div class="cell">B</div><div class="cell">C</div><div class="cell">空</div><div class="cell">空</div></div><div class="arrow">↓</div><div class="col2"><div class="tile green">notEmpty<br>消费者等待非空<br>await / signal</div><div class="tile gold">notFull<br>生产者等待非满<br>await / signal</div></div><figcaption>固定容量循环数组；两个 Condition 关联同一把锁。</figcaption></figure><h2>5.4.4 生产者消费者示例</h2>
+<pre><code class="language-java">import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.BlockingQueue;
+
+public class Main {
+    public static void main(String[] args)
+            throws InterruptedException {
+        BlockingQueue&lt;Integer&gt; queue =
+                new ArrayBlockingQueue&lt;&gt;(2);
+        Thread producer = new Thread(() -&gt; {
+            try {
+                for (int i = 1; i &lt;= 5; i++) {
+                    queue.put(i);
+                    System.out.println(&quot;生产：&quot; + i);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+        Thread consumer = new Thread(() -&gt; {
+            try {
+                for (int i = 1; i &lt;= 5; i++) {
+                    int value = queue.take();
+                    System.out.println(&quot;消费：&quot; + value);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+        producer.start();
+        consumer.start();
+        producer.join();
+        consumer.join();
+    }
+}
+</code></pre>
+<p>正常执行时生产和消费各五次，消费顺序为 1—5，打印交错顺序不固定。实际系统需设计结束信号或取消策略，因为 BlockingQueue 没有通用的 close()。放入元素之前的操作 HB 另一线程访问或移除该元素后的操作。</p>
+<h1 id="s5">5.5 CountDownLatch（重点）</h1>
+<p>CountDownLatch 是倒计数门闩，让一个或多个线程等待指定数量的事件完成。初始化 count=N，countDown() 减一（最低为 0），await() 等待归零；归零后所有等待者可以继续。它是一次性的，不能重置。</p>
+<figure><h3>CountDownLatch 倒计数演示</h3><div id="latch"><div class="tile green"><div class="big" id="lcount">3</div><small>state / 剩余事件</small></div><p id="lmsg">主线程 await() 等待</p><div class="controls"><button onclick="down()">完成一个任务</button><button onclick="resetL()">重置</button></div><small>重置仅重置演示，并非实际 Latch 支持 reset。</small></div></figure>
+<pre><code class="language-java">import java.util.concurrent.CountDownLatch;
+
+public class Main {
+    public static void main(String[] args)
+            throws InterruptedException {
+        CountDownLatch latch = new CountDownLatch(3);
+        for (int i = 1; i &lt;= 3; i++) {
+            final int id = i;
+            new Thread(() -&gt; {
+                try {
+                    System.out.println(&quot;任务&quot; + id + &quot;完成&quot;);
+                } finally {
+                    latch.countDown();
+                }
+            }).start();
+        }
+        latch.await();
+        System.out.println(&quot;主线程继续执行&quot;);
+    }
+}
+</code></pre>
+<p>任务打印顺序不固定，主线程最后打印。countDown() 不阻塞；await() 可中断，也有超时版本。finally 可避免异常导致计数永远不归零，但倒数归零只说明事件已报告完成，不代表业务成功，异常需单独处理。底层使用 AQS 共享模式，state 是剩余计数，CAS 递减，归零时共享释放。countDown 前的操作 HB 成功 await 返回后的操作。与 join 的区别：join 等线程结束，Latch 等事件，不一定要等整个线程结束。</p>
+<figure><h3>CountDownLatch 底层流程</h3><div class="tile blue">state = 3 → await 检查 state</div><div class="arrow">↓</div><div class="col2"><div class="tile gold">state &gt; 0：进入 AQS 队列等待<br>countDown 使用 CAS 递减</div><div class="tile green">state = 0：共享获取成功</div></div><div class="arrow">↓</div><div class="tile green">计数归零，等待线程可以继续</div></figure><table><thead><tr><th>对比</th><th>join()</th><th>CountDownLatch</th></tr></thead><tbody><tr><td>目标</td><td>指定线程结束</td><td>指定事件完成</td></tr><tr><td>必须线程结束</td><td>是</td><td>不一定</td></tr><tr><td>限时等待</td><td>支持</td><td>支持</td></tr></tbody></table><h1 id="s6">5.6 CyclicBarrier</h1>
+<p>CyclicBarrier 是循环屏障，让一组参与者互相等待，全部到达后才能进入下一阶段。它在正常通过后自动进入下一轮。可选 barrierAction 由最后到达的线程执行，然后放行其他参与者。</p>
+<figure><h3>CyclicBarrier 循环屏障演示</h3><div id="barrier"><div id="bstate"></div><div class="controls"><button onclick="arrive(0)">A 到达</button><button onclick="arrive(1)">B 到达</button><button onclick="arrive(2)">C 到达</button><button onclick="resetB()">重置</button></div><p id="bmsg"></p></div></figure>
+<pre><code class="language-java">import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.BrokenBarrierException;
+
+public class Main {
+    public static void main(String[] args) {
+        CyclicBarrier barrier = new CyclicBarrier(3,
+                () -&gt; System.out.println(&quot;全员到齐&quot;));
+        for (int i = 1; i &lt;= 3; i++) {
+            final int id = i;
+            new Thread(() -&gt; {
+                try {
+                    for (int round = 1; round &lt;= 2; round++) {
+                        System.out.println(&quot;线程&quot; + id
+                                + &quot;到达第&quot; + round + &quot;轮&quot;);
+                        barrier.await();
+                    }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } catch (BrokenBarrierException e) {
+                    System.out.println(&quot;屏障已破坏&quot;);
+                }
+            }).start();
+        }
+    }
+}
+</code></pre>
+<p>正常完成时，全员到齐打印两次。典型实现使用 ReentrantLock + Condition，维护剩余参与者 count 和代际 generation，并非直接继承 AQS。等待者中断、超时或屏障动作失败可能使本轮屏障破坏，其他等待者也会异常退出；可以 reset，但必须协调参与线程。</p>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>CountDownLatch</th>
+<th>CyclicBarrier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>等待对象</td>
+<td>指定数量的事件</td>
+<td>一组参与者到达屏障</td>
+</tr>
+<tr>
+<td>报告到达</td>
+<td>countDown 不等待</td>
+<td>await 通常等待</td>
+</tr>
+<tr>
+<td>重复使用</td>
+<td>不可重置</td>
+<td>正常通过后自动开启下一轮</td>
+</tr>
+<tr>
+<td>底层</td>
+<td>AQS 共享模式</td>
+<td>ReentrantLock + Condition</td>
+</tr>
+</tbody>
+</table>
+<h1 id="s7">5.7 Semaphore（重点）</h1>
+<p>Semaphore 是计数信号量，用于限制同时访问资源的任务数量。比如停车场有三个车位，获得许可才能进入，离开时归还许可。</p>
+<figure><h3>Semaphore 许可证演示</h3><div id="sem"><div id="sstate"></div><div class="controls"><button onclick="enter()">任务进入</button><button onclick="leave()">任务离开</button><button onclick="resetS()">重置</button></div><p id="smsg"></p></div></figure>
+<pre><code class="language-java">import java.util.concurrent.Semaphore;
+
+public class Main {
+    public static void main(String[] args) {
+        Semaphore semaphore = new Semaphore(2);
+        for (int i = 1; i &lt;= 5; i++) {
+            final int id = i;
+            new Thread(() -&gt; {
+                try {
+                    semaphore.acquire();
+                    try {
+                        System.out.println(&quot;任务&quot; + id + &quot;进入&quot;);
+                        Thread.sleep(200);
+                    } finally {
+                        System.out.println(&quot;任务&quot; + id + &quot;离开&quot;);
+                        semaphore.release();
+                    }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }).start();
+        }
+    }
+}
+</code></pre>
+<p>任意时刻最多两个任务处于受保护的区域。只有成功 acquire 才能 release，否则会凭空增加许可。Semaphore 没有独占锁的所有者限制；支持 acquire(n)、tryAcquire、availablePermits、公平构造参数。无参数 tryAcquire 不遵循公平排队。底层 AQS 共享模式，state 表示可用许可，CAS 更新。它限制同时进行的任务数，不等于限制每秒请求数；也不等于数据库连接池本身。</p>
+<figure><h3>Semaphore 的同步状态变化</h3><div class="cells"><div class="cell">3</div>→<div class="cell">2</div>→<div class="cell">1</div>→<div class="cell">0</div></div><figcaption>acquire CAS 递减；无可用许可时等待；release 增加许可并允许等待线程重新竞争。</figcaption></figure><h2>三大线程协作工具总结</h2><table><thead><tr><th>对比项</th><th>CountDownLatch</th><th>CyclicBarrier</th><th>Semaphore</th></tr></thead><tbody><tr><td>主要作用</td><td>等待事件完成</td><td>多线程集合</td><td>控制并发数量</td></tr><tr><td>核心方法</td><td>await / countDown</td><td>await</td><td>acquire / release</td></tr><tr><td>状态变化</td><td>递减至 0</td><td>每轮重新计数</td><td>可以增减</td></tr><tr><td>可重复使用</td><td>否</td><td>是</td><td>是</td></tr><tr><td>典型底层</td><td>AQS</td><td>ReentrantLock + Condition</td><td>AQS</td></tr></tbody></table><h1 id="s8">5.8 ReentrantReadWriteLock</h1>
+<p>读写锁在第三章已经介绍过：读读共享、读写互斥、写写互斥（不同线程之间）。适用于读多写少且读取临界区具有一定成本的场景。</p>
+<table>
+<thead>
+<tr>
+<th>已有锁 / 其他线程申请</th>
+<th>读锁</th>
+<th>写锁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>读锁</td>
+<td>兼容</td>
+<td>不兼容</td>
+</tr>
+<tr>
+<td>写锁</td>
+<td>不兼容</td>
+<td>不兼容</td>
+</tr>
+</tbody>
+</table>
+<h2>5.8.1 底层原理</h2>
+<p>经典实现基于 AQS，32 位 state 高 16 位表示共享读锁总持有次数，低 16 位表示写锁重入次数；还需要额外记录各线程自己的读锁持有次数。支持公平和非公平策略。</p>
+<figure><h3>读写锁的 32 位 state</h3><div class="col2"><div class="tile blue">高 16 位<br>读锁总持有次数</div><div class="tile green">低 16 位<br>写锁持有次数</div></div><figcaption>还需要记录每线程读锁持有次数。</figcaption></figure><pre><code>int readCount = state &gt;&gt;&gt; 16;
+int writeCount = state &amp; 0xFFFF;</code></pre><h2>5.8.2 锁降级</h2>
+<p>锁降级是持有写锁时再获取读锁，随后释放写锁，使当前线程能够继续读取刚更新的数据，而其他写线程不能在中间修改它。顺序必须是写锁→读锁→释放写锁→读取→释放读锁。</p>
+<figure><h3>锁降级过程</h3><div id="downgrade" class="status"></div><div class="controls"><button onclick="step('downgrade',-1)">上一步</button><button onclick="step('downgrade',0)">重置</button><button class="primary" onclick="step('downgrade',1)">下一步</button></div><figcaption>先获得读锁，再释放写锁，避免中间出现写入空档。</figcaption></figure>
+<pre><code class="language-java">import java.util.concurrent.locks.ReentrantReadWriteLock;
+
+class DataStore {
+    private int data;
+    private final ReentrantReadWriteLock rw =
+            new ReentrantReadWriteLock();
+
+    public int updateAndRead(int value) {
+        rw.writeLock().lock();
+        try {
+            data = value;
+            rw.readLock().lock();
+        } finally {
+            rw.writeLock().unlock();
+        }
+        try {
+            return data;
+        } finally {
+            rw.readLock().unlock();
+        }
+    }
+}
+</code></pre>
+<p>不支持从仅持有读锁直接升级到写锁：写锁等待所有读锁释放，包括自己，可能导致自己一直等待。如果需要先读后写，应释放读锁，再获取写锁并重新检查条件。锁降级不同于第三章 JVM 的监视器膨胀和收缩。</p>
+<h1 id="s9">5.9 ThreadLocal（非常重要）</h1>
+<h2>5.9.1 线程隔离的思想</h2>
+<p>锁让线程安全地访问同一份数据；ThreadLocal 让不同线程分别保存自己的值。它属于 java.lang，不属于 JUC。相同 ThreadLocal 对象在不同线程中对应不同条目，但不会自动深拷贝传入的对象；若各线程主动保存同一个可变对象，仍然存在共享问题。</p>
+<figure><h3>线程隔离：同一 ThreadLocal，不同值</h3><div class="tile blue">ThreadLocal&lt;Integer&gt; local</div><div class="arrow">↓</div><div class="col2"><div class="tile blue">线程 A<br>local → 1</div><div class="tile green">线程 B<br>local → 1</div></div></figure>
+<figure><h3>ThreadLocal 线程隔离演示</h3><div class="tile blue">同一个 ThreadLocal 对象</div><div class="arrow">↓</div><div class="col2"><div class="tile blue">线程 A<div class="big" id="tlA">0</div><button onclick="tlInc('tlA')">A 自增</button></div><div class="tile green">线程 B<div class="big" id="tlB">0</div><button onclick="tlInc('tlB')">B 自增</button></div></div><div class="controls"><button onclick="tlReset()">重置</button></div><figcaption>分别修改两个线程的值，观察它们互不影响。</figcaption></figure><h2>5.9.2 基本 API 与示例</h2>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>set(value)</td>
+<td>设置当前线程的值</td>
+</tr>
+<tr>
+<td>get()</td>
+<td>获取当前线程的值，未设置时调用初始化逻辑</td>
+</tr>
+<tr>
+<td>remove()</td>
+<td>移除当前线程的条目</td>
+</tr>
+<tr>
+<td>withInitial(supplier)</td>
+<td>指定初始值的计算方式</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">public class Main {
+    private static final ThreadLocal&lt;Integer&gt; local =
+            ThreadLocal.withInitial(() -&gt; 0);
+
+    public static void main(String[] args)
+            throws InterruptedException {
+        Runnable task = () -&gt; {
+            try {
+                local.set(local.get() + 1);
+                System.out.println(Thread.currentThread().getName()
+                        + &quot;: &quot; + local.get());
+            } finally {
+                local.remove();
+            }
+        };
+        Thread t1 = new Thread(task, &quot;A&quot;);
+        Thread t2 = new Thread(task, &quot;B&quot;);
+        t1.start();
+        t2.start();
+        t1.join();
+        t2.join();
+    }
+}
+</code></pre>
+<p>A 和 B 都输出 1（顺序不固定）。典型应用：请求上下文、用户 ID、链路追踪 ID 等同一线程内的参数传递。普通 ThreadLocal 不会自动跨线程传播，在线程池和异步任务中尤其需要明确传递上下文。</p>
+<figure><h3>ThreadLocal 保存请求上下文</h3><div class="col2"><div class="tile blue">用户 A 请求<br>↓<br>线程 A<br>Controller → Service → Dao<br>↓<br>userId = 1001</div><div class="tile green">用户 B 请求<br>↓<br>线程 B<br>Controller → Service → Dao<br>↓<br>userId = 1002</div></div><figcaption>假设操作均在同一个请求线程中，并在结束时清理上下文。</figcaption></figure><h1 id="s10">5.10 ThreadLocalMap 底层原理与内存泄漏（非常重要）</h1>
+<h2>5.10.1 数据结构与访问流程</h2>
+<p>每个 Thread 内部可以持有自己的 ThreadLocalMap，key 是 ThreadLocal 对象本身，value 是当前线程保存的数据。不是 ThreadLocal 内部用 Map 保存所有线程。经典 OpenJDK 实现使用 Entry 数组、开放寻址和线性探测处理冲突，不是 HashMap 的链表/红黑树结构。get/set/remove 都先找到当前线程，再操作其 Map；初次 get 无对应条目时初始化并保存。</p>
+<figure><h3>ThreadLocalMap 结构</h3><div class="col2"><div class="tile blue">Thread A → ThreadLocalMap<br>Entry: local1 → 用户A<br>Entry: local2 → traceA</div><div class="tile green">Thread B → ThreadLocalMap<br>Entry: local1 → 用户B<br>Entry: local2 → traceB</div></div><figcaption>每线程拥有独立的 Map。</figcaption></figure>
+<figure><h3>线性探测解决哈希冲突</h3><div class="cells"><div class="cell">0<br>空</div><div class="cell">1<br>local A</div><div class="cell">2<br>local B</div><div class="cell">3<br>空</div><div class="cell">4<br>空</div><div class="cell">5<br>空</div></div><figcaption>local C 的目标为 1，发生冲突后继续检查位置 2、3，找到空位 3。简化示意，不考虑陈旧条目。</figcaption></figure><figure><h3>set() 的基本流程</h3><div class="tile blue">local.set(value)</div><div class="arrow">↓</div><div class="tile blue">Thread.currentThread()</div><div class="arrow">↓</div><div class="tile blue">获取当前线程的 ThreadLocalMap</div><div class="arrow">↓</div><div class="col2"><div class="tile green">Map 已存在<br>以当前 ThreadLocal 为 key 更新 value</div><div class="tile green">Map 不存在<br>创建 Map 并保存条目</div></div></figure><h2>5.10.2 为什么 key 使用弱引用？</h2>
+<p>ThreadLocalMap 的 Entry 继承 WeakReference&lt;ThreadLocal&lt;?&gt;&gt;，value 为普通强引用。强引用会阻止可达对象被 GC 回收；弱引用不会阻止仅弱可达对象在 GC 处理时被清除。如果 key 是强引用，长寿命线程会使不再使用的 ThreadLocal 对象更难回收。弱引用使失去外部强引用的 key 可以被清除，但不能直接解决 value 的保留问题。</p>
+<figure><h3>ThreadLocal 内存泄漏形成过程</h3><div id="leak" class="status"></div><div class="controls"><button onclick="step('leak',-1)">上一步</button><button onclick="step('leak',0)">重置</button><button class="primary" onclick="step('leak',1)">下一步</button></div><figcaption>最后一步展示清理路径；key 已经丢失时，不能再通过那个 key 主动 remove。</figcaption></figure>
+<p>当 key 被 GC 清除，Entry 的 key 变为 null，但 value 仍然沿着 Thread → ThreadLocalMap → Entry → value 被强引用。只要线程仍然存活且条目未被清理，value 就可能长期保留。get、set、remove 可能顺便清理陈旧条目，但不能保证立即、全面地清理。线程结束后通常不再由该线程的 Map 保留这些对象。</p>
+<h2>5.10.3 线程池为什么更容易出现问题？</h2>
+<p>线程池会复用工作线程。如果任务 A 保存用户 A 的信息后没有 remove，任务 B 恰好在同一线程运行，就可能读取用户 A 的信息。这是上下文污染，即使 key 仍然存活也会发生，并可能伴随内存长期保留。</p>
+<pre><code class="language-java">import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class Main {
+    private static final ThreadLocal&lt;String&gt; user =
+            new ThreadLocal&lt;&gt;();
+
+    public static void main(String[] args) throws Exception {
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try {
+            pool.submit(() -&gt; user.set(&quot;用户A&quot;)).get();
+            pool.submit(() -&gt; {
+                System.out.println(&quot;任务B读取：&quot; + user.get());
+                user.remove();
+            }).get();
+        } finally {
+            pool.shutdown();
+        }
+    }
+}
+</code></pre>
+<p>输出：<code>任务B读取：用户A</code>。这里故意演示错误用法。第六章会详细学习线程池。</p>
+<h2>5.10.4 如何避免？</h2>
+<pre><code class="language-java">try {
+    user.set(&quot;当前用户&quot;);
+    // 执行业务逻辑
+} finally {
+    user.remove();
+}
+</code></pre>
+<p>用完必须在同一线程的 finally 中 remove。static final 可以稳定 key 的生命周期，但不能替代 remove。set(null) 只是把值设为 null（通常可释放对旧值的引用），并没有删除对应 Entry，而且下次 get 的初始化语义与 remove 后不同。弱引用不是自动清理所有 value 的保证。不要将 ThreadLocal 当作跨线程共享变量或跨请求全局缓存。</p>
+<h1>本章综合实战：并发请求统计与上下文隔离</h1>
+<p>用 ConcurrentHashMap 统计请求类型，Semaphore 限制并发，CountDownLatch 等待任务结束，ThreadLocal 保存独立请求 ID。</p>
+<pre><code class="language-java">import java.util.concurrent.*;
+
+public class Main {
+    private static final ThreadLocal&lt;String&gt; REQUEST =
+            new ThreadLocal&lt;&gt;();
+    private static final ConcurrentHashMap&lt;String, Integer&gt; stats =
+            new ConcurrentHashMap&lt;&gt;();
+    private static final Semaphore permits = new Semaphore(2);
+    private static final CountDownLatch done = new CountDownLatch(5);
+
+    public static void main(String[] args)
+            throws InterruptedException {
+        for (int i = 1; i &lt;= 5; i++) {
+            final int id = i;
+            new Thread(() -&gt; {
+                try {
+                    permits.acquire();
+                    try {
+                        REQUEST.set(&quot;req-&quot; + id);
+                        stats.merge(&quot;query&quot;, 1, Integer::sum);
+                        System.out.println(REQUEST.get());
+                    } finally {
+                        REQUEST.remove();
+                        permits.release();
+                    }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } finally {
+                    done.countDown();
+                }
+            }).start();
+        }
+        done.await();
+        System.out.println(stats);
+    }
+}
+</code></pre>
+<p>正常执行时打印五个独立请求 ID（顺序不固定），最后输出 <code>{query=5}</code>。这是教学模拟，不代表真实服务器限流架构。</p>
+<h1>第五章知识总结</h1>
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>工具</th>
+<th>关键原理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>并发键值对</td>
+<td>ConcurrentHashMap</td>
+<td>JDK 8 CAS + synchronized + volatile</td>
+</tr>
+<tr>
+<td>读多写少 List</td>
+<td>CopyOnWriteArrayList</td>
+<td>写时复制、快照</td>
+</tr>
+<tr>
+<td>生产者消费者</td>
+<td>BlockingQueue</td>
+<td>阻塞等待与通知</td>
+</tr>
+<tr>
+<td>等待事件完成</td>
+<td>CountDownLatch</td>
+<td>AQS 共享模式倒计数</td>
+</tr>
+<tr>
+<td>多阶段集合</td>
+<td>CyclicBarrier</td>
+<td>ReentrantLock + Condition</td>
+</tr>
+<tr>
+<td>限制并发</td>
+<td>Semaphore</td>
+<td>AQS 共享许可</td>
+</tr>
+<tr>
+<td>读写分离</td>
+<td>ReentrantReadWriteLock</td>
+<td>AQS 状态拆分</td>
+</tr>
+<tr>
+<td>线程数据隔离</td>
+<td>ThreadLocal</td>
+<td>每线程 ThreadLocalMap、弱 key、强 value</td>
+</tr>
+</tbody>
+</table>
+<h1>第五章学习检查清单</h1><figure><h3>本章掌握情况</h3><p id="progress">0 / 16</p><div class="bartrack"><div class="barfill" id="bar" style="width:0%"></div></div><label class="check"><input type="checkbox" onchange="checkProgress()"> 理解 JUC 的主要分类</label><label class="check"><input type="checkbox" onchange="checkProgress()"> 掌握 ConcurrentHashMap 的版本差异</label><label class="check"><input type="checkbox" onchange="checkProgress()"> 理解 CAS + synchronized 的写入路径</label><label class="check"><input type="checkbox" onchange="checkProgress()"> 会使用 merge / computeIfAbsent</label><label class="check"><input type="checkbox" onchange="checkProgress()"> 理解 CopyOnWriteArrayList 的写时复制与快照</label><label class="check"><input type="checkbox" onchange="checkProgress()"> 掌握 BlockingQueue 四组 API</label><label class="check"><input type="checkbox" onchange="checkProgress()"> 区分常见阻塞队列</label><label class="check"><input type="checkbox" onchange="checkProgress()"> 理解 CountDownLatch 的一次性计数</label><label class="check"><input type="checkbox" onchange="checkProgress()"> 理解 CyclicBarrier 的循环屏障</label><label class="check"><input type="checkbox" onchange="checkProgress()"> 理解 Semaphore 的许可与正确释放</label><label class="check"><input type="checkbox" onchange="checkProgress()"> 区分三种协作工具</label><label class="check"><input type="checkbox" onchange="checkProgress()"> 理解读写锁的兼容性与锁降级</label><label class="check"><input type="checkbox" onchange="checkProgress()"> 理解 ThreadLocal 的线程隔离</label><label class="check"><input type="checkbox" onchange="checkProgress()"> 理解 ThreadLocalMap 的结构与线性探测</label><label class="check"><input type="checkbox" onchange="checkProgress()"> 解释弱 key、强 value 与内存泄漏</label><label class="check"><input type="checkbox" onchange="checkProgress()"> 会使用 try-finally 清理线程上下文</label></figure>
+<h1>第五章课后测试</h1><figure><h3>JUC 并发工具 · 10 道测试题</h3><form id="quiz"><div class="question"><b>1. JDK 8 ConcurrentHashMap 主要使用什么同步机制？</b><label class="option"><input type="radio" name="q0" value="0"> A. 全表一把锁</label><label class="option"><input type="radio" name="q0" value="1"> B. CAS + synchronized + volatile</label><label class="option"><input type="radio" name="q0" value="2"> C. 仅分段锁</label><label class="option"><input type="radio" name="q0" value="3"> D. 仅 volatile</label><p class="result" id="r0"></p></div><div class="question"><b>2. 多个线程执行 map.put(k, map.get(k)+1) 一定安全吗？</b><label class="option"><input type="radio" name="q1" value="0"> A. 是</label><label class="option"><input type="radio" name="q1" value="1"> B. 否</label><label class="option"><input type="radio" name="q1" value="2"> C. 仅单核安全</label><label class="option"><input type="radio" name="q1" value="3"> D. 取决于 key 名称</label><p class="result" id="r1"></p></div><div class="question"><b>3. CopyOnWriteArrayList 的旧迭代器能否看到新添加元素？</b><label class="option"><input type="radio" name="q2" value="0"> A. 总能</label><label class="option"><input type="radio" name="q2" value="1"> B. 不能</label><label class="option"><input type="radio" name="q2" value="2"> C. 只有加锁才能</label><label class="option"><input type="radio" name="q2" value="3"> D. 随机</label><p class="result" id="r2"></p></div><div class="question"><b>4. 有界队列满时 put 会怎样？</b><label class="option"><input type="radio" name="q3" value="0"> A. 返回 null</label><label class="option"><input type="radio" name="q3" value="1"> B. 直接丢弃</label><label class="option"><input type="radio" name="q3" value="2"> C. 等待空间或响应中断</label><label class="option"><input type="radio" name="q3" value="3"> D. 自动无限扩容</label><p class="result" id="r3"></p></div><div class="question"><b>5. CountDownLatch 归零后是否可重置？</b><label class="option"><input type="radio" name="q4" value="0"> A. 可以</label><label class="option"><input type="radio" name="q4" value="1"> B. 不可以</label><label class="option"><input type="radio" name="q4" value="2"> C. 只有公平模式可以</label><label class="option"><input type="radio" name="q4" value="3"> D. 自动恢复</label><p class="result" id="r4"></p></div><div class="question"><b>6. 让多个线程每轮到齐再继续，应使用什么？</b><label class="option"><input type="radio" name="q5" value="0"> A. AtomicInteger</label><label class="option"><input type="radio" name="q5" value="1"> B. CyclicBarrier</label><label class="option"><input type="radio" name="q5" value="2"> C. ThreadLocal</label><label class="option"><input type="radio" name="q5" value="3"> D. HashMap</label><p class="result" id="r5"></p></div><div class="question"><b>7. Semaphore.acquire 被中断且未成功时，应 release 吗？</b><label class="option"><input type="radio" name="q6" value="0"> A. 应该</label><label class="option"><input type="radio" name="q6" value="1"> B. 不应该</label><label class="option"><input type="radio" name="q6" value="2"> C. 必须释放两次</label><label class="option"><input type="radio" name="q6" value="3"> D. 与结果无关</label><p class="result" id="r6"></p></div><div class="question"><b>8. 读写锁正确的降级顺序是什么？</b><label class="option"><input type="radio" name="q7" value="0"> A. 释放写锁再加读锁</label><label class="option"><input type="radio" name="q7" value="1"> B. 持写锁时加读锁，再释放写锁</label><label class="option"><input type="radio" name="q7" value="2"> C. 持读锁直接加写锁</label><label class="option"><input type="radio" name="q7" value="3"> D. 只需释放写锁</label><p class="result" id="r7"></p></div><div class="question"><b>9. ThreadLocalMap 存放在哪里？</b><label class="option"><input type="radio" name="q8" value="0"> A. 每个 Thread 中</label><label class="option"><input type="radio" name="q8" value="1"> B. 每个 ThreadLocal 的全局 Map 中</label><label class="option"><input type="radio" name="q8" value="2"> C. 数据库</label><label class="option"><input type="radio" name="q8" value="3"> D. AQS 中</label><p class="result" id="r8"></p></div><div class="question"><b>10. ThreadLocalMap 中 key 与 value 的引用类型是什么？</b><label class="option"><input type="radio" name="q9" value="0"> A. 均为弱引用</label><label class="option"><input type="radio" name="q9" value="1"> B. key 强、value 弱</label><label class="option"><input type="radio" name="q9" value="2"> C. key 弱、value 强</label><label class="option"><input type="radio" name="q9" value="3"> D. 均为强引用</label><p class="result" id="r9"></p></div></form><p id="score"></p><div class="controls"><button class="primary" onclick="grade()">提交答案，查看解析</button><button onclick="resetQuiz()">重新测试</button></div></figure>
+<h1>下一章：线程池</h1>
+<p>课程讲解进度：5/7 章（约 71%）。第一遍重点掌握 ConcurrentHashMap、BlockingQueue、三个线程协作工具、ThreadLocal 内存泄漏。下章学习 ThreadPoolExecutor 的七大参数、工作流程、拒绝策略及参数设置。</p>
+<h2>参考资料</h2>
+<p>小林 coding：《300道+Java面试题（Java基础+集合+并发+JVM+Spring）-小林coding-v2.0.pdf》，集合篇 ConcurrentHashMap、并发集合；并发篇 JUC 常用类、线程通信、ThreadLocal 原理及泄漏。版本细节和 API 教学补充参照 Java SE 21 API 与 OpenJDK 经典实现。图示均为教学简化模型。</p>
+<p>官方 API（联网访问）：<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html">ConcurrentHashMap</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CopyOnWriteArrayList.html">CopyOnWriteArrayList</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/BlockingQueue.html">BlockingQueue</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CountDownLatch.html">CountDownLatch</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CyclicBarrier.html">CyclicBarrier</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Semaphore.html">Semaphore</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantReadWriteLock.html">ReentrantReadWriteLock</a> · <a href="https://github.com/openjdk/jdk17u/blob/master/src/java.base/share/classes/java/lang/ThreadLocal.java">OpenJDK ThreadLocal 源码</a></p></main><script>const frames={"cow": ["<div class=\"tile blue\">原数组 [A, B, C]</div><p>初始状态：读线程访问原数组</p>", "<div class=\"tile blue\">原数组 [A, B, C]</div><div class=\"arrow\">↓ 复制</div><div class=\"tile green\">新数组 [A, B, C, —]</div><p>写线程获取锁并复制</p>", "<div class=\"tile blue\">原数组 [A, B, C]</div><div class=\"tile green\">新数组 [A, B, C, D]</div><p>新数组添加 D，尚未发布</p>", "<div class=\"tile blue\">旧迭代器 → [A, B, C]</div><div class=\"tile green\">当前 List → [A, B, C, D]</div><p>发布新数组引用</p>"], "downgrade": ["<div class=\"tile gold\">持有写锁：更新 data</div>", "<div class=\"tile gold\">写锁 + 读锁：同一线程同时持有</div>", "<div class=\"tile green\">释放写锁，只保留读锁</div>", "<div class=\"tile green\">读取数据后释放读锁</div>"], "leak": ["<div class=\"diagram\"><div class=\"tile blue\">存活 Thread</div><div class=\"arrow\">↓</div><div class=\"tile blue\">ThreadLocalMap</div><div class=\"arrow\">↓</div><div class=\"tile green\">Entry：弱 key → ThreadLocal；强 value → 数据</div></div>", "<div class=\"diagram\"><div class=\"tile blue\">外部强引用消失，GC 清除弱 key</div><div class=\"arrow\">↓</div><div class=\"tile blue\">Entry：key = null</div><div class=\"arrow\">↓</div><div class=\"tile green\">value 仍被强引用，可能长期保留</div></div>", "<div class=\"diagram\"><div class=\"tile blue\">同一线程主动 remove（key 仍可访问时）或内部清理陈旧条目</div><div class=\"arrow\">↓</div><div class=\"tile blue\">Entry 被清除</div><div class=\"arrow\">↓</div><div class=\"tile green\">value 无其他强引用时可被回收</div></div>"]};const positions={};const el=id=>document.getElementById(id);function step(id,d){let i=d===0?0:Math.max(0,Math.min(frames[id].length-1,(positions[id]||0)+d));positions[id]=i;el(id).innerHTML=`<p class="caption">第 ${i+1}/${frames[id].length} 步</p>`+frames[id][i];}Object.keys(frames).forEach(id=>step(id,0));
+let queue=[],next=1;function drawQ(msg){el('qstate').innerHTML='<div class="cells">'+[0,1,2].map(i=>'<div class="cell">'+(queue[i]??'空')+'</div>').join('')+'</div>';el('qmsg').textContent=msg;}function produce(){if(queue.length===3)return drawQ('队列已满：put 需要等待');queue.push(next++);drawQ('成功放入元素');}function consume(){if(!queue.length)return drawQ('队列为空：take 需要等待');drawQ('消费元素 '+queue.shift());}function resetQ(){queue=[];next=1;drawQ('初始空队列');}resetQ();let count=3;function drawL(){el('lcount').textContent=count;el('lmsg').textContent=count?'主线程 await() 等待':'计数归零，主线程可以继续';}function down(){count=Math.max(0,count-1);drawL();}function resetL(){count=3;drawL();}let round=1,arrived=new Set();function drawB(msg){el('bstate').innerHTML='<b>第 '+round+' 轮</b><div class="cells">'+['A','B','C'].map((x,i)=>'<div class="cell">'+x+'：'+(arrived.has(i)?'已到达':'未到达')+'</div>').join('')+'</div>';el('bmsg').textContent=msg;}function arrive(i){if(arrived.has(i))return drawB('该线程已到达，需要等待其他线程');arrived.add(i);if(arrived.size===3){round++;arrived.clear();drawB('全员到齐！通过屏障，进入下一轮');}else drawB('等待其他线程到达');}function resetB(){round=1;arrived.clear();drawB('等待线程到达');}resetB();let permits=3;function drawS(msg){el('sstate').innerHTML='<div class="tile green"><small>剩余许可证</small><div class="big">'+permits+'</div></div><div class="cells">'+[0,1,2].map(i=>'<div class="cell">'+(i<3-permits?'占用':'空闲')+'</div>').join('')+'</div>';el('smsg').textContent=msg;}function enter(){if(permits===0)return drawS('没有许可，需要等待');permits--;drawS('成功获取许可');}function leave(){if(permits===3)return drawS('当前没有任务可以离开');permits++;drawS('归还一个许可');}function resetS(){permits=3;drawS('初始三个许可');}resetS();function checkProgress(){let n=document.querySelectorAll('label.check input:checked').length;el('progress').textContent=n+' / 16';el('bar').style.width=n/16*100+'%';}const quiz=[["JDK 8 ConcurrentHashMap 主要使用什么同步机制？", ["全表一把锁", "CAS + synchronized + volatile", "仅分段锁", "仅 volatile"], 1, "空桶 CAS，非空桶常用 synchronized，volatile 提供可见性。"], ["多个线程执行 map.put(k, map.get(k)+1) 一定安全吗？", ["是", "否", "仅单核安全", "取决于 key 名称"], 1, "两个安全方法组合不一定原子。"], ["CopyOnWriteArrayList 的旧迭代器能否看到新添加元素？", ["总能", "不能", "只有加锁才能", "随机"], 1, "迭代器保存创建时的数组快照。"], ["有界队列满时 put 会怎样？", ["返回 null", "直接丢弃", "等待空间或响应中断", "自动无限扩容"], 2, "put 提供可中断的阻塞等待。"], ["CountDownLatch 归零后是否可重置？", ["可以", "不可以", "只有公平模式可以", "自动恢复"], 1, "Latch 是一次性计数门闩。"], ["让多个线程每轮到齐再继续，应使用什么？", ["AtomicInteger", "CyclicBarrier", "ThreadLocal", "HashMap"], 1, "循环屏障用于多阶段集合。"], ["Semaphore.acquire 被中断且未成功时，应 release 吗？", ["应该", "不应该", "必须释放两次", "与结果无关"], 1, "未取得许可证不可凭空归还。"], ["读写锁正确的降级顺序是什么？", ["释放写锁再加读锁", "持写锁时加读锁，再释放写锁", "持读锁直接加写锁", "只需释放写锁"], 1, "保持读锁保护，避免写入空档。"], ["ThreadLocalMap 存放在哪里？", ["每个 Thread 中", "每个 ThreadLocal 的全局 Map 中", "数据库", "AQS 中"], 0, "每线程有自己的 Map。"], ["ThreadLocalMap 中 key 与 value 的引用类型是什么？", ["均为弱引用", "key 强、value 弱", "key 弱、value 强", "均为强引用"], 2, "弱 key 不会自动清除强引用 value，应及时 remove。"]];function grade(){let n=0;for(let i=0;i<quiz.length;i++){if(!document.querySelector(`input[name=q${i}]:checked`)){el("score").textContent="请完成全部十题后再提交。";return;}}quiz.forEach((q,i)=>{let ok=Number(document.querySelector(`input[name=q${i}]:checked`).value)===q[2];n+=ok?1:0;let r=el("r"+i);r.style.display="block";r.className="result "+(ok?"good":"bad");r.textContent=(ok?"正确：":"正确答案：")+String.fromCharCode(65+q[2])+"。"+q[3];});el("score").textContent="本章得分："+n*10+" / 100";}function resetQuiz(){el("quiz").reset();document.querySelectorAll(".result").forEach(r=>r.style.display="none");el("score").textContent="";}function tlInc(id){const x=document.getElementById(id);x.textContent=Number(x.textContent)+1;}function tlReset(){document.getElementById('tlA').textContent=0;document.getElementById('tlB').textContent=0;}</script></body></html>

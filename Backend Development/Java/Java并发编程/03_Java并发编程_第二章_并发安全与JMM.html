@@ -1,0 +1,1023 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>第二章：并发安全与 JMM</title><style>*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.75;color:#202124;background:#fff;margin:0}main{max-width:850px;margin:auto;padding:28px 24px 64px}h1{font-size:1.85rem;line-height:1.4;margin:1.5em 0 .6em}h2{font-size:1.4rem;line-height:1.4;margin:1.4em 0 .5em}h3{font-size:1.16rem}p{margin:.8em 0}hr{border:0;border-top:1px solid #ddd;margin:2em 0}pre{background:#f5f5f5;border:1px solid #e4e4e4;border-radius:10px;padding:14px;overflow:auto;line-height:1.5;tab-size:4}code{font-family:Consolas,monospace;font-size:.9em}p code,td code{background:#eee;border-radius:4px;padding:2px 4px}table{width:100%;border-collapse:collapse;margin:1.1em 0;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid #ddd}th{font-weight:700}figure,.card{border:1px solid #d6d6d6;border-radius:16px;margin:1.2em 0;padding:16px;break-inside:avoid}figure{display:block}figcaption,.caption{font-size:.85em;color:#666;margin-top:8px}svg{width:100%;height:auto;display:block}img{max-width:100%;height:auto}button{border:1px solid #ccc;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;background:white;color:#222}button.primary{background:#333;color:white}button:disabled{opacity:.4;cursor:default}input[type=checkbox],input[type=radio]{accent-color:#198779}label.check,label.option{display:block;padding:5px 0;cursor:pointer}label.check:has(input:checked){color:#777;text-decoration:line-through}.bartrack{height:8px;background:#eee;border-radius:6px;overflow:hidden}.barfill{height:100%;background:#159581;border-radius:6px}.flex{display:flex;align-items:center;gap:12px}.col2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.col3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tile{border:1px solid #ccc;border-radius:8px;padding:12px;text-align:center}.tile.blue{background:#3975c615;border-color:#3975c6}.tile.green{background:#15958115;border-color:#159581}.tile.gold{background:#bd873715;border-color:#bd8737}.tile.red{background:#c9545415;border-color:#c95454}.big{font-size:1.8em;font-weight:bold}.arrow{text-align:center;color:#777;font-size:1.4em;line-height:1.2}.controls{display:flex;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}.question{padding:12px 0;border-bottom:1px solid #ddd}.question .result{display:none}.good{color:#15836f}.bad{color:#bd4040}.note{font-size:.85em;color:#666;border-bottom:1px solid #ddd;padding-bottom:12px}.user{background:#e9f4fb;border-radius:18px;padding:16px;margin:0 0 24px auto;max-width:85%}.user img{display:block;width:250px;margin-bottom:12px}.rowbar{display:grid;grid-template-columns:135px 1fr 72px;gap:10px;align-items:center;margin:10px 0}.rowbar .bartrack{height:21px}.steptext{min-height:3em}.source{font-size:.8em;color:#666}.screenshot{display:block;width:420px;margin:auto}@media(max-width:520px){main{padding:15px}h1{font-size:1.5rem}.rowbar{grid-template-columns:100px 1fr 55px}.col3{grid-template-columns:1fr}figure,.card{padding:12px}}@media print{main{max-width:none;padding:0}button,.controls{display:none}body{font-size:11pt}pre{white-space:pre-wrap;word-break:break-word}h1,h2,h3{break-after:avoid}.card,figure{break-inside:avoid}}</style></head><body><main><div class="note">对话内容离线重建版 · 正文按原对话整理；图表、交互控件以独立网页形式重建，原对话引用与跳转按钮不保留原平台功能。</div><div class="user">接下来请将第二章的学习内容“并发安全与JMM”给我</div>
+
+<h1>第二章：并发安全与 JMM</h1>
+<p>第一章我们学习了如何创建线程、控制线程运行，以及线程之间如何通信，并在最后通过多线程卖票案例引出了线程安全问题。</p>
+<p>第一章解决的是<strong>如何让多个线程工作</strong>，第二章解决的是<strong>如何让多个线程正确地工作</strong>。</p>
+<p>这一章是 Java 并发编程从基本使用走向底层原理的过渡章节。尤其是 JMM、volatile、happens-before，都是后面理解 synchronized、CAS、AQS 的重要基础。</p>
+<p>我参考了小林 coding 资料中关于并发安全三大特性、volatile、指令重排序以及 JMM 的相关内容，并按照我们之前确定的八个小节展开。</p>
+<p><strong>第二章知识地图</strong></p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 368" role="img"><rect x="4" y="156.0" width="94" height="56" rx="5" fill="#3975c6" stroke="#3975c6"/><text x="51" y="176.0" font-size="12" fill="white" text-anchor="middle" font-weight="bold">第二章</text><text x="51" y="191.0" font-size="12" fill="white" text-anchor="middle" font-weight="bold">并发安全</text><text x="51" y="206.0" font-size="12" fill="white" text-anchor="middle" font-weight="bold">与 JMM</text><path d="M98 184.0 H112 M112 23 V338" fill="none" stroke="#999" stroke-width="1.4"/><path d="M112 23 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="4" width="213" height="39" rx="5" fill="#3975c618" stroke="#3975c6"/><text x="132" y="19" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">2.1 什么是线程安全</text><text x="132" y="35" font-size="10" fill="#252525" text-anchor="start">认识问题</text><path d="M112 68 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="49" width="213" height="39" rx="5" fill="#3975c618" stroke="#3975c6"/><text x="132" y="64" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">2.2 线程安全问题产生的原因</text><text x="132" y="80" font-size="10" fill="#252525" text-anchor="start">分析问题</text><path d="M112 113 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="94" width="213" height="39" rx="5" fill="#15958118" stroke="#159581"/><text x="132" y="109" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">2.3 原子性、可见性、有序性</text><text x="132" y="125" font-size="10" fill="#252525" text-anchor="start">三大核心特性</text><path d="M112 158 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="139" width="213" height="39" rx="5" fill="#15958118" stroke="#159581"/><text x="132" y="154" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">2.4 Java 内存模型（JMM）</text><text x="132" y="170" font-size="10" fill="#252525" text-anchor="start">理解共享变量访问规则</text><path d="M112 203 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="184" width="213" height="39" rx="5" fill="#15958118" stroke="#159581"/><text x="132" y="199" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">2.5 指令重排序</text><text x="132" y="215" font-size="10" fill="#252525" text-anchor="start">理解执行顺序</text><path d="M112 248 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="229" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="244" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">2.6 volatile 关键字</text><text x="132" y="260" font-size="10" fill="#252525" text-anchor="start">解决可见性与部分有序性问题</text><path d="M112 293 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="274" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="289" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">2.7 happens-before 原则</text><text x="132" y="305" font-size="10" fill="#252525" text-anchor="start">理解跨线程的可见性保证</text><path d="M112 338 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="319" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="334" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">2.8 内存屏障</text><text x="132" y="350" font-size="10" fill="#252525" text-anchor="start">理解底层实现机制</text></svg></figure>
+
+<h1>2.1 什么是线程安全？</h1>
+<h2>2.1.1 线程安全的概念</h2>
+<p>线程安全（Thread Safety）是指在多线程环境下，无论线程如何被调度、以什么样的顺序执行，程序都能够按照预期的规则正确运行。</p>
+<p>举个例子，假设你的银行卡中有 100 元，两个人分别通过不同设备同时取出 100 元。</p>
+<p>如果系统没有做好并发控制，就可能出现两个人都成功取款的情况。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 200" role="img"><rect x="99" y="4" width="142" height="50" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="170" y="23" font-size="11" fill="#252525" text-anchor="middle">银行账户余额</text><text x="170" y="43" font-size="19" fill="#159581" text-anchor="middle" font-weight="bold">100 元</text><path d="M170 54 V68 M84 68 H256 M84 68 V83 M256 68 V83" fill="none" stroke="#999" stroke-width="1.4"/><rect x="8" y="83" width="152" height="71" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="84" y="102" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">线程 A</text><text x="84" y="121" font-size="11" fill="#252525" text-anchor="middle">检查余额：100 元</text><text x="84" y="140" font-size="11" fill="#252525" text-anchor="middle">取款成功：100 元</text><rect x="180" y="83" width="152" height="71" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="256" y="102" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">线程 B</text><text x="256" y="121" font-size="11" fill="#252525" text-anchor="middle">检查余额：100 元</text><text x="256" y="140" font-size="11" fill="#252525" text-anchor="middle">取款成功：100 元</text><rect x="41" y="169" width="258" height="28" rx="5" fill="#fbe8e8" stroke="#c95454"/><text x="170" y="187" font-size="12" fill="#c95454" text-anchor="middle">只有 100 元，却成功取出了 200 元</text></svg><figcaption>典型的并发安全问题：两个线程同时通过余额检查。</figcaption></figure>
+
+<p>如果系统是线程安全的，那么其中一个人取款成功之后，另一个人就应该因为余额不足而取款失败。</p>
+<p>这和第一章最后的多线程卖票超卖问题，本质上是类似的。</p>
+<h2>2.1.2 Java 中哪些类是线程安全的？</h2>
+<p>回顾一下之前学习的 Java 基础和集合。</p>
+<table>
+<thead>
+<tr>
+  <th>线程安全的类</th>
+  <th>非线程安全的类</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>String（不可变对象）</td>
+  <td>StringBuilder</td>
+</tr>
+<tr>
+  <td>StringBuffer</td>
+  <td>ArrayList</td>
+</tr>
+<tr>
+  <td>Vector</td>
+  <td>HashMap</td>
+</tr>
+<tr>
+  <td>Hashtable</td>
+  <td>HashSet</td>
+</tr>
+<tr>
+  <td>ConcurrentHashMap</td>
+  <td>LinkedList</td>
+</tr>
+</tbody>
+</table>
+<p>注意，线程安全的类并不意味着多个方法组合起来的业务操作也一定是线程安全的。</p>
+<p>比如，即使某个集合的查询方法和添加方法分别是线程安全的，先查询元素是否存在、再添加元素，这两个操作组合起来仍然可能发生竞争。</p>
+<p>这一点后面学习 ConcurrentHashMap 时还会遇到。</p>
+<hr />
+<h1>2.2 线程安全问题产生的原因</h1>
+<h2>2.2.1 共享变量</h2>
+<p>在第一章中，我们已经学习过：同一个进程中的多个线程可以共享堆内存中的对象。</p>
+<p>假设现在有一个类：</p>
+<pre><code class="language-java">class Counter {
+    int count = 0;
+}
+</code></pre>
+<p>然后创建一个对象：</p>
+<pre><code class="language-java">Counter counter = new Counter();
+</code></pre>
+<p>如果线程 A 和线程 B 都持有这个对象的引用，那么它们就可以共同访问并修改 <code>count</code>。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 206" role="img"><rect x="7" y="4" width="154" height="81" rx="5" fill="#edf4fc" stroke="#3975c6"/><text x="84" y="24" font-size="11" fill="#252525" text-anchor="middle" font-weight="bold">线程 A 的虚拟机栈</text><rect x="20" y="36" width="128" height="35" rx="5" fill="#dce9f8" stroke="#dce9f8"/><text x="84" y="57" font-size="11" fill="#252525" text-anchor="middle">counter 引用</text><path d="M84 71 V105 H170 V124" fill="none" stroke="#3975c6" stroke-width="1.4"/><rect x="179" y="4" width="154" height="81" rx="5" fill="#edf4fc" stroke="#3975c6"/><text x="256" y="24" font-size="11" fill="#252525" text-anchor="middle" font-weight="bold">线程 B 的虚拟机栈</text><rect x="192" y="36" width="128" height="35" rx="5" fill="#dce9f8" stroke="#dce9f8"/><text x="256" y="57" font-size="11" fill="#252525" text-anchor="middle">counter 引用</text><path d="M256 71 V105 H170 V124" fill="none" stroke="#3975c6" stroke-width="1.4"/><rect x="54" y="112" width="232" height="90" rx="5" fill="#eaf6f3" stroke="#159581"/><text x="170" y="130" font-size="11" fill="#252525" text-anchor="middle" font-weight="bold">堆内存</text><rect x="84" y="140" width="172" height="51" rx="5" fill="#d4eee8" stroke="#d4eee8"/><text x="170" y="159" font-size="12" fill="#252525" text-anchor="middle">同一个 Counter 对象</text><text x="170" y="179" font-size="15" fill="#252525" text-anchor="middle" font-weight="bold">count = 0</text></svg><figcaption>两个线程拥有各自的引用变量，但引用可以指向同一个对象。</figcaption></figure>
+
+<p>如果两个线程分别操作自己的对象，通常就不会因为这个成员变量产生竞争。但如果它们共同修改同一个对象，就需要考虑线程安全问题。</p>
+<h2>2.2.2 产生线程安全问题的典型条件</h2>
+<p>在常见的共享变量场景中，主要有三个条件：</p>
+<ul>
+<li>存在多个线程。</li>
+<li>多个线程访问同一份共享数据。</li>
+<li>至少有一个线程修改数据，并且访问之间缺乏正确的同步机制。</li>
+</ul>
+<p>如果多个线程只是读取已经安全发布、且之后不再修改的数据，通常不需要额外加锁。</p>
+<h2>2.2.3 为什么局部变量通常是线程安全的？</h2>
+<p>看下面的代码：</p>
+<pre><code class="language-java">public void test() {
+    int count = 0;
+    count++;
+}
+</code></pre>
+<p>如果两个线程同时调用 <code>test()</code> 方法，每个线程都会拥有自己独立的栈帧，以及自己的局部变量 <code>count</code>。</p>
+<p>因此这里不会发生共享变量竞争。</p>
+<p>但是，如果局部变量是引用类型，情况就不一定了。</p>
+<pre><code class="language-java">public void test(List&lt;Integer&gt; list) {
+    list.add(100);
+}
+</code></pre>
+<p>虽然 <code>list</code> 这个引用变量是局部变量，但是它指向的 List 对象可能被多个线程共享。</p>
+<p>所以，判断线程安全时不能只看变量是局部变量还是成员变量，关键是看<strong>实际被操作的数据是否共享，以及访问是否正确同步</strong>。</p>
+<hr />
+<h1>2.3 并发编程的三大特性（重点）</h1>
+<p>小林 coding 在「使用多线程要注意哪些问题」这道面试题中，重点介绍了原子性、可见性和有序性。</p>
+<p>这三个概念是整个 Java 并发安全的核心，后面学习的各种并发机制，都需要从这三个角度去分析。</p>
+<figure><div class="col3"><div class="tile "><strong>原子性</strong><div class="caption">Atomicity</div><p>操作会不会被其他线程干扰？</p></div><div class="tile "><strong>可见性</strong><div class="caption">Visibility</div><p>其他线程能不能看到修改？</p></div><div class="tile "><strong>有序性</strong><div class="caption">Ordering</div><p>执行顺序是否符合要求？</p></div></div></figure>
+
+<h2>2.3.1 原子性（Atomicity）</h2>
+<p>原子性是指一个操作或者一组操作，对其他线程来说是不可分割的，不会暴露出中间执行状态。</p>
+<p>例如：</p>
+<pre><code class="language-java">int count = 0;
+count++;
+</code></pre>
+<p>你可能觉得 <code>count++</code> 只有一行代码，应该就是一个原子操作。</p>
+<p>但实际上，它在逻辑上可以拆分成三个步骤：</p>
+<pre><code class="language-java">int temp = count;  // 1. 读取
+temp = temp + 1;   // 2. 计算
+count = temp;      // 3. 写回
+</code></pre>
+<p>如果只有一个线程执行，当然没有问题。</p>
+<p>但如果两个线程同时执行，就可能出现问题。</p>
+<div class="card" data-steps="[[&quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;0&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;—&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;—&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;初始状态&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;0&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;0&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;—&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;线程 A 读取 count&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;0&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;0&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;0&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;线程 B 读取 count&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;0&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;1&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;0&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;线程 A 计算 0 + 1&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;0&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;1&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;1&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;线程 B 计算 0 + 1&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;1&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;1&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;1&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;线程 A 将结果写回&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;1&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;1&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;1&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;线程 B 将结果写回，覆盖了 A 的结果&lt;/strong&gt;&lt;br&gt;执行了两次自增，最终结果却是 1。&lt;/p&gt;&quot;]]"><strong>原子性问题演示：count++</strong> <span class="stepindex"></span><div class="stepbody"></div><div class="controls"><button data-prev>上一步</button><button data-reset>重置</button><button data-next class="primary">下一步</button></div><div class="caption"></div></div>
+
+<p>原本两个线程各自执行一次 <code>count++</code>，最终结果应该是 2，但却变成了 1。</p>
+<p>这种情况叫作<strong>丢失更新（Lost Update）</strong>。</p>
+<h3>在 IDEA 中验证原子性问题</h3>
+<pre><code class="language-java">public class Main {
+
+    private static int count = 0;
+
+    public static void main(String[] args)
+            throws InterruptedException {
+
+        Runnable task = () -&gt; {
+            for (int i = 0; i &lt; 100000; i++) {
+                count++;
+            }
+        };
+
+        Thread t1 = new Thread(task);
+        Thread t2 = new Thread(task);
+
+        t1.start();
+        t2.start();
+
+        t1.join();
+        t2.join();
+
+        System.out.println(count);
+    }
+}
+</code></pre>
+<p>理论结果：</p>
+<pre><code class="language-text">200000
+</code></pre>
+<p>实际可能出现的结果：</p>
+<pre><code class="language-text">137826
+</code></pre>
+<p>也可能恰好得到 200000，但这并不意味着代码是线程安全的。建议你多运行几次。</p>
+<p>这里为什么要使用 <code>join()</code>？</p>
+<p>因为我们要确保两个线程都执行完毕之后，再统计最终结果，否则主线程可能在任务还没有执行完的时候就进行了打印。</p>
+<p>但是，<code>join()</code> 只能保证等待线程结束，不能保证 <code>count++</code> 的原子性。</p>
+<h3>如何解决原子性问题？</h3>
+<p>Java 中常见的解决方式有：</p>
+<table>
+<thead>
+<tr>
+  <th>解决方式</th>
+  <th>基本思想</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>synchronized</td>
+  <td>通过加锁保证互斥访问</td>
+</tr>
+<tr>
+  <td>ReentrantLock</td>
+  <td>通过显式锁保证互斥访问</td>
+</tr>
+<tr>
+  <td>AtomicInteger</td>
+  <td>通过原子操作实现安全更新</td>
+</tr>
+</tbody>
+</table>
+<p>例如使用 synchronized：</p>
+<pre><code class="language-java">private static synchronized void increment() {
+    count++;
+}
+</code></pre>
+<p>然后将循环中的 <code>count++</code> 替换为：</p>
+<pre><code class="language-java">increment();
+</code></pre>
+<p>只要所有线程都通过这个方法修改 <code>count</code>，最终结果就能正确得到 200000。</p>
+<p>第三章和第四章会详细学习这些解决方式。</p>
+<hr />
+<h2>2.3.2 可见性（Visibility）</h2>
+<p>可见性是指一个线程修改了共享变量之后，其他线程能够在相应的同步规则下看到这个修改。</p>
+<p>例如：</p>
+<pre><code class="language-java">private static boolean running = true;
+</code></pre>
+<p>线程 A：</p>
+<pre><code class="language-java">while (running) {
+    // 持续执行任务
+}
+</code></pre>
+<p>线程 B：</p>
+<pre><code class="language-java">running = false;
+</code></pre>
+<p>正常来说，线程 B 将 <code>running</code> 修改为 false，线程 A 就应该退出循环。</p>
+<p>但在缺少同步机制的情况下，线程 A 可能一直无法观察到这个修改，导致循环迟迟不能结束，甚至一直运行下去。</p>
+<p>为什么会这样呢？</p>
+<p>因为现代计算机为了提高运行效率，存在 CPU 缓存、寄存器、编译器优化等机制。线程读取共享变量时，并不意味着每次都会重新从物理内存读取。</p>
+<figure><strong>可见性问题示意图</strong><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 226" role="img"><rect x="10" y="4" width="146" height="34" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="83" y="25" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">线程 A</text><path d="M83 38 V58" fill="none" stroke="#999" stroke-width="1.4"/><rect x="10" y="58" width="146" height="70" rx="5" fill="#c9545418" stroke="#c95454"/><text x="83" y="79" font-size="11" fill="#252525" text-anchor="middle">线程所观察到的值</text><text x="83" y="100" font-size="13" fill="#c95454" text-anchor="middle" font-weight="bold">running = true</text><text x="83" y="116" font-size="10" fill="#252525" text-anchor="middle">仍然使用旧值</text><path d="M83 128 V160 H130" fill="none" stroke="#c95454" stroke-width="1.4" stroke-dasharray="4 3"/><rect x="184" y="4" width="146" height="34" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="257" y="25" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">线程 B</text><path d="M257 38 V58" fill="none" stroke="#999" stroke-width="1.4"/><rect x="184" y="58" width="146" height="70" rx="5" fill="#15958118" stroke="#159581"/><text x="257" y="79" font-size="11" fill="#252525" text-anchor="middle">线程所观察到的值</text><text x="257" y="100" font-size="13" fill="#159581" text-anchor="middle" font-weight="bold">running = false</text><text x="257" y="116" font-size="10" fill="#252525" text-anchor="middle">修改后的值</text><path d="M257 128 V160 H210" fill="none" stroke="#159581" stroke-width="1.4"/><rect x="51" y="166" width="238" height="55" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="170" y="185" font-size="11" fill="#252525" text-anchor="middle">共享内存</text><text x="170" y="206" font-size="13" fill="#252525" text-anchor="middle" font-weight="bold">running = false</text></svg><figcaption>逻辑示意：没有正确的同步机制时，线程 A 不保证能够观察到线程 B 的修改。</figcaption></figure>
+
+<h3>在 IDEA 中验证可见性问题</h3>
+<pre><code class="language-java">public class Main {
+
+    private static boolean running = true;
+
+    public static void main(String[] args)
+            throws InterruptedException {
+
+        Thread t = new Thread(() -&gt; {
+
+            System.out.println(&quot;线程开始运行&quot;);
+
+            while (running) {
+                // 空循环
+            }
+
+            System.out.println(&quot;线程停止运行&quot;);
+        });
+
+        t.start();
+
+        Thread.sleep(1000);
+
+        running = false;
+
+        System.out.println(&quot;主线程修改了 running&quot;);
+    }
+}
+</code></pre>
+<p>程序可能只输出：</p>
+<pre><code class="language-text">线程开始运行
+主线程修改了 running
+</code></pre>
+<p>子线程可能一直不退出。</p>
+<p>这个现象与 JVM 的优化、运行环境等因素有关，不保证每次都能复现。如果程序一直运行，可以点击 IDEA 中的停止按钮。</p>
+<p>另外，不建议在空循环内部添加打印语句来观察，因为打印操作可能引入额外的同步及其他行为，影响实验结果。</p>
+<h3>如何解决可见性问题？</h3>
+<p>只需要将变量修改为：</p>
+<pre><code class="language-java">private static volatile boolean running = true;
+</code></pre>
+<p>这样，当主线程修改 <code>running</code> 后，子线程后续对该 volatile 变量的读取就能够观察到修改，并退出循环（假设子线程能够继续获得执行机会）。</p>
+<p>这里使用的就是我们本章的重要关键字 volatile。</p>
+<hr />
+<h2>2.3.3 有序性（Ordering）</h2>
+<p>有序性是指程序的执行需要遵守必要的顺序约束。</p>
+<p>我们平时编写代码时，会自然地认为程序一定严格按照代码的书写顺序执行。</p>
+<p>例如：</p>
+<pre><code class="language-java">int a = 10;      // 操作1
+int b = 20;      // 操作2
+int c = a + b;   // 操作3
+</code></pre>
+<p>但是编译器和处理器为了提高执行效率，可能进行指令重排序。</p>
+<p>上面的代码在不改变单线程执行语义的前提下，可以采用类似下面的顺序：</p>
+<pre><code class="language-java">int b = 20;      // 操作2
+int a = 10;      // 操作1
+int c = a + b;   // 操作3
+</code></pre>
+<p>因为操作 1 和操作 2 之间没有数据依赖关系。</p>
+<p>在单线程环境下，这通常不会影响最终结果，但在多线程环境下，其他线程所观察到的执行效果可能不符合我们的预期。</p>
+<h3>有序性问题举例</h3>
+<p>假设存在两个共享变量：</p>
+<pre><code class="language-java">private static int data = 0;
+private static boolean ready = false;
+</code></pre>
+<p>线程 A 负责准备数据：</p>
+<pre><code class="language-java">data = 100;
+ready = true;
+</code></pre>
+<p>线程 B 负责使用数据：</p>
+<pre><code class="language-java">if (ready) {
+    System.out.println(data);
+}
+</code></pre>
+<p>我们希望线程 B 只要观察到 <code>ready == true</code>，就一定能够读取到 <code>data == 100</code>。</p>
+<p>但由于没有正确的同步机制，线程 B 有可能观察到 ready 为 true，却读取到 data 的旧值 0。</p>
+<figure><strong>正常顺序与异常观察结果</strong><div class="col2"><div><strong>预期效果</strong><figure><div><div class="tile blue">data = 100</div><div class="arrow">↓</div><div class="tile green">ready = true</div><div class="arrow">↓</div><div class="tile green">线程 B 读取<br>data = 100</div></div></figure></div><div><strong>可能的异常效果</strong><figure><div><div class="tile blue">ready = true</div><div class="arrow">↓</div><div class="tile green">线程 B 读取<br><span class="bad">data = 0</span></div><div class="arrow">↓</div><div class="tile green">data = 100</div></div></figure></div></div><figcaption>这是跨线程观察效果的简化示意，不代表处理器实际执行时一定交换了两条指令。</figcaption></figure>
+
+<p>这种问题涉及可见性和有序性，两者在多线程环境中往往是相互关联的。</p>
+<h3>如何解决有序性问题？</h3>
+<p>可以使用 volatile、synchronized 等同步机制建立必要的顺序约束。</p>
+<p>具体的实现原理，我们在后面的小节中详细介绍。</p>
+<h2>2.3.4 三大特性总结</h2>
+<table>
+<thead>
+<tr>
+  <th>特性</th>
+  <th>核心问题</th>
+  <th>典型例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>原子性</td>
+  <td>操作是否不可分割</td>
+  <td>count++ 丢失更新</td>
+</tr>
+<tr>
+  <td>可见性</td>
+  <td>能否观察到其他线程的修改</td>
+  <td>running 修改后循环没有退出</td>
+</tr>
+<tr>
+  <td>有序性</td>
+  <td>是否遵守必要的执行顺序</td>
+  <td>ready 为 true，但数据仍然是旧值</td>
+</tr>
+</tbody>
+</table>
+<p><strong>原子性关注操作的完整性，可见性关注数据的可观察性，有序性关注操作之间的顺序关系。</strong></p>
+<hr />
+<h1>2.4 Java 内存模型（JMM）（重点）</h1>
+<p>这一节比较重要，也是初学并发编程时容易感到抽象的部分。</p>
+<h2>2.4.1 为什么需要 JMM？</h2>
+<p>在正式学习 JMM 之前，我们需要简单了解一下计算机的内存结构。</p>
+<p>CPU 的运算速度很快，而主内存的访问速度相对较慢。</p>
+<p>如果 CPU 每执行一次计算都需要等待主内存提供数据，那么 CPU 的性能就很难充分发挥。</p>
+<p>所以现代计算机在 CPU 和主内存之间引入了高速缓存。</p>
+<figure><strong>计算机的内存层次结构</strong><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 254" role="img"><rect x="132.0" y="5" width="76" height="32" rx="5" fill="#3975c625" stroke="#3975c6"/><text x="170" y="25" font-size="11" fill="#252525" text-anchor="middle" font-weight="bold">CPU 寄存器</text><rect x="110.5" y="42" width="119" height="32" rx="5" fill="#3975c625" stroke="#3975c6"/><text x="170" y="62" font-size="11" fill="#252525" text-anchor="middle">L1 高速缓存</text><rect x="90.0" y="79" width="160" height="32" rx="5" fill="#3975c625" stroke="#3975c6"/><text x="170" y="99" font-size="11" fill="#252525" text-anchor="middle">L2 高速缓存</text><rect x="69.5" y="116" width="201" height="32" rx="5" fill="#15958125" stroke="#159581"/><text x="170" y="136" font-size="11" fill="#252525" text-anchor="middle">L3 高速缓存</text><rect x="49.0" y="153" width="242" height="32" rx="5" fill="#15958125" stroke="#159581"/><text x="170" y="173" font-size="11" fill="#252525" text-anchor="middle">主内存（RAM）</text><rect x="28.5" y="190" width="283" height="32" rx="5" fill="#bd873725" stroke="#bd8737"/><text x="170" y="210" font-size="11" fill="#252525" text-anchor="middle">磁盘（SSD / HDD）</text><text x="3" y="19" font-size="10" fill="#252525" text-anchor="start">速度快</text><text x="3" y="37" font-size="10" fill="#252525" text-anchor="start">容量小</text><text x="3" y="240" font-size="10" fill="#252525" text-anchor="start">速度慢</text><text x="337" y="240" font-size="10" fill="#252525" text-anchor="end">容量大</text></svg><figcaption>简化的典型内存层次结构，具体硬件的缓存设计可能不同。</figcaption></figure>
+
+<p>当多个 CPU 核心共同访问数据时，各个核心可能拥有自己的缓存，同时处理器和编译器还可能对指令进行优化。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 209" role="img"><rect x="12" y="5" width="142" height="38" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="83" y="29" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">CPU 核心 1</text><path d="M83 43 V62" fill="none" stroke="#999" stroke-width="1.4"/><rect x="12" y="62" width="142" height="57" rx="5" fill="#edf4fc" stroke="#3975c6"/><text x="83" y="82" font-size="11" fill="#252525" text-anchor="middle">高速缓存</text><text x="83" y="103" font-size="13" fill="#252525" text-anchor="middle" font-weight="bold">共享变量副本</text><path d="M83 119 V141 H170 V156" fill="none" stroke="#999" stroke-width="1.4"/><rect x="186" y="5" width="142" height="38" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="257" y="29" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">CPU 核心 2</text><path d="M257 43 V62" fill="none" stroke="#999" stroke-width="1.4"/><rect x="186" y="62" width="142" height="57" rx="5" fill="#edf4fc" stroke="#3975c6"/><text x="257" y="82" font-size="11" fill="#252525" text-anchor="middle">高速缓存</text><text x="257" y="103" font-size="13" fill="#252525" text-anchor="middle" font-weight="bold">共享变量副本</text><path d="M257 119 V141 H170 V156" fill="none" stroke="#999" stroke-width="1.4"/><rect x="51" y="156" width="238" height="47" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="170" y="176" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">主内存</text><text x="170" y="192" font-size="10" fill="#252525" text-anchor="middle">共享变量</text></svg></figure>
+
+<p>不同的处理器架构、操作系统和 JVM 实现，在内存访问和指令执行方面可能存在差异。</p>
+<p>而 Java 是一门跨平台语言，它需要建立一套统一的规范，让开发者能够使用相同的并发规则编写程序，而不需要分别研究每一种硬件平台。</p>
+<p>因此，Java 引入了 Java 内存模型。</p>
+<h2>2.4.2 什么是 JMM？</h2>
+<p>JMM 全称为 Java Memory Model，即 Java 内存模型。</p>
+<p><strong>JMM 是 Java 语言规范中用于规定多线程环境下共享变量访问、内存可见性以及执行顺序的一套抽象规则。</strong></p>
+<p>它主要回答以下问题：</p>
+<ul>
+<li>一个线程修改共享变量之后，其他线程在什么条件下能够看到修改？</li>
+<li>编译器和处理器可以进行哪些指令重排序？</li>
+<li>volatile 和 synchronized 等同步机制应该提供什么样的保证？</li>
+<li>多线程程序中的读写操作需要遵守什么顺序约束？</li>
+</ul>
+<p>JMM 本身并不是一块实际存在的内存，也不是一个具体的 Java 类。</p>
+<p>可以把它理解为 Java 并发编程的规则制定者。</p>
+<h2>2.4.3 JMM 的主内存与工作内存</h2>
+<p>小林 coding 在资料中采用了主内存与工作内存的抽象模型来解释线程之间对共享变量的访问。</p>
+<p>按照这个教学模型，可以将 JMM 分为两个部分：</p>
+<table>
+<thead>
+<tr>
+  <th>概念</th>
+  <th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>主内存（Main Memory）</td>
+  <td>存放线程共享的变量</td>
+</tr>
+<tr>
+  <td>工作内存（Working Memory）</td>
+  <td>表示线程执行时所使用的共享变量值的局部视图</td>
+</tr>
+</tbody>
+</table>
+<figure><strong>JMM 抽象结构图</strong><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 267" role="img"><rect x="10" y="4" width="146" height="132" rx="5" fill="#f6faff" stroke="#3975c6"/><text x="83" y="24" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">线程 A</text><rect x="22" y="35" width="122" height="27" rx="5" fill="#e1ecf9" stroke="#e1ecf9"/><text x="83" y="52" font-size="11" fill="#252525" text-anchor="middle">执行引擎</text><path d="M83 62 V76" fill="none" stroke="#3975c6" stroke-width="1.4"/><rect x="22" y="77" width="122" height="46" rx="5" fill="#dce9f8" stroke="#dce9f8"/><text x="83" y="94" font-size="11" fill="#252525" text-anchor="middle" font-weight="bold">工作内存</text><text x="83" y="113" font-size="11" fill="#252525" text-anchor="middle">共享变量的局部视图</text><path d="M65 136 V182 M101 182 V136" fill="none" stroke="#159581" stroke-width="1.4"/><text x="58" y="160" font-size="10" fill="#252525" text-anchor="end">写回</text><text x="108" y="160" font-size="10" fill="#252525" text-anchor="start">读取</text><rect x="184" y="4" width="146" height="132" rx="5" fill="#f6faff" stroke="#3975c6"/><text x="257" y="24" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">线程 B</text><rect x="196" y="35" width="122" height="27" rx="5" fill="#e1ecf9" stroke="#e1ecf9"/><text x="257" y="52" font-size="11" fill="#252525" text-anchor="middle">执行引擎</text><path d="M257 62 V76" fill="none" stroke="#3975c6" stroke-width="1.4"/><rect x="196" y="77" width="122" height="46" rx="5" fill="#dce9f8" stroke="#dce9f8"/><text x="257" y="94" font-size="11" fill="#252525" text-anchor="middle" font-weight="bold">工作内存</text><text x="257" y="113" font-size="11" fill="#252525" text-anchor="middle">共享变量的局部视图</text><path d="M239 136 V182 M275 182 V136" fill="none" stroke="#159581" stroke-width="1.4"/><text x="232" y="160" font-size="10" fill="#252525" text-anchor="end">写回</text><text x="282" y="160" font-size="10" fill="#252525" text-anchor="start">读取</text><rect x="10" y="183" width="320" height="76" rx="5" fill="#e5f5f1" stroke="#159581"/><text x="170" y="203" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">主内存</text><rect x="20" y="216" width="98" height="28" rx="5" fill="#d1ece6" stroke="#d1ece6"/><text x="69" y="234" font-size="10" fill="#252525" text-anchor="middle">count = 0</text><rect x="121" y="216" width="98" height="28" rx="5" fill="#d1ece6" stroke="#d1ece6"/><text x="170" y="234" font-size="10" fill="#252525" text-anchor="middle">running = true</text><rect x="222" y="216" width="98" height="28" rx="5" fill="#d1ece6" stroke="#d1ece6"/><text x="271" y="234" font-size="10" fill="#252525" text-anchor="middle">data = 100</text></svg><figcaption>这是帮助理解 JMM 的抽象模型，并非实际的物理内存布局。</figcaption></figure>
+
+<p>按照这个模型，线程读取共享变量、在自己的执行环境中使用变量、修改变量，再使修改对其他线程可见。</p>
+<p>如果缺少正确的同步机制，各个线程所观察到的变量值就可能不一致。</p>
+<h3>交互演示：JMM 与可见性</h3>
+<div class="card" data-steps="[[&quot;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;线程 A&lt;br&gt;&lt;span class=\&quot;caption\&quot;&gt;工作内存中的视图&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;10&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;线程 B&lt;br&gt;&lt;span class=\&quot;caption\&quot;&gt;观察到的变量值&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;10&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;arrow\&quot;&gt;↕　↕&lt;/div&gt;&lt;div class=\&quot;tile \&quot;&gt;主内存中的共享变量 x&lt;div class=\&quot;big\&quot;&gt;10&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;初始状态：两个线程都读取到 x = 10。&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;线程 A&lt;br&gt;&lt;span class=\&quot;caption\&quot;&gt;工作内存中的视图&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;20&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;线程 B&lt;br&gt;&lt;span class=\&quot;caption\&quot;&gt;观察到的变量值&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;10&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;arrow\&quot;&gt;↕　↕&lt;/div&gt;&lt;div class=\&quot;tile \&quot;&gt;主内存中的共享变量 x&lt;div class=\&quot;big\&quot;&gt;10&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;线程 A 将 x 修改为 20。这里暂时展示线程 A 的局部修改。&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;线程 A&lt;br&gt;&lt;span class=\&quot;caption\&quot;&gt;工作内存中的视图&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;20&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;线程 B&lt;br&gt;&lt;span class=\&quot;caption\&quot;&gt;观察到的变量值&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;10&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;arrow\&quot;&gt;↕　↕&lt;/div&gt;&lt;div class=\&quot;tile \&quot;&gt;主内存中的共享变量 x&lt;div class=\&quot;big\&quot;&gt;20&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;线程 A 的修改已经反映到共享内存中。&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;线程 A&lt;br&gt;&lt;span class=\&quot;caption\&quot;&gt;工作内存中的视图&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;20&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;线程 B&lt;br&gt;&lt;span class=\&quot;caption\&quot;&gt;观察到的变量值&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;10&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;arrow\&quot;&gt;↕　↕&lt;/div&gt;&lt;div class=\&quot;tile \&quot;&gt;主内存中的共享变量 x&lt;div class=\&quot;big\&quot;&gt;20&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;线程 B 缺少同步保证，仍有可能观察到旧值 10。&lt;/p&gt;&quot;], [&quot;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;线程 A&lt;br&gt;&lt;span class=\&quot;caption\&quot;&gt;工作内存中的视图&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;10&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;线程 B&lt;br&gt;&lt;span class=\&quot;caption\&quot;&gt;观察到的变量值&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;10&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;arrow\&quot;&gt;↕　↕&lt;/div&gt;&lt;div class=\&quot;tile \&quot;&gt;主内存中的共享变量 x&lt;div class=\&quot;big\&quot;&gt;10&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;初始状态：两个线程都读取到 x = 10。&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;线程 A&lt;br&gt;&lt;span class=\&quot;caption\&quot;&gt;工作内存中的视图&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;20&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;线程 B&lt;br&gt;&lt;span class=\&quot;caption\&quot;&gt;观察到的变量值&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;10&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;arrow\&quot;&gt;↕　↕&lt;/div&gt;&lt;div class=\&quot;tile \&quot;&gt;主内存中的共享变量 x&lt;div class=\&quot;big\&quot;&gt;20&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;线程 A 将 x 修改为 20。通过 volatile 写操作发布修改。&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;线程 A&lt;br&gt;&lt;span class=\&quot;caption\&quot;&gt;工作内存中的视图&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;20&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;线程 B&lt;br&gt;&lt;span class=\&quot;caption\&quot;&gt;观察到的变量值&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;10&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;arrow\&quot;&gt;↕　↕&lt;/div&gt;&lt;div class=\&quot;tile \&quot;&gt;主内存中的共享变量 x&lt;div class=\&quot;big\&quot;&gt;20&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;volatile 写入已建立相应的发布语义。&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;线程 A&lt;br&gt;&lt;span class=\&quot;caption\&quot;&gt;工作内存中的视图&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;20&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;线程 B&lt;br&gt;&lt;span class=\&quot;caption\&quot;&gt;观察到的变量值&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;20&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;arrow\&quot;&gt;↕　↕&lt;/div&gt;&lt;div class=\&quot;tile \&quot;&gt;主内存中的共享变量 x&lt;div class=\&quot;big\&quot;&gt;20&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;线程 B 后续读取 volatile 变量，观察到 x = 20。&lt;/p&gt;&quot;]]"><strong>共享变量 x 的访问过程</strong> <span class="stepindex"></span><select><option value="0">普通变量</option><option value="1">volatile 变量</option></select><div class="stepbody"></div><div class="controls"><button data-prev>上一步</button><button data-reset>重置</button><button data-next class="primary">下一步</button></div><div class="caption">可以切换普通变量和 volatile 变量进行对比。本演示采用主内存与工作内存教学模型。</div></div>
+
+<p>需要特别说明的是，小林资料使用的「加载到工作内存、修改后写回主内存」是一种便于理解的抽象描述。</p>
+<p>真实的 JVM 和处理器并不一定严格按照这个物理过程执行，也不是每个线程真的拥有一块叫作工作内存的独立硬件区域。</p>
+<p>JMM 更关心的是一个操作的结果是否允许被其他线程观察到，而不是数据具体经过了哪些缓存。</p>
+<h2>2.4.4 JMM 和 JVM 内存结构的区别</h2>
+<p>这两个概念很容易混淆。</p>
+<figure><div class="col2"><div class="tile"><strong>JVM 内存结构</strong><div class="tile green">堆</div><div class="tile green">方法区</div><div class="tile blue">虚拟机栈</div><div class="tile blue">本地方法栈</div><div class="tile blue">程序计数器</div><p>关注 JVM 运行时的数据存储区域。</p><strong>数据存在哪里？</strong></div><div class="tile"><strong>Java 内存模型</strong><div class="col2"><div class="tile blue">线程 A<br>工作内存</div><div class="tile blue">线程 B<br>工作内存</div></div><div class="arrow">↓</div><div class="tile green">主内存</div><p>关注多个线程访问共享变量时的规则。</p><strong>数据如何安全访问？</strong></div></div></figure>
+
+<table>
+<thead>
+<tr>
+  <th>对比项</th>
+  <th>JVM 内存结构</th>
+  <th>JMM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>研究对象</td>
+  <td>JVM 运行时数据区</td>
+  <td>多线程访问共享变量</td>
+</tr>
+<tr>
+  <td>核心内容</td>
+  <td>堆、栈、方法区等</td>
+  <td>可见性、原子性、有序性</td>
+</tr>
+<tr>
+  <td>主要目的</td>
+  <td>管理运行时数据</td>
+  <td>规范并发内存访问</td>
+</tr>
+<tr>
+  <td>典型知识点</td>
+  <td>对象存储、垃圾回收</td>
+  <td>volatile、happens-before</td>
+</tr>
+</tbody>
+</table>
+<p>不要简单地认为主内存就是 JVM 的堆，工作内存就是 JVM 的虚拟机栈。</p>
+<p>它们属于不同层面的概念。</p>
+<hr />
+<h1>2.5 指令重排序</h1>
+<p>小林 coding 的资料中专门介绍了指令重排序的原理，指出编译器和处理器会通过重排序提高执行效率，同时需要遵守程序语义和数据依赖方面的约束。</p>
+<h2>2.5.1 为什么要进行指令重排序？</h2>
+<p>主要是为了提高程序的执行效率。</p>
+<p>例如，有些指令需要等待内存读取完成，而后面的某些指令与其没有依赖关系，那么处理器就可能提前执行后面的指令，从而减少等待时间。</p>
+<p>类似于你正在烧水，等待水烧开的过程中，可以先去准备杯子，而不是站在原地等待。</p>
+<h2>2.5.2 指令重排序的三种类型</h2>
+<figure><div><div class="tile blue"><strong>Java 源代码</strong><br><span class="caption">程序员编写的代码</span></div><div class="arrow">↓</div><div class="tile green"><strong>编译器优化重排序</strong><br><span class="caption">编译器、JIT 等进行优化</span></div><div class="arrow">↓</div><div class="tile green"><strong>处理器指令级重排序</strong><br><span class="caption">处理器调整指令执行方式</span></div><div class="arrow">↓</div><div class="tile green"><strong>内存系统重排序</strong><br><span class="caption">缓存、写缓冲等导致观察顺序变化</span></div><div class="arrow">↓</div><div class="tile green"><strong>最终的执行与观察结果</strong><br><span class="caption">必须满足 JMM 规定的语义</span></div></div></figure>
+
+<p>其中：</p>
+<p>编译器优化重排序是指编译器在满足程序语义的前提下，对指令进行调整。</p>
+<p>处理器指令级重排序是指 CPU 利用指令级并行技术，让某些指令提前执行。</p>
+<p>内存系统重排序则与缓存、写缓冲等机制有关，可能使其他线程观察到的内存操作顺序与代码顺序不同。</p>
+<h2>2.5.3 什么是数据依赖关系？</h2>
+<p>来看下面这段代码：</p>
+<pre><code class="language-java">int a = 10;      // A
+int b = 20;      // B
+int c = a + b;   // C
+</code></pre>
+<p>操作 A 和 B 互不依赖，但是操作 C 依赖 A 和 B 的计算结果。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 167" role="img"><rect x="12" y="6" width="137" height="42" rx="5" fill="#e9f1fb" stroke="#3975c6"/><rect x="191" y="6" width="137" height="42" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="80.5" y="31" font-size="13" fill="#252525" text-anchor="middle">A：a = 10</text><text x="259.5" y="31" font-size="13" fill="#252525" text-anchor="middle">B：b = 20</text><path d="M80.5 48 V77 H170 V105 M259.5 48 V77 H170 V105" fill="none" stroke="#159581" stroke-width="1.4"/><text x="170" y="23" font-size="10" fill="#252525" text-anchor="middle">独立</text><text x="170" y="91" font-size="10" fill="#252525" text-anchor="middle">存在数据依赖</text><rect x="98" y="106" width="144" height="44" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="170" y="132" font-size="13" fill="#252525" text-anchor="middle" font-weight="bold">C：c = a + b</text></svg><div class="col2"><div class="tile "><strong class="good">允许的顺序</strong><p>A → B → C<br>B → A → C</p></div><div class="tile "><strong class="bad">不能破坏依赖</strong><p>C → A → B<br>A → C → B</p></div></div><figcaption>以这些操作直接交换执行顺序的简化模型为例；实际编译器还可能进行等价变换。</figcaption></figure>
+
+<h2>2.5.4 as-if-serial 原则</h2>
+<p>这是指令重排序中的一个重要原则。</p>
+<p>as-if-serial 可以理解为：</p>
+<p><strong>无论编译器和处理器如何进行优化，都不能破坏程序在单线程下应有的执行语义。</strong></p>
+<p>也就是说，底层可以改变实际执行方式，但对于单线程来说，程序必须表现得像按照规定的顺序正确执行一样。</p>
+<p>不过，这个原则并不能单独保证多个线程之间的数据可见性和正确的观察顺序。</p>
+<p>因此 Java 还需要 happens-before 等规则来规范多线程行为。</p>
+<table>
+<thead>
+<tr>
+  <th>原则</th>
+  <th>关注的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>as-if-serial</td>
+  <td>保证单线程执行语义</td>
+</tr>
+<tr>
+  <td>happens-before</td>
+  <td>建立操作之间的顺序与可见性保证</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1>2.6 volatile 关键字（非常重要）</h1>
+<p>这是本章最需要重点掌握的一个关键字。</p>
+<p>小林 coding 将 volatile 的两个主要作用、为什么不能保证原子性，以及 volatile 和 synchronized 的区别列为重点面试内容。</p>
+<h2>2.6.1 什么是 volatile？</h2>
+<p>volatile 是 Java 中用于修饰变量的关键字。</p>
+<p>例如：</p>
+<pre><code class="language-java">private volatile boolean running = true;
+</code></pre>
+<p>它可以修饰实例变量和静态变量，但不能用于修饰局部变量或方法。</p>
+<p>volatile 是一种不依赖互斥加锁的同步机制。</p>
+<h2>2.6.2 volatile 的两个主要作用</h2>
+<figure><div class="col2"><div class="tile blue"><strong>保证可见性</strong><p>让其他线程后续读取时能够观察到相应修改。</p></div><div class="tile green"><strong>限制指令重排序</strong><p>保证 volatile 访问相关的必要执行顺序。</p></div></div></figure>
+
+<p>注意，volatile 并不是禁止程序中所有的指令重排序，而是限制可能破坏其内存语义的特定重排序。</p>
+<h3>作用一：保证可见性</h3>
+<p>使用上一节的停止线程案例：</p>
+<pre><code class="language-java">public class Main {
+
+    private static volatile boolean running = true;
+
+    public static void main(String[] args)
+            throws InterruptedException {
+
+        Thread t = new Thread(() -&gt; {
+            while (running) {
+                // 执行任务
+            }
+
+            System.out.println(&quot;子线程停止&quot;);
+        });
+
+        t.start();
+
+        Thread.sleep(1000);
+
+        running = false;
+
+        t.join();
+
+        System.out.println(&quot;程序结束&quot;);
+    }
+}
+</code></pre>
+<p>输出：</p>
+<pre><code class="language-text">子线程停止
+程序结束
+</code></pre>
+<p>在这里，volatile 保证线程之间能够正确传递停止信号。</p>
+<p>这也是 volatile 最经典的使用场景之一。</p>
+<h3>作用二：保证必要的有序性</h3>
+<p>回到前面准备数据的例子。</p>
+<pre><code class="language-java">private static int data = 0;
+private static volatile boolean ready = false;
+</code></pre>
+<p>线程 A：</p>
+<pre><code class="language-java">data = 100;
+ready = true;
+</code></pre>
+<p>线程 B：</p>
+<pre><code class="language-java">if (ready) {
+    System.out.println(data);
+}
+</code></pre>
+<p>现在我们使用 volatile 修饰了 ready。</p>
+<p>如果线程 B 读取到了线程 A 写入的 <code>ready = true</code>，那么在没有其他线程修改 data 的情况下，就能够保证读取到 <code>data = 100</code>。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 231" role="img"><text x="82" y="17" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">线程 A（生产数据）</text><text x="258" y="17" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">线程 B（使用数据）</text><rect x="7" y="35" width="150" height="39" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="82" y="59" font-size="12" fill="#252525" text-anchor="middle">data = 100</text><path d="M82 74 V93" fill="none" stroke="#159581" stroke-width="1.4"/><rect x="7" y="93" width="150" height="53" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="82" y="114" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">ready = true</text><text x="82" y="133" font-size="10" fill="#252525" text-anchor="middle">volatile 写（发布）</text><rect x="183" y="93" width="150" height="53" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="258" y="114" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">读取 ready = true</text><text x="258" y="133" font-size="10" fill="#252525" text-anchor="middle">volatile 读（获取）</text><path d="M157 119 H183" fill="none" stroke="#159581" stroke-width="1.4"/><text x="170" y="85" font-size="10" fill="#159581" text-anchor="middle">建立跨线程顺序保证</text><path d="M258 146 V169" fill="none" stroke="#159581" stroke-width="1.4"/><rect x="183" y="169" width="150" height="40" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="258" y="193" font-size="12" fill="#252525" text-anchor="middle">读取 data = 100</text></svg><figcaption>volatile 不仅能传递自身变量的修改，还可以发布该写操作之前的普通变量写入。</figcaption></figure>
+
+<p>这里你可能会有疑问：</p>
+<p>明明只有 ready 被 volatile 修饰，为什么普通变量 data 也能够被正确读取？</p>
+<p>这就涉及 volatile 的内存语义和 happens-before 的传递性，我们将在 2.7 节解释。</p>
+<h2>2.6.3 volatile 能保证原子性吗？</h2>
+<p><strong>volatile 不能保证复合操作的原子性。</strong></p>
+<p>例如：</p>
+<pre><code class="language-java">private static volatile int count = 0;
+</code></pre>
+<p>即使使用 volatile 修饰 count，下面的操作仍然不是原子操作：</p>
+<pre><code class="language-java">count++;
+</code></pre>
+<p>原因是 volatile 可以保证相关读写操作的可见性和顺序约束，但不能把读取、计算、写回三个步骤合并成一个不可分割的整体。</p>
+<div class="card" data-steps="[[&quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;0&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;未执行&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;未执行&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;初始状态&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;0&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;读取 0&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;未执行&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;A 读取 0&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;0&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;读取 0&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;读取 0&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;B 读取 0&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;0&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;计算为 1&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;读取 0&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;A 计算得到 1&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;0&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;计算为 1&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;计算为 1&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;B 计算得到 1&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;1&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;写入完成&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;准备写入&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;A 写回 1&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;1&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;执行完成&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;执行完成&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;B 写回 1&lt;/strong&gt;&lt;br&gt;结果错误：发生丢失更新。&lt;/p&gt;&quot;], [&quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;0&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;未执行&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;未执行&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;初始状态&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;0&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;持有锁，读取 0&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;等待锁&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;A 获得锁并读取 0&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;0&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;持有锁，计算为 1&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;等待锁&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;A 计算得到 1&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;1&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;执行完成&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;等待获取锁&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;A 写回 1 并释放锁&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;1&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;执行完成&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;持有锁，读取 1&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;B 获得锁并读取 1&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;1&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;执行完成&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;持有锁，计算为 2&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;B 计算得到 2&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;2&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;执行完成&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;执行完成&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;B 写回 2 并释放锁&lt;/strong&gt;&lt;br&gt;结果正确：两个复合操作互斥执行。&lt;/p&gt;&quot;]]"><strong>volatile 与 synchronized 原子性对比</strong> <span class="stepindex"></span><select><option value="0">volatile</option><option value="1">synchronized</option></select><div class="stepbody"></div><div class="controls"><button data-prev>上一步</button><button data-reset>重置</button><button data-next class="primary">下一步</button></div><div class="caption">切换两种机制，观察 count++ 的执行过程。volatile 模式展示的是一种可能的错误执行顺序。</div></div>
+
+<p>这里再补充一个细节：volatile 变量的单次读写具有原子性，包括 volatile long 和 volatile double。</p>
+<p>通常面试中所说的 volatile 不能保证原子性，是指它不能保证 <code>count++</code> 这类复合操作的原子性。</p>
+<h2>2.6.4 volatile 和 synchronized 的区别</h2>
+<table>
+<thead>
+<tr>
+  <th>对比项</th>
+  <th>volatile</th>
+  <th>synchronized</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>类型</td>
+  <td>变量修饰关键字</td>
+  <td>内置同步机制</td>
+</tr>
+<tr>
+  <td>修饰对象</td>
+  <td>成员变量</td>
+  <td>方法、代码块</td>
+</tr>
+<tr>
+  <td>可见性</td>
+  <td>保证</td>
+  <td>保证</td>
+</tr>
+<tr>
+  <td>必要的有序性</td>
+  <td>保证</td>
+  <td>保证</td>
+</tr>
+<tr>
+  <td>复合操作原子性</td>
+  <td>不保证</td>
+  <td>正确使用时保证</td>
+</tr>
+<tr>
+  <td>互斥性</td>
+  <td>不提供</td>
+  <td>提供</td>
+</tr>
+<tr>
+  <td>锁竞争阻塞</td>
+  <td>不涉及</td>
+  <td>可能发生</td>
+</tr>
+<tr>
+  <td>典型场景</td>
+  <td>状态标记、数据发布</td>
+  <td>共享资源修改</td>
+</tr>
+</tbody>
+</table>
+<p>两者并不是简单的替代关系，也不是 volatile 永远比 synchronized 更好。</p>
+<p>例如，用 volatile 修饰线程停止标志通常就足够了；但是如果要保护多个线程之间的库存扣减逻辑，就需要使用能够保证复合操作安全的机制。</p>
+<h2>2.6.5 volatile 的典型应用场景</h2>
+<table>
+<thead>
+<tr>
+  <th>场景</th>
+  <th>是否适合 volatile</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>控制线程停止的标志位</td>
+  <td>适合</td>
+</tr>
+<tr>
+  <td>数据是否初始化完成的标志</td>
+  <td>适合</td>
+</tr>
+<tr>
+  <td>单例模式中的双重检查锁</td>
+  <td>需要配合 synchronized</td>
+</tr>
+<tr>
+  <td>多线程计数器 count++</td>
+  <td>单独使用不适合</td>
+</tr>
+<tr>
+  <td>多线程卖票、库存扣减</td>
+  <td>单独使用不适合</td>
+</tr>
+<tr>
+  <td>银行转账等多个变量的联合修改</td>
+  <td>单独使用不适合</td>
+</tr>
+</tbody>
+</table>
+<p>其中双重检查锁单例模式，小林 coding 的资料中也有对应的面试题。</p>
+<p>考虑到我们还没有系统学习 synchronized，我会将这个案例留到后面的锁机制与实战章节详细讲解。</p>
+<hr />
+<h1>2.7 happens-before 原则（非常重要）</h1>
+<p>这一部分比 volatile 更加抽象，但它其实是理解 JMM 最关键的一条主线。</p>
+<p>小林的资料提到了 happens-before 对并发有序性的作用。为了将这部分讲得更加系统，下面结合 Java 语言规范 JLS 第 17.4.5 节补充具体规则和示例。</p>
+<h2>2.7.1 为什么需要 happens-before？</h2>
+<p>如果没有一套明确的规则，我们很难判断：</p>
+<p>线程 A 修改了某个变量，线程 B 到底能不能看到？</p>
+<p>是不是只要线程 A 在现实时间上先执行，线程 B 就一定能够看到？</p>
+<p>答案是不一定。</p>
+<p>因此，JMM 定义了 happens-before（先行发生）关系。</p>
+<h2>2.7.2 什么是 happens-before？</h2>
+<p>如果操作 A happens-before 操作 B，那么 A 的执行效果对 B 具有相应的可见性保证，并且 A 在 JMM 规定的顺序关系中先于 B。</p>
+<p>通常简写为 HB。</p>
+<figure><div class="flex"><div class="tile "><strong>操作 A</strong><br>修改共享数据</div><div style="flex:1;text-align:center"><span class="caption">happens-before</span><div class="arrow">→</div></div><div class="tile "><strong>操作 B</strong><br>读取或使用数据</div></div><figcaption>建立了 HB 关系后，相关读取操作需要遵守 JMM 的可见性规则。</figcaption></figure>
+
+<p>需要注意两点：</p>
+<p>第一，happens-before 并不简单等于现实时间上的先后顺序。</p>
+<p>第二，两个操作不存在 happens-before 关系，并不代表后一个操作一定看不到前一个操作的结果，而是说缺少相应的可见性保证。</p>
+<h2>2.7.3 程序顺序规则</h2>
+<p>在同一个线程中，按照程序顺序，前面的操作 happens-before 后面的操作。</p>
+<p>例如：</p>
+<pre><code class="language-java">int a = 10;     // A
+int b = a + 1;  // B
+</code></pre>
+<p>那么：</p>
+<pre><code class="language-text">A happens-before B
+</code></pre>
+<p>这并不要求底层完全禁止重排序，而是要求最终的执行行为符合程序规定的语义。</p>
+<h2>2.7.4 监视器锁规则</h2>
+<p>对一个监视器锁的解锁操作，happens-before 后续对同一把锁的加锁操作。</p>
+<p>例如：</p>
+<pre><code class="language-java">private static final Object lock = new Object();
+private static int count = 0;
+</code></pre>
+<p>线程 A：</p>
+<pre><code class="language-java">synchronized (lock) {
+    count = 100;
+}
+</code></pre>
+<p>线程 B：</p>
+<pre><code class="language-java">synchronized (lock) {
+    System.out.println(count);
+}
+</code></pre>
+<p>如果线程 B 是在线程 A 释放同一把锁之后获得锁的，那么在没有其他修改的情况下，B 就能够读取到 count 为 100。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 169" role="img"><text x="82" y="16" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">线程 A</text><text x="258" y="16" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">线程 B</text><rect x="8" y="27" width="148" height="33" rx="5" fill="#15958118" stroke="#159581"/><text x="82" y="48" font-size="11" fill="#252525" text-anchor="middle">获得锁</text><path d="M82 60 v13" fill="none" stroke="#999" stroke-width="1.4"/><rect x="8" y="73" width="148" height="33" rx="5" fill="#3975c618" stroke="#3975c6"/><text x="82" y="94" font-size="11" fill="#252525" text-anchor="middle">count = 100</text><path d="M82 106 v13" fill="none" stroke="#999" stroke-width="1.4"/><rect x="8" y="119" width="148" height="33" rx="5" fill="#15958118" stroke="#159581"/><text x="82" y="140" font-size="11" fill="#252525" text-anchor="middle">释放锁</text><rect x="184" y="27" width="148" height="33" rx="5" fill="#15958118" stroke="#159581"/><text x="258" y="48" font-size="11" fill="#252525" text-anchor="middle">获得同一把锁</text><path d="M258 60 v13" fill="none" stroke="#999" stroke-width="1.4"/><rect x="184" y="73" width="148" height="33" rx="5" fill="#3975c618" stroke="#3975c6"/><text x="258" y="94" font-size="11" fill="#252525" text-anchor="middle">读取 count = 100</text><path d="M258 106 v13" fill="none" stroke="#999" stroke-width="1.4"/><rect x="184" y="119" width="148" height="33" rx="5" fill="#15958118" stroke="#159581"/><text x="258" y="140" font-size="11" fill="#252525" text-anchor="middle">释放锁</text><path d="M156 136 H170 V44 H184" fill="none" stroke="#159581" stroke-width="1.4"/><text x="170" y="162" font-size="10" fill="#159581" text-anchor="middle">释放锁 HB 后续获得同一把锁</text></svg></figure>
+
+<p>这也是 synchronized 除了保证互斥访问之外，还能够保证可见性的重要原因。</p>
+<h2>2.7.5 volatile 变量规则</h2>
+<p>对一个 volatile 变量的写操作，happens-before 后续对同一个变量的读操作。</p>
+<p>例如：</p>
+<pre><code class="language-java">private static volatile int x = 0;
+</code></pre>
+<p>线程 A：</p>
+<pre><code class="language-java">x = 100;
+</code></pre>
+<p>线程 B：</p>
+<pre><code class="language-java">int result = x;
+</code></pre>
+<p>这里就可以通过 volatile 的读写建立相应的可见性保证。</p>
+<h2>2.7.6 线程启动规则（start）</h2>
+<p>对线程调用 <code>start()</code> 的操作，happens-before 被启动线程中的操作。</p>
+<p>例如：</p>
+<pre><code class="language-java">public class Main {
+
+    private static int num = 0;
+
+    public static void main(String[] args) {
+
+        num = 100;
+
+        Thread t = new Thread(() -&gt; {
+            System.out.println(num);
+        });
+
+        t.start();
+    }
+}
+</code></pre>
+<p>输出：</p>
+<pre><code class="language-text">100
+</code></pre>
+<p>这里 num 没有使用 volatile，也没有使用 synchronized。</p>
+<p>但主线程在启动线程之前对 num 的修改，能够通过 start 规则对新线程可见。</p>
+<h2>2.7.7 线程终止规则（join）</h2>
+<p>一个线程中的所有操作，happens-before 其他线程成功通过 <code>join()</code> 等待该线程终止后的操作。</p>
+<pre><code class="language-java">public class Main {
+
+    private static int num = 0;
+
+    public static void main(String[] args)
+            throws InterruptedException {
+
+        Thread t = new Thread(() -&gt; {
+            num = 100;
+        });
+
+        t.start();
+
+        t.join();
+
+        System.out.println(num);
+    }
+}
+</code></pre>
+<p>输出：</p>
+<pre><code class="language-text">100
+</code></pre>
+<figure><strong>start 与 join 的可见性关系</strong><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 222" role="img"><text x="83" y="16" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">主线程</text><text x="257" y="16" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">子线程</text><path d="M83 28 V212 M257 28 V212" fill="none" stroke="#bbb" stroke-width="1.4" stroke-dasharray="3 3"/><rect x="8" y="30" width="150" height="31" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="83" y="50" font-size="11" fill="#252525" text-anchor="middle">start 前的操作</text><path d="M83 61 V79 H257 V92" fill="none" stroke="#159581" stroke-width="1.4"/><text x="170" y="73" font-size="10" fill="#159581" text-anchor="middle">start() 建立 HB</text><rect x="183" y="92" width="148" height="60" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="257" y="114" font-size="11" fill="#252525" text-anchor="middle">子线程执行任务</text><text x="257" y="136" font-size="11" fill="#252525" text-anchor="middle">修改共享变量</text><rect x="8" y="99" width="150" height="47" rx="5" fill="#f9eedf" stroke="#bd8737"/><text x="83" y="126" font-size="11" fill="#252525" text-anchor="middle">join() 等待中</text><path d="M257 152 V170 H83 V180" fill="none" stroke="#159581" stroke-width="1.4"/><text x="170" y="163" font-size="10" fill="#159581" text-anchor="middle">线程终止建立 HB</text><rect x="8" y="180" width="150" height="34" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="83" y="201" font-size="11" fill="#252525" text-anchor="middle">join 返回后的操作</text></svg></figure>
+
+<p>现在你应该能理解，上一章学习的 <code>join()</code> 不仅可以等待线程执行结束，还具有内存可见性方面的保证。</p>
+<h2>2.7.8 传递性规则</h2>
+<p>如果：</p>
+<pre><code class="language-text">A happens-before B
+B happens-before C
+</code></pre>
+<p>那么：</p>
+<pre><code class="language-text">A happens-before C
+</code></pre>
+<p>这就是 happens-before 的传递性。</p>
+<p>还记得前面的 volatile 案例吗？</p>
+<pre><code class="language-java">private static int data = 0;
+private static volatile boolean ready = false;
+</code></pre>
+<p>线程 A：</p>
+<pre><code class="language-java">data = 100;      // A
+ready = true;    // B
+</code></pre>
+<p>线程 B：</p>
+<pre><code class="language-java">if (ready) {                 // C
+    System.out.println(data); // D
+}
+</code></pre>
+<p>我们可以进行如下推导：</p>
+<figure><strong>happens-before 传递性推导</strong><div><div class="tile blue"><strong>A：data = 100</strong><br>普通变量写入 · 线程 A</div><div class="arrow">↓</div><div class="tile green"><span class="caption">程序顺序规则</span><br><strong>B：ready = true</strong><br>volatile 写入 · 线程 A</div><div class="arrow">↓</div><div class="tile green"><span class="caption">volatile 变量规则</span><br><strong>C：读取 ready = true</strong><br>volatile 读取 · 线程 B</div><div class="arrow">↓</div><div class="tile green"><span class="caption">程序顺序规则</span><br><strong>D：读取 data</strong><br>普通变量读取 · 线程 B</div><div class="arrow">↓</div><div class="tile green"><strong>A → B → C → D</strong><br><span class="good">由传递性得出：A happens-before D</span><br>因此线程 B 能正确读取已发布的数据 100。</div></div></figure>
+
+<p>这就是为什么只需要使用 volatile 修饰 ready，就能在这个特定场景中保证普通变量 data 的正确发布。</p>
+<p><strong>这一点理解之后，你对 volatile 的认识就不再局限于它修饰的那个变量了。</strong></p>
+<h2>2.7.9 happens-before 常见规则总结</h2>
+<table>
+<thead>
+<tr>
+  <th>规则</th>
+  <th>核心内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>程序顺序规则</td>
+  <td>同一线程中前面的操作 HB 后面的操作</td>
+</tr>
+<tr>
+  <td>监视器锁规则</td>
+  <td>解锁 HB 后续对同一把锁的加锁</td>
+</tr>
+<tr>
+  <td>volatile 规则</td>
+  <td>volatile 写 HB 后续对同一变量的读</td>
+</tr>
+<tr>
+  <td>线程启动规则</td>
+  <td>start() HB 被启动线程中的操作</td>
+</tr>
+<tr>
+  <td>线程终止规则</td>
+  <td>线程中的操作 HB 成功检测其终止后的操作</td>
+</tr>
+<tr>
+  <td>线程中断规则</td>
+  <td>发出中断 HB 对该中断的检测</td>
+</tr>
+<tr>
+  <td>对象终结规则</td>
+  <td>构造完成 HB 该对象终结方法的开始</td>
+</tr>
+<tr>
+  <td>传递性</td>
+  <td>A HB B，B HB C，则 A HB C</td>
+</tr>
+</tbody>
+</table>
+<p>这些是学习 Java 并发时常见的 happens-before 规则归纳。现阶段优先掌握程序顺序、锁、volatile、start、join 和传递性即可。</p>
+<hr />
+<h1>2.8 内存屏障（Memory Barrier）</h1>
+<p>这一节开始接触比较底层的内容。</p>
+<p>如果你是第一次学习 Java 并发编程，不需要深入研究 CPU 汇编指令，只需要理解内存屏障存在的意义，以及它和 volatile 的关系。</p>
+<h2>2.8.1 什么是内存屏障？</h2>
+<p>内存屏障也被称为内存栅栏（Memory Fence）。</p>
+<p>它是一类用于约束内存操作顺序的机制，可以阻止某些类型的指令重排序，并帮助实现多线程环境下所需要的内存可见性保证。</p>
+<p>可以把内存屏障理解为代码执行过程中设置的一道顺序约束。</p>
+<figure><div><div class="tile blue">屏障之前的内存操作<br><code>data = 100</code></div><div class="arrow">↓</div><div class="tile green"><strong>Memory Barrier 内存屏障</strong></div><div class="arrow">↓</div><div class="tile green">屏障之后的内存操作<br><code>ready = true</code></div></div><figcaption>内存屏障限制特定内存操作跨越屏障重排序，不代表所有指令都不能跨越。</figcaption></figure>
+
+<h2>2.8.2 四种常见的内存屏障</h2>
+<p>小林的资料采用写写、读写、写读屏障等描述来解释 volatile 的底层机制。这里补充并统一采用并发编程中常见的 LoadLoad、StoreStore、LoadStore、StoreLoad 四种屏障术语。</p>
+<p>先认识两个单词：</p>
+<ul>
+<li>Load：读取内存中的数据。</li>
+<li>Store：向内存写入数据。</li>
+</ul>
+<table>
+<thead>
+<tr>
+  <th>屏障类型</th>
+  <th>中文含义</th>
+  <th>约束的操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>LoadLoad</td>
+  <td>读读屏障</td>
+  <td>前面的读与后面的读</td>
+</tr>
+<tr>
+  <td>StoreStore</td>
+  <td>写写屏障</td>
+  <td>前面的写与后面的写</td>
+</tr>
+<tr>
+  <td>LoadStore</td>
+  <td>读写屏障</td>
+  <td>前面的读与后面的写</td>
+</tr>
+<tr>
+  <td>StoreLoad</td>
+  <td>写读屏障</td>
+  <td>前面的写与后面的读</td>
+</tr>
+</tbody>
+</table>
+<figure><div class="col2"><div><strong>LoadLoad</strong><figure><div><div class="tile blue">读取 A</div><div class="arrow">↓</div><div class="tile green">内存屏障</div><div class="arrow">↓</div><div class="tile green">读取 B</div></div></figure></div><div><strong>StoreStore</strong><figure><div><div class="tile blue">写入 A</div><div class="arrow">↓</div><div class="tile green">内存屏障</div><div class="arrow">↓</div><div class="tile green">写入 B</div></div></figure></div><div><strong>LoadStore</strong><figure><div><div class="tile blue">读取 A</div><div class="arrow">↓</div><div class="tile green">内存屏障</div><div class="arrow">↓</div><div class="tile green">写入 B</div></div></figure></div><div><strong>StoreLoad</strong><figure><div><div class="tile blue">写入 A</div><div class="arrow">↓</div><div class="tile green">内存屏障</div><div class="arrow">↓</div><div class="tile green">读取 B</div></div></figure></div></div></figure>
+
+<p>现阶段你只需要知道，这四种屏障分别对不同类型的读写操作建立顺序约束。</p>
+<h2>2.8.3 volatile 与内存屏障的关系</h2>
+<p>JVM 会通过适当的编译器约束、处理器指令和内存屏障等方式实现 volatile 所要求的内存语义。</p>
+<p>一种经典的保守屏障插入示意如下：</p>
+<figure><div class="col2"><div><strong>volatile 写操作</strong><figure><div><div class="tile blue">之前的普通操作</div><div class="arrow">↓</div><div class="tile green">StoreStore</div><div class="arrow">↓</div><div class="tile green">volatile 写</div><div class="arrow">↓</div><div class="tile green">StoreLoad</div><div class="arrow">↓</div><div class="tile green">后续操作</div></div></figure></div><div><strong>volatile 读操作</strong><figure><div><div class="tile blue">之前的普通操作</div><div class="arrow">↓</div><div class="tile green">volatile 读</div><div class="arrow">↓</div><div class="tile green">LoadLoad</div><div class="arrow">↓</div><div class="tile green">LoadStore</div><div class="arrow">↓</div><div class="tile green">后续操作</div></div></figure></div></div><figcaption>经典教学模型，重点展示普通写入的发布及后续读写的顺序约束，并非完整的编译器重排序约束表。实际生成的屏障和机器指令取决于处理器架构及 JVM 实现。</figcaption></figure>
+
+<p>对于初学者来说，可以先从两个方面理解。</p>
+<p><strong>volatile 写具有发布（Release）语义：</strong> 让它之前的相关操作结果能够通过这个 volatile 变量正确发布出去。</p>
+<p><strong>volatile 读具有获取（Acquire）语义：</strong> 当读取到相应的 volatile 写入结果后，后续操作能够正确观察之前发布的数据。</p>
+<p>Java 的 volatile 还具有相应的全局同步顺序约束，并不只是简单的 release/acquire 操作。</p>
+<h2>2.8.4 JMM、happens-before、volatile 和内存屏障的关系</h2>
+<p>这几个概念放在一起，你就能看出第二章的整体逻辑。</p>
+<figure><div><div class="tile blue"><strong>JMM（Java 内存模型）</strong><br>定义多线程内存访问的整体规范</div><div class="arrow">↓</div><div class="tile green"><span class="caption">通过顺序规则描述可见性保证</span><br><strong>happens-before</strong><br>规定操作之间的先行发生关系</div><div class="arrow">↓</div><div class="tile green"><span class="caption">Java 提供建立这些关系的同步机制</span><div class="col2"><div class="tile ">volatile<br>变量读写同步</div><div class="tile ">synchronized<br>加锁与解锁同步</div></div></div><div class="arrow">↓</div><div class="tile green"><span class="caption">JVM 与处理器实现对应的语义</span><br><strong>内存屏障等底层机制</strong><br>约束重排序，实现必要的内存访问保证</div></div></figure>
+
+<p>可以简单记忆为：JMM 制定规范，happens-before 描述规则，volatile 和 synchronized 提供同步手段，内存屏障等机制负责底层实现。</p>
+<hr />
+<h1>第二章综合实战：三种计数器对比</h1>
+<p>通过一个实验，将前面学习的原子性、可见性、volatile 和 synchronized 串联起来。</p>
+<p>下面的代码可以直接复制到 IDEA 中运行。</p>
+<pre><code class="language-java">public class Main {
+
+    private static int count1 = 0;
+
+    private static volatile int count2 = 0;
+
+    private static int count3 = 0;
+
+    // 使用 synchronized 保证自增操作安全
+    private static synchronized void increment() {
+        count3++;
+    }
+
+    public static void main(String[] args)
+            throws InterruptedException {
+
+        Runnable task = () -&gt; {
+            for (int i = 0; i &lt; 100000; i++) {
+
+                count1++;
+
+                count2++;
+
+                increment();
+            }
+        };
+
+        Thread t1 = new Thread(task);
+        Thread t2 = new Thread(task);
+
+        t1.start();
+        t2.start();
+
+        t1.join();
+        t2.join();
+
+        System.out.println(&quot;普通变量：&quot; + count1);
+
+        System.out.println(&quot;volatile变量：&quot; + count2);
+
+        System.out.println(&quot;synchronized：&quot; + count3);
+    }
+}
+</code></pre>
+<p>一种可能的运行结果：</p>
+<pre><code class="language-text">普通变量：196527
+volatile变量：198136
+synchronized：200000
+</code></pre>
+<figure><strong>三种计数器的结果对比 · 理论正确结果：200000</strong><div class="rowbar"><span>普通变量</span><div class="bartrack"><div class="barfill" style="width:98.26%;background:#bd8737"></div></div><span>196527</span></div><div class="rowbar"><span>volatile</span><div class="bartrack"><div class="barfill" style="width:99.07%;background:#bd8737"></div></div><span>198136</span></div><div class="rowbar"><span>synchronized</span><div class="bartrack"><div class="barfill" style="width:100.00%;background:#159581"></div></div><span>200000</span></div><figcaption>示例数据，并非实际运行测试结果。前两种计数器也可能恰好得到正确结果。</figcaption></figure><div class="caption">普通变量：丢失 3473 次更新；volatile：丢失 1864 次更新；synchronized：结果正确。</div>
+
+<p>实验的核心是理解以下区别：</p>
+<p>普通变量 count1 缺少正确的并发保护，可能发生丢失更新。</p>
+<p>volatile 变量 count2 虽然具有可见性保证，但 <code>count2++</code> 仍然不是原子操作。</p>
+<p>synchronized 保护的 count3，其自增操作能够互斥执行，所以可以得到正确的结果。</p>
+<p>实际运行中，三个操作放在同一个循环里会相互影响线程调度。因此，如果你想单独观察普通变量与 volatile 变量的竞争情况，也可以将它们拆分为三个独立的实验。</p>
+<hr />
+<h1>第二章知识总结</h1>
+<h2>核心知识对照表</h2>
+<table>
+<thead>
+<tr>
+  <th>知识点</th>
+  <th>必须掌握的内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>线程安全</td>
+  <td>多线程执行仍然符合预期规则</td>
+</tr>
+<tr>
+  <td>原子性</td>
+  <td>操作不可分割</td>
+</tr>
+<tr>
+  <td>可见性</td>
+  <td>线程之间正确观察共享变量的修改</td>
+</tr>
+<tr>
+  <td>有序性</td>
+  <td>操作之间遵守必要顺序</td>
+</tr>
+<tr>
+  <td>JMM</td>
+  <td>Java 并发内存访问规范</td>
+</tr>
+<tr>
+  <td>主内存与工作内存</td>
+  <td>理解共享变量与线程局部视图的抽象模型</td>
+</tr>
+<tr>
+  <td>指令重排序</td>
+  <td>在满足语言语义的前提下优化执行</td>
+</tr>
+<tr>
+  <td>as-if-serial</td>
+  <td>保证单线程执行语义</td>
+</tr>
+<tr>
+  <td>volatile</td>
+  <td>保证可见性、限制特定重排序</td>
+</tr>
+<tr>
+  <td>happens-before</td>
+  <td>定义操作之间的顺序与可见性关系</td>
+</tr>
+<tr>
+  <td>内存屏障</td>
+  <td>实现必要的内存操作顺序约束</td>
+</tr>
+</tbody>
+</table>
+<h2>常见并发机制与三大特性的关系</h2>
+<figure><table><thead><tr><th>机制</th><th>原子性</th><th>可见性</th><th>有序性</th></tr></thead><tbody><tr><td>volatile</td><td class="bad">✗</td><td class="good">✓</td><td class="good">✓</td></tr><tr><td>synchronized</td><td class="good">✓</td><td class="good">✓</td><td class="good">✓</td></tr><tr><td>ReentrantLock</td><td class="good">✓</td><td class="good">✓</td><td class="good">✓</td></tr><tr><td>AtomicInteger</td><td class="good">✓</td><td class="good">✓</td><td class="good">✓</td></tr></tbody></table><figcaption>原子性这里主要指受保护的复合操作或原子类提供的单个原子操作；有序性指相应内存语义所要求的顺序，并不是完全禁止重排序。</figcaption></figure>
+
+<h1>第二章学习检查清单</h1>
+<div class="card" data-checklist><strong>本章掌握情况</strong> <span data-total></span><div class="bartrack"><div class="barfill" data-progress></div></div><label class="check"><input type="checkbox"> 能够解释什么是线程安全</label><label class="check"><input type="checkbox"> 理解共享变量与局部变量的区别</label><label class="check"><input type="checkbox"> 理解 count++ 为什么不是原子操作</label><label class="check"><input type="checkbox"> 理解原子性、可见性、有序性的区别</label><label class="check"><input type="checkbox"> 能够解释为什么需要 JMM</label><label class="check"><input type="checkbox"> 理解 JMM 的主内存与工作内存模型</label><label class="check"><input type="checkbox"> 能够区分 JMM 和 JVM 内存结构</label><label class="check"><input type="checkbox"> 理解指令重排序与 as-if-serial 原则</label><label class="check"><input type="checkbox"> 掌握 volatile 的两个主要作用</label><label class="check"><input type="checkbox"> 理解 volatile 为什么不能保证复合操作的原子性</label><label class="check"><input type="checkbox"> 掌握 volatile 与 synchronized 的区别</label><label class="check"><input type="checkbox"> 理解 happens-before 的常见规则</label><label class="check"><input type="checkbox"> 能够推导 volatile 的数据发布过程</label><label class="check"><input type="checkbox"> 了解内存屏障的作用</label></div>
+
+<h1>第二章课后测试</h1>
+<p>下面这些题目结合小林 coding 的相关面试题和本章知识进行设计，用于检验你的理解程度。</p>
+<div class="card" data-quiz><strong>并发安全与 JMM · 10 道测试题</strong> <span class="quizprogress"></span><div class="question" data-answer="1"><strong>1. 产生共享变量数据竞争的典型条件是什么？</strong><label class="option"><input type="radio" name="q0" value="0"> A. 只要创建多个线程就一定产生</label><label class="option"><input type="radio" name="q0" value="1"> B. 多个线程访问同一变量，至少一个进行写入，且缺少必要的同步</label><label class="option"><input type="radio" name="q0" value="2"> C. 多个线程只读不可变数据</label><label class="option"><input type="radio" name="q0" value="3"> D. 只有多核 CPU 才会产生</label><div class="result">正确答案：B<br>共享数据上的冲突访问如果缺少必要的同步，就可能形成数据竞争。</div></div><div class="question" data-answer="2"><strong>2. count++ 为什么不是原子操作？</strong><label class="option"><input type="radio" name="q1" value="0"> A. 因为 int 是基本数据类型</label><label class="option"><input type="radio" name="q1" value="1"> B. 因为 Java 不支持自增</label><label class="option"><input type="radio" name="q1" value="2"> C. 因为它包含读取、计算、写回等步骤</label><label class="option"><input type="radio" name="q1" value="3"> D. 因为 count 必须使用 static 修饰</label><div class="result">正确答案：C<br>多个线程可以在这些步骤之间交错执行，造成丢失更新。</div></div><div class="question" data-answer="1"><strong>3. volatile 的两个主要作用是什么？</strong><label class="option"><input type="radio" name="q2" value="0"> A. 保证所有操作的原子性</label><label class="option"><input type="radio" name="q2" value="1"> B. 保证可见性和限制特定指令重排序</label><label class="option"><input type="radio" name="q2" value="2"> C. 保证公平调度</label><label class="option"><input type="radio" name="q2" value="3"> D. 防止所有死锁</label><div class="result">正确答案：B<br>volatile 不提供互斥性，也不能保证复合操作的原子性。</div></div><div class="question" data-answer="2"><strong>4. JMM 的主要作用是什么？</strong><label class="option"><input type="radio" name="q3" value="0"> A. 规定 JVM 堆内存的大小</label><label class="option"><input type="radio" name="q3" value="1"> B. 管理垃圾回收</label><label class="option"><input type="radio" name="q3" value="2"> C. 规范多线程对共享变量的访问行为</label><label class="option"><input type="radio" name="q3" value="3"> D. 创建线程池</label><div class="result">正确答案：C<br>JMM 是并发内存访问的抽象规范，不是 JVM 运行时内存区域。</div></div><div class="question" data-answer="2"><strong>5. as-if-serial 主要保证什么？</strong><label class="option"><input type="radio" name="q4" value="0"> A. 禁止所有指令重排序</label><label class="option"><input type="radio" name="q4" value="1"> B. 保证多线程完全按照书写顺序执行</label><label class="option"><input type="radio" name="q4" value="2"> C. 保证单线程的执行语义</label><label class="option"><input type="radio" name="q4" value="3"> D. 保证共享变量原子性</label><div class="result">正确答案：C<br>在不破坏相关语义的前提下，编译器和处理器仍然可以优化执行。</div></div><div class="question" data-answer="1"><strong>6. 使用 volatile int count 后，两个线程同时执行 count++ 一定安全吗？</strong><label class="option"><input type="radio" name="q5" value="0"> A. 一定安全</label><label class="option"><input type="radio" name="q5" value="1"> B. 不一定安全</label><label class="option"><input type="radio" name="q5" value="2"> C. 只有变量为 0 时安全</label><label class="option"><input type="radio" name="q5" value="3"> D. 只有单核 CPU 时安全</label><div class="result">正确答案：B<br>volatile 无法把读取、加法和写回合并为不可分割的复合操作。</div></div><div class="question" data-answer="3"><strong>7. 以下哪个不是 volatile 的典型适用场景？</strong><label class="option"><input type="radio" name="q6" value="0"> A. 线程停止标志</label><label class="option"><input type="radio" name="q6" value="1"> B. 数据准备完成标志</label><label class="option"><input type="radio" name="q6" value="2"> C. 配合锁实现安全的单例模式</label><label class="option"><input type="radio" name="q6" value="3"> D. 单独保护多个线程执行库存扣减</label><div class="result">正确答案：D<br>库存扣减通常涉及检查与修改等复合操作，需要更强的并发控制机制。</div></div><div class="question" data-answer="1"><strong>8. A happens-before B，B happens-before C，可以推出什么？</strong><label class="option"><input type="radio" name="q7" value="0"> A. C happens-before A</label><label class="option"><input type="radio" name="q7" value="1"> B. A happens-before C</label><label class="option"><input type="radio" name="q7" value="2"> C. A 和 C 没有任何关系</label><label class="option"><input type="radio" name="q7" value="3"> D. A、B、C 必须同时执行</label><div class="result">正确答案：B<br>这就是 happens-before 的传递性。</div></div><div class="question" data-answer="0"><strong>9. 主线程在 t.start() 之前修改的变量，对 t 中的后续操作是否具有可见性保证？</strong><label class="option"><input type="radio" name="q8" value="0"> A. 有</label><label class="option"><input type="radio" name="q8" value="1"> B. 没有</label><label class="option"><input type="radio" name="q8" value="2"> C. 必须使用 volatile 才有</label><label class="option"><input type="radio" name="q8" value="3"> D. 必须使用 synchronized 才有</label><div class="result">正确答案：A<br>start() 规则可以结合程序顺序规则建立这一可见性保证。</div></div><div class="question" data-answer="2"><strong>10. 内存屏障的主要作用是什么？</strong><label class="option"><input type="radio" name="q9" value="0"> A. 增加堆内存容量</label><label class="option"><input type="radio" name="q9" value="1"> B. 删除缓存</label><label class="option"><input type="radio" name="q9" value="2"> C. 约束特定内存操作的顺序</label><label class="option"><input type="radio" name="q9" value="3"> D. 强制停止线程</label><div class="result">正确答案：C<br>内存屏障是实现内存顺序和可见性语义的重要底层机制。</div></div><p class="score"></p><div class="controls"><button class="primary" data-grade>提交答案，查看解析</button><button data-reset>重新测试</button></div></div>
+
+<hr />
+<h1>下一章：Java 锁机制</h1>
+<p>到目前为止，我们已经完成了整个 Java 并发学习路线中的前两章。</p>
+<div class="card"><p><span class="good">✓ 第一章：多线程基础</span> <span class="caption">已讲解</span></p><p><span class="good">✓ 第二章：并发安全与 JMM</span> <span class="caption">已讲解</span></p><p><span class="">→ 第三章：Java 锁机制</span> <span class="caption">下一章</span></p><p><span class="">○ 第四章：CAS 与 AQS</span> <span class="caption"></span></p><p><span class="">○ 第五章：JUC 并发工具</span> <span class="caption"></span></p><p><span class="">○ 第六章：线程池</span> <span class="caption"></span></p><p><span class="">○ 第七章：异步编程与实战</span> <span class="caption"></span></p><div class="bartrack"><div class="barfill" style="width:28.57%"></div></div><p class="caption">课程讲解进度：2/7 章</p></div>
+
+<p>第三章我们将重点学习 synchronized、Monitor、对象头、锁升级、ReentrantLock、锁的分类以及死锁等内容。</p>
+<p>如果说第二章是帮助你理解为什么会产生线程安全问题，那么第三章就是系统地学习如何通过锁解决线程安全问题。</p>
+<div class="card"><div class="caption">下一章 · 核心原理篇</div><h2>第三章：Java 锁机制</h2><p class="caption">synchronized · Monitor · 对象头 · 锁升级 · ReentrantLock · 公平锁 · 死锁</p><button disabled>开始学习第三章 →</button></div>
+
+<p><strong>本章学习建议：</strong> 第一遍学习时，把 2.3 并发三大特性、2.4 JMM、2.6 volatile、2.7 happens-before 作为重点。内存屏障暂时理解基本作用即可，不必急着研究汇编和硬件实现。</p>
+<p>尤其建议你亲自在 IDEA 中运行 <code>count++</code> 和 volatile 停止线程的两个实验。真正理解这两个实验之后，再去学习锁机制，你会更容易明白为什么 Java 需要设计 synchronized 这样的关键字。</p>
+</main><script>document.querySelectorAll('[data-checklist]').forEach(el=>{let update=()=>{let all=el.querySelectorAll('input[type=checkbox]'),n=[...all].filter(x=>x.checked).length;el.querySelectorAll('[data-total]').forEach(x=>x.textContent=n+'/'+all.length);el.querySelectorAll('[data-progress]').forEach(x=>x.style.width=100*n/all.length+'%');el.querySelectorAll('[data-group]').forEach(g=>{let a=g.querySelectorAll('input[type=checkbox]'),v=[...a].filter(x=>x.checked).length;let t=g.querySelector('[data-gcount]');if(t)t.textContent=v+'/'+a.length})};el.addEventListener('change',update);update()});document.querySelectorAll('[data-steps]').forEach(el=>{let sets=JSON.parse(el.dataset.steps),idx=0,mode=0;let draw=()=>{let frames=sets[mode],f=frames[idx];el.querySelector('.stepindex').textContent=(idx+1)+'/'+frames.length;el.querySelector('.stepbody').innerHTML=f;el.querySelector('[data-prev]').disabled=idx===0;el.querySelector('[data-next]').disabled=idx===frames.length-1};el.querySelector('[data-prev]').onclick=()=>{if(idx)idx--;draw()};el.querySelector('[data-next]').onclick=()=>{if(idx<sets[mode].length-1)idx++;draw()};el.querySelector('[data-reset]').onclick=()=>{idx=0;draw()};let select=el.querySelector('select');if(select)select.onchange=()=>{mode=Number(select.value);idx=0;draw()};draw()});document.querySelectorAll('[data-quiz]').forEach(el=>{let qs=[...el.querySelectorAll('.question')],grade=el.querySelector('[data-grade]'),reset=el.querySelector('[data-reset]'),score=el.querySelector('.score'),progress=el.querySelector('.quizprogress');let update=()=>{let n=qs.filter(q=>q.querySelector('input:checked')).length;progress.textContent=n+'/'+qs.length;grade.disabled=n!==qs.length};el.addEventListener('change',()=>{score.textContent='';qs.forEach(q=>q.querySelector('.result').style.display='none');update()});grade.onclick=()=>{let n=0;qs.forEach(q=>{let yes=q.querySelector('input:checked')?.value===q.dataset.answer;n+=yes;let r=q.querySelector('.result');r.style.display='block';r.className='result '+(yes?'good':'bad')});score.textContent='本章测试成绩：'+n*10+' / 100'};reset.onclick=()=>{el.querySelectorAll('input').forEach(x=>x.checked=false);qs.forEach(q=>q.querySelector('.result').style.display='none');score.textContent='';update()};update()});document.querySelectorAll('[data-speed]').forEach(el=>{let a=el.querySelector('[name=tasks]'),b=el.querySelector('[name=workers]');let update=()=>{let n=+a.value,m=+b.value,t=Math.ceil(n/m);el.querySelector('[data-a]').textContent=n;el.querySelector('[data-b]').textContent=m;el.querySelector('[data-single]').textContent=n+' 秒';el.querySelector('[data-multi]').textContent=t+' 秒';el.querySelector('[data-mbar]').style.width=100*t/n+'%';el.querySelector('[data-ratio]').textContent=(n/t).toFixed(2)+' 倍';el.querySelector('[data-save]').textContent=(n-t)+' 秒'};a.oninput=b.oninput=update;update()});</script></body></html>

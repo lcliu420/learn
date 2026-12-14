@@ -1,0 +1,764 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Java 学习笔记 01 · Java 基本概念与数据类型</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}body{margin:0;background:#f4f6fa;color:#253348;font:16px/1.85 system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}a{color:#245a9a;text-decoration:none}a:hover{text-decoration:underline}aside{position:fixed;top:0;bottom:0;left:0;width:268px;padding:26px 19px;background:#fff;border-right:1px solid #e0e6ee;overflow:auto}aside .brand{font-weight:800;letter-spacing:.12em;color:#285283;font-size:13px}aside h2{font-size:22px;margin:12px 0 18px;border:0;padding:0}aside nav{display:flex;flex-direction:column;gap:3px}aside a{font-size:13px;color:#43546d;padding:7px 9px;border-radius:6px;line-height:1.5}aside a:hover{background:#e8eef9;text-decoration:none}aside .print{margin-top:18px;background:#e8eef9;color:#244d7d}button{font:inherit;font-size:12px;cursor:pointer;border:1px solid #c9d3e0;border-radius:6px;background:white;color:#314a68;padding:5px 10px}main{max-width:1040px;margin:0 auto;margin-left:268px;padding:34px 44px 80px}h1{font-size:clamp(32px,5vw,54px);line-height:1.25;margin:12px 0 18px;letter-spacing:-.04em}h2{font-size:27px;line-height:1.45;margin:58px 0 14px;border-top:1px solid #d6e0eb;padding-top:30px;color:#183b61}h3{font-size:20px;color:#2e4c70;margin:30px 0 10px}p{margin:10px 0 15px}li{margin:5px 0}strong,b{font-weight:700}.hero{padding:35px 38px;background:#173957;color:white;border-radius:18px}.eyebrow{font-size:12px;letter-spacing:.15em;color:#b8d4eb;font-weight:700}.lead{font-size:17px;color:#e1ecf4;max-width:660px}.metrics{display:flex;gap:26px;margin:24px 0;flex-wrap:wrap}.metrics div{display:flex;flex-direction:column}.metrics b{font-size:25px;line-height:1.2}.metrics span{color:#c3d5e5;font-size:12px}.hero-note{font-size:12px;color:#c8d8e8;border-top:1px solid #52718b;padding-top:14px}.source{display:block;font-size:13px;color:#61768c;margin-bottom:22px}.table-wrap{overflow:auto;margin:17px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:white}th,td{border:1px solid #dce4ed;padding:10px 12px;text-align:left;vertical-align:top}th{background:#e8eef6;color:#244769}tr:nth-child(even) td{background:#f9fbfd}code{font: .89em/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;background:#e5ebf4;color:#244e7b;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere}pre{margin:0;padding:20px 18px 18px;overflow:auto;background:#172b40;color:#edf5fc;border-radius:9px;line-height:1.65;tab-size:4}pre code{background:none;color:inherit;padding:0;font-size:13px;white-space:pre;overflow-wrap:normal}.codebox{position:relative;margin:12px 0 19px}.copy{position:absolute;right:9px;top:8px;color:#deebf7;background:#29445c;border-color:#4d657e;font-size:11px;padding:3px 8px}.codebox pre{padding-top:35px}.filename{display:block;color:#536c84;font-size:12px;font-weight:600}.callout,.interview{padding:16px 19px;margin:22px 0;border-radius:8px;border-left:4px solid #47799e;background:#e9f1f8}.interview{border-left-color:#48907c;background:#e8f4ee}.callout p,.interview p{margin:6px 0 0}.diagram{margin:22px 0;padding:16px;background:white;border:1px solid #dce4ed;border-radius:12px}.diagram svg{width:100%;height:auto;display:block}.diagram p{font-size:12px;color:#61768c;text-align:center;margin:7px 0 0}.svghead{font-size:17px;font-weight:650;fill:#254664}.svgtext{font-size:14px;fill:#344e66}.svgsmall{font-size:12px;fill:#344e66}.bittext{font-size:24px;font-family:monospace;fill:#254664}.node{fill:#e3edf8;stroke:#91a7c6}.green{fill:#dff2ec;stroke:#8cb5a5}.arrow{fill:none;stroke:#6b7890;stroke-width:1.7}details{border:1px solid #d6e0eb;border-radius:8px;margin:9px 0;background:white;padding:12px 16px}summary{cursor:pointer;font-weight:650;color:#274e76;line-height:1.6}details p{margin:10px 0 2px}.checklist{background:white;padding:16px 20px;border:1px solid #d6e0eb;border-radius:10px}.checklist label{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #edf1f5}.checklist input{accent-color:#2b7660}.check-footer{display:flex;align-items:center;justify-content:space-between;margin-top:12px;color:#2c6b57;font-weight:700}.next{border-top:1px solid #cbd7e6;margin-top:30px;padding:20px 0}.next span,.next b{display:block}.next span{font-size:12px;color:#677c93}.next b{font-size:22px;color:#254664}@media(min-width:1350px){main{margin-left:calc(268px + (100vw - 1350px)/2)}}@media(max-width:850px){aside{position:relative;width:auto;max-height:none;padding:18px 20px;border-right:0;border-bottom:1px solid #dce4ed}aside nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}main{margin:0;padding:18px 16px 55px}.hero{padding:25px 23px}h2{font-size:24px}.diagram{padding:7px}th,td{padding:8px}body{font-size:15px}}@media print{aside,.copy,.check-footer button{display:none}body{background:white;color:#111;font-size:11pt}main{margin:0;padding:0;max-width:none}.hero{background:white;color:#173957;border:1px solid #b9c6d6}.hero *{color:#173957!important}h2{break-after:avoid}h3{break-after:avoid}.diagram,pre,.callout,.interview{break-inside:avoid}pre{white-space:pre-wrap;background:#edf1f5;color:#172b40}pre code{white-space:pre-wrap}table{font-size:10pt}tr{break-inside:avoid}a{color:inherit}}</style></head><body><aside><div class="brand">JAVA / 学习笔记</div><h2>第一章 · 学习目录</h2><nav><a href="#sec-0">学习指南</a><a href="#sec-1">1.1 Java 的特点、优势与劣势</a><a href="#sec-2">1.2 JDK、JRE、JVM 的区别与联系</a><a href="#sec-3">1.3 Java 的跨平台原理</a><a href="#sec-4">1.4 编译、解释执行与 JIT</a><a href="#sec-5">1.5 Java 与 Python 的区别</a><a href="#sec-6">1.6 Java 基础语法（补充）</a><a href="#sec-7">1.7 八种基本数据类型与引用类型</a><a href="#sec-8">1.8 数据类型转换、溢出与精度损失</a><a href="#sec-9">1.9 BigDecimal 与 double</a><a href="#sec-10">1.10 包装类、自动装箱与拆箱</a><a href="#sec-11">1.11 int 与 Integer 的区别</a><a href="#sec-12">1.12 Integer 缓存机制</a><a href="#sec-13">章节串联：把知识变成一个程序</a><a href="#sec-14">章节自测与面试复盘</a><a href="#sec-15">学习验收清单</a><a href="#sec-16">参考资料与边界说明</a></nav><button id="print" class="print" type="button">打印 / 另存为 PDF</button></aside><main><section class="hero"><div class="eyebrow">JAVA 学习笔记 · CHAPTER 01</div><h1>Java 基本概念<br/>与数据类型</h1><p class="lead">从第一行 Java 代码到 Integer 缓存：理解语言、运行环境、数值表示与对象包装，而不只是记住面试答案。</p><div class="metrics"><div><b>12</b><span>学习小节</span></div><div><b>4 天</b><span>建议进度</span></div><div><b>JDK 21</b><span>示例环境</span></div></div><div class="hero-note">主线：小林 coding《300道+Java面试题（Java基础+集合+并发+JVM+Spring）-v2.0》PDF 第 8–23 页；第 14–15 页的值传递安排在第二章展开。</div></section>
+<h2 id="sec-0">学习指南</h2>
+<p>本章按之前确定的 1.1—1.12 大纲展开。目标是能独立运行 Java 程序，能解释运行机制，能根据业务选择数据类型，并能用代码验证面试常考结论。阅读时先理解示意图，再动手预测输出、运行代码，最后合上资料回答问题。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>建议时间</th>
+<th>学习内容</th>
+<th>当日验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Day 1</td>
+<td>1.1–1.5 Java 概念与运行机制</td>
+<td>能画出 Java 源码到 JVM 的运行流程，区分 JDK、JRE、JVM</td>
+</tr>
+<tr>
+<td>Day 2</td>
+<td>1.6–1.7 基础语法与类型</td>
+<td>能写出一个独立运行的成绩统计程序，区分基本类型和引用类型</td>
+</tr>
+<tr>
+<td>Day 3</td>
+<td>1.8–1.9 转换与金额计算</td>
+<td>能预测溢出和强转结果，正确用 BigDecimal 计算金额</td>
+</tr>
+<tr>
+<td>Day 4</td>
+<td>1.10–1.12 包装类与缓存</td>
+<td>能解释装箱、拆箱、null、Integer 比较与缓存，再完成自测</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout"><b>阅读约定</b><p>每节标有小林 PDF 的阅读页码（按 PDF 文件物理页计数）。「补充」表示为初学者新增的知识；「校准」表示对原资料中可能过度简化或依赖版本的说法作出说明。本教程选择 JDK 21 作为统一示例版本，并非要求必须安装最新 JDK。代码框标有文件名的完整程序可直接保存运行；其余为局部片段，通常放在 main 方法中测试。</p></div>
+<h2 id="sec-1">1.1 Java 的特点、优势与劣势</h2>
+<p><span class="source">小林 PDF：第 8 页 · Java 的特点、优势和劣势</span></p>
+<h3>Java 到底是什么？</h3>
+<p>Java 首先是一门通用编程语言。我们用它描述业务逻辑，例如创建用户、计算订单金额、处理网络请求。广义的 Java 还包括运行平台、标准类库以及围绕它形成的工具和框架生态。不要把语言、虚拟机和框架混为一谈：Java 是写程序的语言，JVM 负责执行字节码，Spring 则是利用 Java 等技术构建应用的框架。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>特点</th>
+<th>含义</th>
+<th>实际例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>跨平台</td>
+<td>字节码由适配目标系统的 JVM 执行</td>
+<td>同一个符合版本要求的 class 文件可在 Windows 和 Linux 上运行</td>
+</tr>
+<tr>
+<td>面向对象</td>
+<td>以类、对象及其协作组织代码</td>
+<td>用 Student 表示学生的数据与行为</td>
+</tr>
+<tr>
+<td>静态类型</td>
+<td>变量和表达式的类型在编译阶段受到检查</td>
+<td>int 变量不能直接接收字符串</td>
+</tr>
+<tr>
+<td>自动内存管理</td>
+<td>JVM 的 GC 管理不可达对象占用的内存</td>
+<td>一般无需手动 free 对象</td>
+</tr>
+<tr>
+<td>并发支持</td>
+<td>语言和标准库提供线程、同步及并发工具</td>
+<td>Web 服务同时处理多个请求</td>
+</tr>
+<tr>
+<td>丰富的生态</td>
+<td>标准库、构建工具、框架和社区较成熟</td>
+<td>Spring、Maven、JUnit</td>
+</tr>
+</tbody>
+</table></div>
+<p>Java 并不是纯面向对象语言：它还有 int、boolean 等基本类型；自动垃圾回收也不意味着不会内存泄漏，例如长期保存不再使用的对象引用，或者未正确关闭文件和网络资源，仍会带来问题。</p>
+<h3>为什么很多后端系统使用 Java？</h3>
+<p>后端系统往往需要长期维护、支持多人协作和稳定部署。Java 的静态类型、接口抽象、成熟生态和运行时优化使它适合这类需求。它也有代价：JVM 本身需要内存，应用启动和预热可能带来开销，代码在某些场景比 Python 更冗长。但这些都不是绝对结论，性能取决于实际程序、运行时和工作负载。</p>
+<div class="interview"><b>面试参考：说一下 Java 的特点和优缺点</b><p>Java 是静态类型、支持面向对象的通用语言，具有跨平台、自动内存管理和丰富的并发及类库支持。它先将源码编译成字节码，再由不同平台的 JVM 执行；成熟生态有利于大型业务系统开发。另一方面，虚拟机启动和内存开销、部分场景的代码冗长是需要权衡的因素。</p></div>
+<h2 id="sec-2">1.2 JDK、JRE、JVM 的区别与联系</h2>
+<p><span class="source">小林 PDF：第 9–12 页 · JDK/JRE/JVM 与 Java 的区别</span></p>
+<h3>三者分工</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>名称</th>
+<th>全称</th>
+<th>职责</th>
+<th>典型组成</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JVM</td>
+<td>Java Virtual Machine</td>
+<td>执行字节码，管理运行时内存、线程等</td>
+<td>类加载、执行引擎、运行时数据区、GC 等</td>
+</tr>
+<tr>
+<td>JRE</td>
+<td>Java Runtime Environment</td>
+<td>提供运行 Java 应用所需环境</td>
+<td>JVM、运行时类库及相关组件</td>
+</tr>
+<tr>
+<td>JDK</td>
+<td>Java Development Kit</td>
+<td>提供开发和运行 Java 程序的工具</td>
+<td>运行时、javac、java、javap、jdb 等</td>
+</tr>
+</tbody>
+</table></div>
+<div class="diagram"><svg aria-label="JDK包含开发工具与运行时，运行时包含类库与JVM" role="img" viewbox="0 0 720 300"><rect fill="#e8eef9" height="276" rx="18" stroke="#7188ba" width="690" x="15" y="12"></rect><text class="svghead" x="36" y="42">JDK · 开发工具包</text><rect fill="#fff" height="55" rx="10" stroke="#b5c4df" width="650" x="35" y="60"></rect><text class="svgtext" text-anchor="middle" x="360" y="93">开发工具：javac（编译） · javap（查看字节码） · jdb（调试）</text><rect fill="#dff2ec" height="140" rx="12" stroke="#6eaa95" width="650" x="35" y="128"></rect><text class="svghead" x="54" y="155">JRE · 运行环境（概念）</text><rect fill="#fff" height="76" rx="8" stroke="#8cb5a5" width="286" x="55" y="171"></rect><rect fill="#fff" height="76" rx="8" stroke="#8cb5a5" width="307" x="357" y="171"></rect><text class="svghead" text-anchor="middle" x="198" y="200">标准类库及组件</text><text class="svgtext" text-anchor="middle" x="198" y="224">String、Math、IO 等</text><text class="svghead" text-anchor="middle" x="511" y="200">JVM</text><text class="svgtext" text-anchor="middle" x="511" y="224">执行引擎、内存、GC</text></svg><p>图 1｜传统的概念包含关系，根据小林 PDF 第 10、12 页示意图重新绘制；不是现代 JDK 的实际目录结构。</p></div>
+<p>举一个例子：你写下 <code>System.out.println("Hello");</code>，JDK 的编译器负责检查语法并生成字节码，Java 标准库提供 System、PrintStream 等类，JVM 负责在运行时执行这些字节码。三者并非彼此独立地完成整个程序，而是分工协作。</p>
+<div class="callout"><b>校准 · JDK 版本差异</b><p>传统 JDK 8 通常包含独立的 jre/ 目录；现代模块化 JDK（如 JDK 21）不应再按这一目录结构理解。运行环境的概念依旧存在，可以通过 jlink 构建定制运行时。因此面试可以讲概念上的包含关系，但不要说所有版本都有一个独立的 JRE 安装包或目录。参见文末官方资料 [4]。</p></div>
+<h3>动手确认自己的环境（补充）</h3>
+<p>在终端中运行：</p>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code class="language-bash">java -version
+javac -version
+</code></pre></div>
+<p>第一条用于查看 Java 启动器使用的运行环境版本，第二条查看编译器版本。如果 <code>java</code> 能运行但 <code>javac</code> 找不到，可能只有运行时，或环境变量 PATH 未配置到正确 JDK；两条命令版本不一致也可能是 PATH 指向不同安装目录。初学者可使用同一个 JDK 21 环境，并在 IDE 的项目设置中确认项目 SDK。</p>
+<div class="interview"><b>面试参考：JVM、JDK、JRE 的关系是什么？JVM 和 Java 有什么区别？</b><p>JVM 是执行 Java 字节码的虚拟机；JRE 是运行时环境，包含 JVM 和运行所需类库等；JDK 在此基础上提供编译、调试等开发工具。Java 是语言，JVM 是运行平台，Kotlin 等语言也可以编译成 JVM 字节码。</p></div>
+<h2 id="sec-3">1.3 Java 的跨平台原理</h2>
+<p><span class="source">小林 PDF：第 8–13 页 · Java 为什么是跨平台的</span></p>
+<h3>为什么需要中间层？</h3>
+<p>不同操作系统的系统调用、处理器指令和可执行文件格式可能不同。如果程序直接面向某个平台生成机器码，那么移植到另一平台通常需要重新编译或适配。Java 的典型做法是先生成平台无关的字节码，由各平台的 JVM 实现屏蔽底层差异。</p>
+<div class="diagram"><svg aria-label="Java源码编译为字节码后在不同系统的JVM运行" role="img" viewbox="0 0 720 320"><defs><marker id="arrow1" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#6b7890"></path></marker></defs><rect class="node" height="46" rx="9" width="230" x="245" y="10"></rect><text class="svghead" text-anchor="middle" x="360" y="38">Hello.java · 源码</text><path class="arrow" d="M360 56 V99" marker-end="url(#arrow1)"></path><text class="svgtext" x="376" y="81">javac</text><rect class="node" height="48" rx="9" width="230" x="245" y="103"></rect><text class="svghead" text-anchor="middle" x="360" y="132">Hello.class · 字节码</text><path class="arrow" d="M360 151 V176 H120 V205 M360 176 V205 M360 176 H600 V205"></path><g><rect class="green" height="48" rx="8" width="184" x="28" y="205"></rect><rect class="green" height="48" rx="8" width="184" x="268" y="205"></rect><rect class="green" height="48" rx="8" width="184" x="508" y="205"></rect><text class="svghead" text-anchor="middle" x="120" y="235">Windows JVM</text><text class="svghead" text-anchor="middle" x="360" y="235">Linux JVM</text><text class="svghead" text-anchor="middle" x="600" y="235">macOS JVM</text><path class="arrow" d="M120 253 V272 M360 253 V272 M600 253 V272"></path><text class="svgtext" text-anchor="middle" x="120" y="297">对应系统 / CPU</text><text class="svgtext" text-anchor="middle" x="360" y="297">对应系统 / CPU</text><text class="svgtext" text-anchor="middle" x="600" y="297">对应系统 / CPU</text></g></svg><p>图 2｜一次编译，多平台运行。需要为各操作系统和处理器选择适配的 JVM。</p></div>
+<h3>跨平台是不是无条件成立？</h3>
+<p>不是。运行环境必须支持字节码版本以及程序依赖的 API 和库。如果用 JDK 21 的默认目标版本编译，再交给 JDK 8 的 JVM 执行，通常会发生 <code>UnsupportedClassVersionError</code>。此外，如果代码依赖 Windows 特有路径、JNI 本地库或操作系统命令，也可能无法直接在 Linux 上运行。</p>
+<p>如果你需要用较新的编译器生成兼容旧版本的程序，可使用 <code>javac --release 8 Hello.java</code>；这会限制语言特性和公开标准 API 到目标版本，并生成相应 class 版本，但第三方依赖和运行环境仍需自行验证。跨平台的是符合兼容条件的 Java 程序，不是某个具体平台的 JVM 二进制程序。</p>
+<div class="interview"><b>面试参考：Java 为什么能够跨平台？</b><p>源码由编译器转换成统一的字节码，字节码在符合规范且兼容版本的 JVM 上执行。不同操作系统使用各自的 JVM 实现，将字节码操作落实为平台相关的执行行为，所以同一份字节码通常不需要针对每个平台重新编译。</p></div>
+<h2 id="sec-4">1.4 编译、解释执行与 JIT</h2>
+<p><span class="source">小林 PDF：第 13–14 页 · 编译型、解释型语言与 Java 的执行机制</span></p>
+<h3>先分清三种东西</h3>
+<ul>
+<li><strong>源码</strong>：人写的文本，例如 <code>int a = 10;</code>。</li>
+<li><strong>字节码</strong>：javac 生成的 JVM 指令，不是特定 CPU 的机器指令。</li>
+<li><strong>机器码</strong>：CPU 可以直接执行的指令，与硬件架构相关。</li>
+</ul>
+<p>编译和解释并非绝对互斥的语言分类。编译是将一种代码表示转换成另一种表示；解释执行则是在运行时由执行器逐步处理指令。Java 的常见 HotSpot JVM 会结合解释器与即时编译器（JIT，Just-In-Time Compiler），在运行过程中根据热点和运行信息优化部分代码。</p>
+<div class="diagram"><svg aria-label="Java编译、类加载、解释器与JIT执行流程" role="img" viewbox="0 0 720 350"><defs><marker id="arrow2" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#6b7890"></path></marker></defs><rect class="node" height="50" rx="9" width="190" x="16" y="16"></rect><rect class="node" height="50" rx="9" width="190" x="265" y="16"></rect><rect class="node" height="50" rx="9" width="190" x="514" y="16"></rect><text class="svghead" text-anchor="middle" x="111" y="47">.java 源代码</text><text class="svghead" text-anchor="middle" x="360" y="47">javac 编译</text><text class="svghead" text-anchor="middle" x="609" y="47">.class 字节码</text><path class="arrow" d="M206 41 H263 M455 41 H512 M609 66 V96 H360 V119" marker-end="url(#arrow2)"></path><rect fill="#f3f7fa" height="235" rx="14" stroke="#c5d0db" width="688" x="16" y="102"></rect><text class="svghead" x="35" y="129">JVM（以 HotSpot 为例）</text><rect class="node" height="39" rx="8" width="200" x="260" y="138"></rect><text class="svgtext" text-anchor="middle" x="360" y="163">加载、链接、初始化等</text><path class="arrow" d="M360 177 V193 H177 V210 M360 193 H543 V210"></path><rect class="green" height="62" rx="9" width="248" x="53" y="211"></rect><rect class="green" height="62" rx="9" width="248" x="419" y="211"></rect><text class="svghead" text-anchor="middle" x="177" y="235">解释器</text><text class="svgtext" text-anchor="middle" x="177" y="257">按字节码指令执行</text><text class="svghead" text-anchor="middle" x="543" y="235">JIT 编译器</text><text class="svgtext" text-anchor="middle" x="543" y="257">优化热点并生成机器码</text><path class="arrow" d="M301 238 H418" marker-end="url(#arrow2)"></path><text class="svgsmall" text-anchor="middle" x="360" y="227">运行信息</text><path class="arrow" d="M177 273 V302 H543 V273"></path><text class="svgtext" text-anchor="middle" x="360" y="324">CPU / 本地执行（机器码可在进程中复用）</text></svg><p>图 3｜简化的 HotSpot 混合执行示意。实际存在分层编译、去优化等机制，将在 JVM 章节展开。</p></div>
+<p>JIT 为什么有价值？假设一个计算方法会被调用一百万次。如果每次都按字节码逐步解释，存在反复处理的成本。运行时识别热点后，将它编译为优化后的机器码，后续调用就有机会直接使用编译结果。并不是所有方法都一定先解释再编译，也不是达到某个固定次数就必然触发；编译策略与 JVM 实现、配置和运行情况有关。编译后的机器码通常存在进程内代码缓存中，并不是每次生成一个独立的机器码文件。</p>
+<h3>第一个完整实验：看见字节码</h3>
+<p><small class="filename">Hello.java · 完整程序</small></p>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code class="language-java">public class Hello {
+    public static void main(String[] args) {
+        int a = 2;
+        int b = 3;
+        System.out.println(a + b);
+    }
+}
+</code></pre></div>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code class="language-bash">javac Hello.java
+java Hello
+javap -c Hello
+</code></pre></div>
+<p>第一条命令生成 Hello.class，第二条输出 <code>5</code>，第三条查看方法字节码。你通常会看到 <code>iconst_2</code>、<code>istore_1</code>、<code>iload_1</code>、<code>iadd</code> 等指令。<code>iadd</code> 表示整数加法，<code>invokevirtual</code> 可用于调用实例方法。此处只需认识字节码确实存在，不要求背诵指令表。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>典型执行方式</th>
+<th>示例</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>提前编译到本机机器码</td>
+<td>C/C++ 常见工具链</td>
+<td>运行目标程序通常不依赖 JVM</td>
+</tr>
+<tr>
+<td>字节码解释执行</td>
+<td>CPython 的常规字节码执行</td>
+<td>源码通常也会先编译为字节码</td>
+</tr>
+<tr>
+<td>字节码 + 混合执行</td>
+<td>Java / HotSpot</td>
+<td>javac 负责前端编译，JVM 可解释或 JIT 编译</td>
+</tr>
+</tbody>
+</table></div>
+<div class="interview"><b>面试参考：为什么说 Java 既有编译又有解释？JVM 是什么？</b><p>Java 源码通常经 javac 编译成字节码，JVM 提供字节码执行环境。以 HotSpot 为例，运行时解释器可以执行字节码，即时编译器则可将热点代码编译成优化的本地机器码。因此 Java 的典型实现结合了提前编译、解释执行与即时编译。</p></div>
+<h2 id="sec-5">1.5 Java 与 Python 的区别</h2>
+<p><span class="source">小林 PDF：第 14 页 · Python 和 Java 区别</span></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>比较角度</th>
+<th>Java</th>
+<th>Python（常见 CPython 实现）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>类型系统</td>
+<td>静态类型；编译时检查较多</td>
+<td>动态类型；运行时确定对象的类型，支持可选类型标注</td>
+</tr>
+<tr>
+<td>代码组织</td>
+<td>常使用类、接口及方法</td>
+<td>支持面向对象、过程式等多种风格</td>
+</tr>
+<tr>
+<td>执行方式</td>
+<td>通常先编译为 JVM 字节码</td>
+<td>通常也会编译为自身字节码，再由解释器执行</td>
+</tr>
+<tr>
+<td>语法</td>
+<td>大括号划分代码块，常见语句有分号</td>
+<td>缩进划分代码块，代码通常较简洁</td>
+</tr>
+<tr>
+<td>常见场景</td>
+<td>企业后端、服务端系统等</td>
+<td>自动化、数据分析、AI、Web 开发等</td>
+</tr>
+</tbody>
+</table></div>
+<p>例如 Java 中 <code>int n = 10; n = "hello";</code> 会在编译阶段报错；Python 中 <code>n = 10</code> 后可以写 <code>n = "hello"</code>，名字改为绑定到另一个对象。动态类型不等于没有类型，Python 对象也具有类型。性能方面，Java 的 JIT 在许多长期运行的计算场景表现不错，但 Python 可以调用高性能本地库，不能仅凭语言名称判断具体应用的性能。</p>
+<div class="interview"><b>面试参考：Python 和 Java 有什么区别？</b><p>Java 是静态类型语言，常将源码编译为 JVM 字节码并混合解释、JIT 执行；Python 是动态类型语言，常见 CPython 实现也会生成字节码并执行。Java 的类型约束和生态适合许多大型后端系统，Python 语法简洁，在脚本和数据领域广泛使用。两者并非简单的“一个只编译，一个只解释”。</p></div>
+<h2 id="sec-6">1.6 Java 基础语法（补充）</h2>
+<p><span class="source">补充章节 · 小林题库默认读者已掌握语法，本节弥补前置知识</span></p>
+<h3>程序入口和变量</h3>
+<p>常见 Java 程序从 <code>public static void main(String[] args)</code> 开始。public 表示可公开访问，static 表示该方法属于类，void 表示无返回值，String[] args 接收命令行参数。面向对象相关修饰符第二章详讲。对于传统写法，一个 public 顶层类的名字应与源文件名一致。</p>
+<p><code>int score = 90;</code> 中 int 是类型，score 是变量名，90 是初始值。变量是具有名称的存储位置（或抽象的值槽），不是固定等同于某块堆内存。赋值 <code>score = 95;</code> 是更新变量的值。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>常用写法</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>算术运算</td>
+<td><code>+ - * / %</code></td>
+<td>int / int 是整数除法，如 5 / 2 = 2</td>
+</tr>
+<tr>
+<td>比较运算</td>
+<td><code>== != &gt; &gt;= &lt; &lt;=</code></td>
+<td><code>=</code> 是赋值，不是相等判断</td>
+</tr>
+<tr>
+<td>逻辑运算</td>
+<td><code>&amp;&amp;</code>、<code>\|\|</code>、<code>!</code></td>
+<td>短路求值；右侧可能不执行</td>
+</tr>
+<tr>
+<td>条件语句</td>
+<td><code>if (...) {...} else {...}</code></td>
+<td>条件表达式必须是 boolean</td>
+</tr>
+<tr>
+<td>循环</td>
+<td><code>for</code>、<code>while</code>、增强 for</td>
+<td>注意循环边界</td>
+</tr>
+<tr>
+<td>数组</td>
+<td><code>int[] a = {1, 2, 3};</code></td>
+<td>长度固定，索引从 0 开始</td>
+</tr>
+<tr>
+<td>方法</td>
+<td><code>static int add(int a, int b)</code></td>
+<td>参数类型、返回类型、方法体</td>
+</tr>
+</tbody>
+</table></div>
+<h3>一个贯穿后续学习的小程序</h3>
+<p><small class="filename">ScoreDemo.java · 完整程序</small></p>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code class="language-java">public class ScoreDemo {
+    static double average(int[] scores) {
+        int sum = 0;
+        for (int score : scores) {
+            sum += score;
+        }
+        return (double) sum / scores.length;
+    }
+
+    public static void main(String[] args) {
+        int[] scores = {90, 75, 88};
+        for (int i = 0; i &lt; scores.length; i++) {
+            if (scores[i] &gt;= 60) {
+                System.out.println("及格: " + scores[i]);
+            } else {
+                System.out.println("不及格: " + scores[i]);
+            }
+        }
+        System.out.println("平均分: " + average(scores));
+    }
+}
+</code></pre></div>
+<p>预期输出三行及格成绩，最后平均分为 <code>84.33333333333333</code>。<code>average</code> 方法接收 int 数组，增强 for 遍历每个成绩，累计 sum，再将 sum 转成 double 进行除法。如果不转换，253 / 3 先算成整数 84，再转换成 84.0。这就是理解数据类型的重要性。本示例假定数组非空且总分不溢出，实际开发中需要处理空数组和累加范围。</p>
+<h3>作用域、初始化和调试</h3>
+<p>局部变量只能在它的有效作用域使用，读取前必须确定已赋值；数组和类字段则有默认初始化规则（见下一节）。建议学会 IDE 的断点、单步执行和查看变量值：在 <code>sum += score</code> 打断点，观察每次循环时 sum 的变化，比死背循环规则更直观。</p>
+<div class="callout"><b>动手任务</b><p>在 ScoreDemo 中增加最高分、最低分、及格人数统计；将其中一个分数改成 59 验证分支。尝试故意访问 scores[3]，观察数组越界异常。数组非空时，可用 scores[0] 初始化最高分与最低分。</p></div>
+<h2 id="sec-7">1.7 八种基本数据类型与引用类型</h2>
+<p><span class="source">小林 PDF：第 15–17 页 · 八种基本数据类型、int 和 long</span></p>
+<p>Java 的类型可以分为基本类型（primitive type）和引用类型（reference type）。基本类型的变量持有对应的基本值；引用类型的变量持有对象引用或 null。String、数组、普通类、接口类型都属于引用类型，不是第九种基本类型。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>位数 / 字节</th>
+<th>取值或特性</th>
+<th>字段默认值</th>
+<th>包装类</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>byte</td>
+<td>8 / 1</td>
+<td>−128～127</td>
+<td>0</td>
+<td>Byte</td>
+</tr>
+<tr>
+<td>short</td>
+<td>16 / 2</td>
+<td>−32768～32767</td>
+<td>0</td>
+<td>Short</td>
+</tr>
+<tr>
+<td>int</td>
+<td>32 / 4</td>
+<td>−2³¹～2³¹−1</td>
+<td>0</td>
+<td>Integer</td>
+</tr>
+<tr>
+<td>long</td>
+<td>64 / 8</td>
+<td>−2⁶³～2⁶³−1</td>
+<td>0L</td>
+<td>Long</td>
+</tr>
+<tr>
+<td>float</td>
+<td>32 / 4</td>
+<td>IEEE 754 单精度，约 7 位十进制有效数字</td>
+<td>0.0f</td>
+<td>Float</td>
+</tr>
+<tr>
+<td>double</td>
+<td>64 / 8</td>
+<td>IEEE 754 双精度，约 15–16 位十进制有效数字</td>
+<td>0.0d</td>
+<td>Double</td>
+</tr>
+<tr>
+<td>char</td>
+<td>16 / 2</td>
+<td>0～65535，UTF-16 代码单元</td>
+<td>'\u0000'</td>
+<td>Character</td>
+</tr>
+<tr>
+<td>boolean</td>
+<td>规范未规定统一存储大小</td>
+<td>true / false</td>
+<td>false</td>
+<td>Boolean</td>
+</tr>
+</tbody>
+</table></div>
+<p>表中的位数是基本类型的值表示宽度，不是任意对象或变量在 JVM 中的实际内存占用。float/double 还能表示负值、正负零、无穷大及 NaN；最小正非零值不等于最小负数。int 最大值为 2,147,483,647；long 最大值为 9,223,372,036,854,775,807。char 是 UTF-16 代码单元，某些字符（例如许多 emoji）需要两个 char 表示。</p>
+<div class="callout"><b>校准 · boolean 与默认值</b><p>小林第 16 页表格正确提示 boolean 没有统一字节大小，但第 17 页又将其简单归为 1 字节。面试应以语言规范为准：boolean 只有 true/false，实际存储依具体 JVM 和场景而定。另一个常见误区是把字段默认值套用到局部变量：局部变量未确定赋值就读取会编译失败。</p></div>
+<h3>int 和 long 的范围是怎么来的？</h3>
+<p>Java 的有符号整数使用二进制补码表示。以 8 位 byte 为例，共有 2⁸=256 种位组合，范围为 −128 到 127。最高位在有符号解释中贡献负权重，因此 −128 有表示方式，而正 128 已经越界。</p>
+<div class="diagram"><svg aria-label="8位补码最高位权重为负128，其余位权重为64至1" role="img" viewbox="0 0 720 205"><text class="svghead" x="16" y="28">8 位补码示例：11111111 = −1</text><g font-family="monospace" text-anchor="middle"><rect fill="#f8e5d3" height="52" rx="7" stroke="#cf9872" width="75" x="20" y="48"></rect><text class="svghead" x="57.5" y="80">1</text><g fill="#e3edf8" stroke="#91a7c6"><rect height="52" rx="7" width="75" x="105" y="48"></rect><rect height="52" rx="7" width="75" x="190" y="48"></rect><rect height="52" rx="7" width="75" x="275" y="48"></rect><rect height="52" rx="7" width="75" x="360" y="48"></rect><rect height="52" rx="7" width="75" x="445" y="48"></rect><rect height="52" rx="7" width="75" x="530" y="48"></rect><rect height="52" rx="7" width="75" x="615" y="48"></rect></g><g class="svghead"><text x="142.5" y="80">1</text><text x="227.5" y="80">1</text><text x="312.5" y="80">1</text><text x="397.5" y="80">1</text><text x="482.5" y="80">1</text><text x="567.5" y="80">1</text><text x="652.5" y="80">1</text></g><g class="svgtext"><text x="57.5" y="126">−128</text><text x="142.5" y="126">64</text><text x="227.5" y="126">32</text><text x="312.5" y="126">16</text><text x="397.5" y="126">8</text><text x="482.5" y="126">4</text><text x="567.5" y="126">2</text><text x="652.5" y="126">1</text></g></g><text class="svghead" text-anchor="middle" x="360" y="174">−128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 = −1</text></svg><p>图 4｜最高位权重为负，其余位为正。推广到 n 位：−2ⁿ⁻¹ 至 2ⁿ⁻¹−1。</p></div>
+<h3>基本值和引用的直观区别</h3>
+<div class="diagram"><svg aria-label="基本类型复制值与引用类型复制引用的区别" role="img" viewbox="0 0 720 225"><defs><marker id="a3" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#6b7890"></path></marker></defs><text class="svghead" x="18" y="25">基本类型：int b = a;</text><rect class="node" height="50" rx="8" width="145" x="20" y="45"></rect><rect class="node" height="50" rx="8" width="145" x="210" y="45"></rect><text class="svghead" text-anchor="middle" x="92" y="76">a = 10</text><text class="svghead" text-anchor="middle" x="282" y="76">b = 10</text><text class="svghead" x="18" y="124">引用类型：int[] y = x;</text><rect class="node" height="44" rx="8" width="120" x="20" y="145"></rect><rect class="node" height="44" rx="8" width="120" x="190" y="145"></rect><text class="svgtext" text-anchor="middle" x="80" y="173">引用 x</text><text class="svgtext" text-anchor="middle" x="250" y="173">引用 y</text><rect class="green" height="44" rx="8" width="200" x="500" y="145"></rect><text class="svghead" text-anchor="middle" x="600" y="173">同一个数组 [10]</text><path class="arrow" d="M140 167 H170 V206 H475 V167 H499 M310 167 H498" marker-end="url(#a3)"></path></svg><p>图 5｜基本类型复制数值，引用类型复制引用；示意关系而非真实内存布局。</p></div>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code class="language-java">int a = 10;
+int b = a;
+b = 20;
+System.out.println(a);  // 10
+int[] x = {10};
+int[] y = x;
+y[0] = 20;
+System.out.println(x[0]); // 20
+</code></pre></div>
+<p>为什么？两个 int 变量分别拥有自己的值，而两个数组引用指向同一个数组对象。注意 <code>y = new int[]{30};</code> 是让 y 改指向另一对象，并不会改变 x 的引用。Java 方法的参数传递也是值传递（引用类型传递引用的副本），将在第二章 2.7 系统讲解。</p>
+<h3>字面量与类型选择</h3>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code class="language-java">int count = 100;
+long population = 3_000_000_000L;
+float temperature = 36.5F;
+double ratio = 0.75;
+char grade = 'A';
+boolean passed = true;
+String name = "小林";
+</code></pre></div>
+<p>整数常量通常是 int，超出 int 范围的 long 字面量需加 L；小数默认 double，要直接赋给 float 可加 F。单引号表示 char，双引号表示 String。数值中的下划线用于可读性，不改变数值。一般计数用 int，较大计数、时间戳用 long，科学近似计算用 double，精确金额视业务需求用 BigDecimal 或整数分。</p>
+<div class="interview"><b>面试参考：八种基本数据类型？int 和 long 分别多少位？</b><p>四种整数 byte、short、int、long，两种浮点 float、double，以及 char、boolean。int 32 位即 4 字节，long 64 位即 8 字节，二者为有符号整数；boolean 的存储大小不由 Java 语言规范统一规定。</p></div>
+<h2 id="sec-8">1.8 数据类型转换、溢出与精度损失</h2>
+<p><span class="source">小林 PDF：第 17–19 页 · long/int 互转、转换方式及问题</span></p>
+<h3>扩宽转换：可以自动进行，但不保证总是精确</h3>
+<div class="diagram"><svg aria-label="byte到short到int到long到float到double的扩宽转换，char到int" role="img" viewbox="0 0 720 174"><defs><marker id="a4" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#6b7890"></path></marker></defs><g class="node"><rect height="45" rx="8" width="93" x="8" y="21"></rect><rect height="45" rx="8" width="93" x="129" y="21"></rect><rect height="45" rx="8" width="93" x="250" y="21"></rect><rect height="45" rx="8" width="93" x="371" y="21"></rect><rect height="45" rx="8" width="93" x="492" y="21"></rect><rect height="45" rx="8" width="99" x="613" y="21"></rect><rect height="45" rx="8" width="93" x="129" y="103"></rect></g><g class="svghead" text-anchor="middle"><text x="54" y="49">byte</text><text x="175" y="49">short</text><text x="296" y="49">int</text><text x="417" y="49">long</text><text x="538" y="49">float</text><text x="662" y="49">double</text><text x="175" y="131">char</text></g><g class="arrow" marker-end="url(#a4)"><path d="M101 43 H128"></path><path d="M222 43 H249"></path><path d="M343 43 H370"></path><path d="M464 43 H491"></path><path d="M585 43 H612"></path><path d="M222 125 H296 V67"></path></g><text class="svgtext" x="375" y="129">boolean 不参与数值转换</text></svg><p>图 6｜常见扩宽转换路径，沿箭头及可传递方向进行。int→float、long→float、long→double 可能丢失精度。</p></div>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code class="language-java">int small = 123;
+long large = small;          // 自动扩宽，精确
+float f = 16_777_217;        // 自动转换，但可能舍入
+System.out.println((int) f); // 16777216
+</code></pre></div>
+<p>float 有 24 位二进制有效精度（含隐含位），因此不能精确表示所有 int；当整数超过某个范围，相邻整数可能映射到同一个 float 值。类似地，double 也不能精确表示所有 long。小林原文提及自动转换一般安全，准确的理解是：扩宽通常不需要显式强转，不等于总能保持原始精度。float 到 double 能精确表示原有有限 float 值，但不能恢复 float 早已丢失的精度。</p>
+<h3>窄化转换：主动承担截断或舍入风险</h3>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code class="language-java">long value = 3_000_000_000L;
+int narrowed = (int) value;
+System.out.println(narrowed); // -1294967296
+System.out.println((byte) 300); // 44
+System.out.println((int) 3.99); // 3
+System.out.println((int) -3.99); // -3
+</code></pre></div>
+<p>整数窄化只保留目标类型所需低位，再按目标类型解释；浮点数转整数则通常朝零截断，超范围时饱和到目标 int/long 的边界，NaN 转为 0。上面 long 转 int 是低 32 位重新解释，不能认为是简单取小数部分。下面展示 300 转 byte 的过程：</p>
+<div class="diagram"><svg aria-label="300二进制00000001 00101100，转byte保留低8位即44" role="img" viewbox="0 0 720 195"><text class="svghead" text-anchor="middle" x="360" y="28">300 的低 16 位：00000001 00101100</text><rect fill="#f4e1df" height="52" rx="8" stroke="#cc8b83" width="275" x="75" y="45"></rect><rect class="green" height="52" rx="8" width="275" x="370" y="45"></rect><text class="bittext" text-anchor="middle" x="212" y="78">00000001</text><text class="bittext" text-anchor="middle" x="507" y="78">00101100</text><text class="svgtext" text-anchor="middle" x="212" y="119">舍弃高位（含未画出的更高位）</text><text class="svgtext" text-anchor="middle" x="507" y="119">保留低 8 位</text><path class="arrow" d="M507 130 V146"></path><rect class="node" height="35" rx="6" width="275" x="370" y="147"></rect><text class="svghead" text-anchor="middle" x="507" y="170">32 + 8 + 4 = 44</text></svg><p>图 7｜整数窄化并不会自动检查数值是否超范围。</p></div>
+<h3>整数运算溢出与安全写法</h3>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code class="language-java">int max = Integer.MAX_VALUE;
+System.out.println(max + 1);      // -2147483648
+long wrong = 100_000 * 100_000;    // 先按 int 运算，已经溢出
+long right = 100_000L * 100_000;   // 先提升为 long 再运算
+System.out.println(wrong);       // 1410065408
+System.out.println(right);       // 10000000000
+</code></pre></div>
+<p>Java 常规整数运算不会因为溢出自动抛异常。要捕获溢出，可以用 <code>Math.addExact</code>、<code>Math.multiplyExact</code>、<code>Math.toIntExact</code>，超出范围会抛 <code>ArithmeticException</code>。也可以显式检查范围。注意 byte、short、char 参与许多算术运算时会提升为 int，因此 <code>byte b = 1; b = b + 1;</code> 无法编译，<code>b += 1;</code> 则隐含窄化，可能溢出。编译期可确定且在范围内的 int 常量表达式可赋给 byte/short/char，例如 <code>byte b = 127;</code>。</p>
+<h3>字符串转换、引用转换</h3>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code class="language-java">int age = Integer.parseInt("18");
+long id = Long.parseLong("3000000000");
+String text = String.valueOf(age);
+double d = Double.parseDouble("1.25");
+// Integer.parseInt("abc"); // NumberFormatException
+</code></pre></div>
+<p>字符串转换不是普通数值强制类型转换，应该用 API 解析或格式化。引用转换则涉及对象的实际类型，如第二章将学习的父类和子类转换：向上转型通常安全；不兼容的向下转型在运行时可能抛 <code>ClassCastException</code>。可以先用 instanceof 检查。</p>
+<div class="interview"><b>面试参考：long 和 int 可以互转吗？类型转换会有什么问题？</b><p>int 可以自动扩宽为 long 且不丢精度，long 转 int 通常需强转，超过 int 范围会发生低位截断。数值扩宽不一定精确，例如 int 转 float 可能舍入；浮点转整数可能丢小数；引用强转类型不兼容会产生 ClassCastException；字符串解析失败可能产生 NumberFormatException。实际业务应根据数据范围和精度选择类型，并使用检查方法避免静默溢出。</p></div>
+<h2 id="sec-9">1.9 BigDecimal 与 double</h2>
+<p><span class="source">小林 PDF：第 19–20 页 · 为什么用 BigDecimal 不用 double</span></p>
+<h3>为什么 0.1 + 0.2 不等于预期的 0.3？</h3>
+<p>double 使用二进制浮点表示，只有有限位数有效精度。十进制 0.5 = 1/2，能用有限二进制小数 0.1 表示；0.1 = 1/10，分母含因子 5，不能用有限二进制小数精确表达，因此需要近似。近似值再进行运算、舍入，就可能产生可见误差。</p>
+<div class="diagram"><svg aria-label="0.5二进制可精确表示，0.1二进制循环需舍入" role="img" viewbox="0 0 720 178"><rect class="green" height="60" rx="9" width="692" x="14" y="14"></rect><text class="svghead" x="35" y="38">0.5₁₀ = 0.1₂</text><text class="svgtext" x="35" y="60">有限二进制小数，可精确表示</text><rect fill="#f8e5d3" height="72" rx="9" stroke="#cf9872" width="692" x="14" y="90"></rect><text class="svghead" x="35" y="116">0.1₁₀ = 0.0001100110011…₂</text><text class="svgtext" x="35" y="142">循环二进制小数，有限精度下必须舍入</text></svg><p>图 8｜二进制浮点误差来自表示方式，而不是 Java 加法出错。</p></div>
+<p>BigDecimal 是不可变的十进制数值类，可理解为一个整数 unscaledValue 与一个 scale（标度）的组合：数值 = unscaledValue × 10⁻ˢᶜᵃˡᵉ。比如 12.30 对应 1230 与 scale=2。它可以按十进制精确进行加、减、乘，也支持可配置的舍入和精度；除法不一定有有限十进制结果，需要明确舍入策略。</p>
+<h3>完整金额计算实验</h3>
+<p><small class="filename">MoneyDemo.java · 完整程序</small></p>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code class="language-java">import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+public class MoneyDemo {
+    public static void main(String[] args) {
+        System.out.println(0.1 + 0.2);
+        BigDecimal a = new BigDecimal("0.1");
+        BigDecimal b = new BigDecimal("0.2");
+        System.out.println(a.add(b));
+        BigDecimal price = new BigDecimal("19.99");
+        BigDecimal quantity = new BigDecimal("3");
+        BigDecimal total = price.multiply(quantity);
+        System.out.println(total);
+        System.out.println(total.divide(new BigDecimal("7"),
+                2, RoundingMode.HALF_UP));
+        System.out.println(new BigDecimal("2.0")
+                .equals(new BigDecimal("2.00")));
+        System.out.println(new BigDecimal("2.0")
+                .compareTo(new BigDecimal("2.00")));
+    }
+}
+</code></pre></div>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code class="language-text">0.30000000000000004
+0.3
+59.97
+8.57
+false
+0
+</code></pre></div>
+<h3>常见的五个陷阱</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>易错写法 / 场景</th>
+<th>原因及正确处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>new BigDecimal(0.1)</code></td>
+<td>构造器接收已经近似的 double，结果会保留其二进制浮点值对应的精确十进制展开；优先 <code>new BigDecimal("0.1")</code></td>
+</tr>
+<tr>
+<td><code>BigDecimal.valueOf(0.1)</code></td>
+<td>经 Double.toString 的表示构造，通常得到 0.1；但不能修复此前浮点运算造成的误差，如 <code>valueOf(0.1 + 0.2)</code></td>
+</tr>
+<tr>
+<td><code>a.add(b);</code> 后仍使用 a</td>
+<td>BigDecimal 不可变，需要 <code>a = a.add(b)</code> 或用新变量接收</td>
+</tr>
+<tr>
+<td><code>ONE.divide(new BigDecimal("3"))</code></td>
+<td>无有限精确结果且未指定舍入时抛 ArithmeticException；明确 scale 和 RoundingMode</td>
+</tr>
+<tr>
+<td><code>equals</code> 比较金额</td>
+<td>equals 同时考虑数值和 scale；若业务只关心数值相等，用 <code>compareTo(...) == 0</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>并非所有项目都需要 BigDecimal：高性能科学计算通常适用 double；某些固定最小货币单位的系统可用 long 保存整数分，但仍要处理溢出和舍入。金额舍入规则应以业务规定为准，HALF_UP 只是示例，不是所有金融场景的统一标准。</p>
+<div class="interview"><b>面试参考：为什么金额计算常用 BigDecimal 而不用 double？</b><p>double 是有限精度二进制浮点数，不能准确表示许多十进制小数，运算可能产生误差。BigDecimal 用十进制方式表示数值，支持精确的加减乘和明确舍入的除法。构造时优先使用字符串或适当的 valueOf，计算时接收返回值，并按业务要求指定标度、舍入规则。</p></div>
+<h2 id="sec-10">1.10 包装类、自动装箱与拆箱</h2>
+<p><span class="source">小林 PDF：第 20–22 页 · 装箱和拆箱、包装类的作用</span></p>
+<h3>为什么需要包装类？</h3>
+<p>八种基本类型是 Java 直接支持的值类型，包装类则让这些值可以作为对象参与操作。比如泛型集合 <code>List&lt;T&gt;</code> 的类型参数必须是引用类型，所以 <code>List&lt;int&gt;</code> 不合法，而 <code>List&lt;Integer&gt;</code> 合法。包装类还提供了数值解析、比较、取值范围等工具方法，并允许用 null 表示尚未提供的值。</p>
+<p>装箱（boxing）是把基本类型值转换成对应包装类引用；拆箱（unboxing）是从包装类对象取得相应基本值。Java 5 起支持自动装箱和拆箱，在赋值、参数传递、返回值或某些表达式中，编译器可以插入转换。</p>
+<div class="diagram"><svg aria-label="int与Integer之间的装箱和拆箱" role="img" viewbox="0 0 720 180"><defs><marker id="a5" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#6b7890"></path></marker></defs><rect class="node" height="77" rx="10" width="170" x="20" y="55"></rect><rect class="green" height="77" rx="10" width="170" x="530" y="55"></rect><text class="svghead" text-anchor="middle" x="105" y="87">int</text><text class="svgtext" text-anchor="middle" x="105" y="111">值：10</text><text class="svghead" text-anchor="middle" x="615" y="87">Integer</text><text class="svgtext" text-anchor="middle" x="615" y="111">对象表示的值：10</text><path class="arrow" d="M190 70 H529 M530 117 H191" marker-end="url(#a5)"></path><text class="svgtext" text-anchor="middle" x="360" y="46">装箱 · Integer.valueOf(10)</text><text class="svgtext" text-anchor="middle" x="360" y="146">拆箱 · intValue()</text></svg><p>图 9｜以 javac 的常见字节码转换为例。装箱不一定创建新对象，可能复用缓存。</p></div>
+<p><small class="filename">BoxingDemo.java · 完整程序</small></p>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+public class BoxingDemo {
+    static int doubleValue(Integer n) {
+        return n * 2;
+    }
+    public static void main(String[] args) {
+        Integer boxed = 10;          // 自动装箱
+        int raw = boxed;             // 自动拆箱
+        List&lt;Integer&gt; numbers = new ArrayList&lt;&gt;();
+        numbers.add(raw);            // 参数自动装箱
+        int first = numbers.get(0);  // 返回的 Integer 自动拆箱
+        System.out.println(first);
+        System.out.println(doubleValue(5));
+        Integer missing = null;
+        System.out.println(missing == null);
+    }
+}
+</code></pre></div>
+<p>运行输出 <code>10</code>、<code>10</code>、<code>true</code>（各占一行）。使用 <code>javac BoxingDemo.java</code> 和 <code>javap -c BoxingDemo</code> 可看到 Integer.valueOf 与 Integer.intValue 的调用。这里 <code>List&lt;Integer&gt;</code> 暂时当作可容纳 Integer 的动态列表，集合原理留给下一门课。</p>
+<h3>自动转换的隐患</h3>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code class="language-java">Integer missing = null;
+// int x = missing;  // 取消注释：NullPointerException
+int x = missing == null ? 0 : missing;
+Integer sum = 0;
+for (int i = 0; i &lt; 1000; i++) {
+    sum += i; // 拆箱、int 加法、再装箱
+}
+</code></pre></div>
+<p>null 并不代表数字 0；拆箱需要取得包装对象的值，null 没有可读取的对象，所以会抛空指针异常。频繁对包装对象做算术运算可能产生大量装箱操作和额外对象，但缓存和 JIT 优化可能减少实际分配；不要武断地说每次装箱必然 new。循环累加一般优先选基本类型。<code>missing == null ? 0 : missing</code> 中非 null 分支才发生拆箱；是否将缺失值默认成 0 必须根据业务决定。</p>
+<div class="interview"><b>面试参考：什么是自动装箱、拆箱？有什么风险？</b><p>装箱将基本类型转换为包装类引用，拆箱提取基本值。javac 通常分别生成 valueOf 和 xxxValue 方法调用。包装类可用于泛型集合及对象 API，但 null 拆箱会导致空指针异常，频繁装箱还可能增加分配和 GC 开销。</p></div>
+<h2 id="sec-11">1.11 int 与 Integer 的区别</h2>
+<p><span class="source">小林 PDF：第 21–23 页 · 为什么需要 Integer、为什么保留 int</span></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>int</th>
+<th>Integer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>类型</td>
+<td>基本类型</td>
+<td>引用类型，int 对应包装类</td>
+</tr>
+<tr>
+<td>表示内容</td>
+<td>32 位有符号整数值</td>
+<td>指向表示整数的对象的引用，或 null</td>
+</tr>
+<tr>
+<td>字段默认值</td>
+<td>0</td>
+<td>null</td>
+</tr>
+<tr>
+<td>泛型类型参数</td>
+<td>不可以</td>
+<td>可以，如 List&lt;Integer&gt;</td>
+</tr>
+<tr>
+<td>方法</td>
+<td>无实例方法</td>
+<td>有 intValue、compareTo 等；类还提供 parseInt、valueOf 等静态方法</td>
+</tr>
+<tr>
+<td>比较</td>
+<td>两个 int 使用 == 比较值</td>
+<td>两个 Integer 用 == 比较引用，用 equals 比较数值（注意 null）</td>
+</tr>
+<tr>
+<td>开销</td>
+<td>通常较低</td>
+<td>可能涉及引用、对象头、装箱及 GC 开销</td>
+</tr>
+</tbody>
+</table></div>
+<p>Integer 是不可变的包装类：对象表示的数值不能修改。<code>Integer i = 5; i++;</code> 并不是把原来那个 Integer 对象内部改成 6，而是拆箱计算、再次装箱，再把引用赋给 i。对象实际内存大小取决于 JVM、对象布局、引用压缩与对齐等配置。不能笼统地说 Integer 永远占 16 字节，或者 int 一定在栈、Integer 一定在堆；例如类的 int 字段和数组元素可以存于对象内部。</p>
+<h3>常用 API 与选型</h3>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code class="language-java">int a = Integer.parseInt("123");       // 返回 int
+Integer b = Integer.valueOf("123");   // 返回 Integer
+String s = Integer.toString(a);        // 转成字符串
+int result = Integer.compare(10, 20);  // 负数
+System.out.println(Integer.MAX_VALUE); // 2147483647
+</code></pre></div>
+<p>不要通过 <code>a - b</code> 作为通用整数比较器，因为差值可能溢出。<code>Integer.compare(a, b)</code> 返回负数、零或正数来表达顺序。实战中，如果值必须存在且用于计算（例如循环变量、计数），优先 int 或 long；如果需要泛型、可空字段或接收对象 API，使用 Integer，并明确 null 处理方式。</p>
+<div class="interview"><b>面试参考：为什么有了 Integer，还要保留 int？</b><p>Integer 使 int 的数值可以参与需要引用类型的 API，例如泛型集合，并提供转换、比较等工具能力，也能表示 null。但包装对象和引用可能有内存及转换开销，int 直接表示基本值，适用于高频算术计算。所以二者分别满足对象化与高效基本运算的需求。</p></div>
+<h2 id="sec-12">1.12 Integer 缓存机制</h2>
+<p><span class="source">小林 PDF：第 23 页 · Integer 缓存</span></p>
+<h3>为什么要缓存？</h3>
+<p>频繁对小整数装箱时，如果每次都创建对象，会增加分配开销。Integer 是不可变类，因此同一个整数的包装对象可以安全复用。Integer.valueOf(int) 保证缓存 −128 到 127（含边界）的值，也可能缓存额外值。常见 HotSpot/OpenJDK 默认配置中缓存上限为 127，但不能将默认实现当作所有 JVM 的固定规则。对于 JDK 21 语言规范规定的小常量装箱情形，同值装箱结果的引用相等也有规范保障；不要依靠范围之外的对象身份写业务逻辑。</p>
+<div class="diagram"><svg aria-label="两个127的Integer引用指向同一个缓存对象，默认配置两个128通常不同" role="img" viewbox="0 0 720 260"><defs><marker id="a6" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#6b7890"></path></marker></defs><text class="svghead" x="18" y="27">缓存内：127</text><text class="svghead" x="388" y="27">默认缓存外：128</text><rect fill="#eff7f2" height="200" rx="11" stroke="#abd0be" width="340" x="12" y="42"></rect><rect fill="#f4f6fa" height="200" rx="11" stroke="#c0cada" width="340" x="368" y="42"></rect><g class="node"><rect height="42" rx="7" width="105" x="30" y="62"></rect><rect height="42" rx="7" width="105" x="229" y="62"></rect><rect height="42" rx="7" width="105" x="386" y="62"></rect><rect height="42" rx="7" width="105" x="585" y="62"></rect></g><g class="svghead" text-anchor="middle"><text x="82" y="88">a</text><text x="281" y="88">b</text><text x="438" y="88">c</text><text x="637" y="88">d</text></g><rect class="green" height="48" rx="7" width="140" x="112" y="150"></rect><rect class="node" height="48" rx="7" width="107" x="385" y="150"></rect><rect class="node" height="48" rx="7" width="107" x="584" y="150"></rect><g class="svgtext" text-anchor="middle"><text x="182" y="178">Integer(127)</text><text x="438" y="178">Integer(128)</text><text x="637" y="178">Integer(128)</text><text x="182" y="225">a == b → true</text><text x="538" y="225">c == d → 通常 false</text></g><g class="arrow" marker-end="url(#a6)"><path d="M82 104 L154 149"></path><path d="M281 104 L210 149"></path><path d="M438 104 V149"></path><path d="M637 104 V149"></path></g></svg><p>图 10｜Integer 引用比较示意，右侧结果仅代表常见默认缓存配置。</p></div>
+<h3>源码思路（简化示意）</h3>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code class="language-java">// 简化伪代码：不是可直接替换 JDK 的源码
+static Integer valueOf(int i) {
+    if (i &gt;= IntegerCache.low &amp;&amp; i &lt;= IntegerCache.high) {
+        return IntegerCache.cache[i - IntegerCache.low];
+    }
+    return new Integer(i);
+}
+</code></pre></div>
+<p>缓存数组保存对应范围的 Integer 对象。若下限为 −128，数字 0 对应的数组下标为 128，数字 127 对应 255。缓存对象可复用；范围外常见实现返回另一包装对象。此处的 new Integer 仅为说明内部思路，业务代码不应使用已弃用的 Integer 构造器。</p>
+<h3>高频面试输出题</h3>
+<p><small class="filename">CacheDemo.java · 完整程序</small></p>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code class="language-java">import java.util.Objects;
+
+public class CacheDemo {
+    public static void main(String[] args) {
+        Integer a = 127, b = 127;
+        Integer c = 128, d = 128;
+        int e = 128;
+        System.out.println(a == b);
+        System.out.println(c == d);
+        System.out.println(c.equals(d));
+        System.out.println(c == e);
+        System.out.println(Objects.equals(c, d));
+        System.out.println(Objects.equals(null, c));
+    }
+}
+</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>表达式</th>
+<th>常见结果</th>
+<th>解释</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a == b</td>
+<td>true</td>
+<td>两个 127 的装箱引用相同</td>
+</tr>
+<tr>
+<td>c == d</td>
+<td>false（默认配置）</td>
+<td>两个引用可能指向不同对象，不保证 false</td>
+</tr>
+<tr>
+<td>c.equals(d)</td>
+<td>true</td>
+<td>Integer.equals 比较 Integer 表示的数值</td>
+</tr>
+<tr>
+<td>c == e</td>
+<td>true</td>
+<td>c 被拆箱，两个 int 比较值</td>
+</tr>
+<tr>
+<td>Objects.equals(c,d)</td>
+<td>true</td>
+<td>具有 null 安全处理的 equals 调用</td>
+</tr>
+<tr>
+<td>Objects.equals(null,c)</td>
+<td>false</td>
+<td>一个为空、另一个不为空</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>Integer x = null; x == 0</code> 会尝试拆箱并抛异常；<code>x == null</code> 则只是引用比较，不会拆箱。<code>Integer.valueOf(1).equals(Long.valueOf(1))</code> 为 false，因为两者不是相同包装类型，即使其数学值相同。不要用 <code>==</code> 比较两个包装类的业务数值。</p>
+<div class="interview"><b>面试参考：说一下 Integer 缓存机制</b><p>Integer.valueOf 会复用小整数对应的包装对象，保证 −128 到 127 的缓存，并可能扩展缓存范围。自动装箱通常使用 valueOf，因此两个处于规定缓存范围内的同值 Integer 可能共享引用（相应小常量装箱有规范保障）。缓存减少重复对象分配，但业务数值比较应使用 equals 或 Objects.equals，而不能依赖 == 的引用结果。</p></div>
+<h2 id="sec-13">章节串联：把知识变成一个程序</h2>
+<p><span class="source">补充实践 · 为后续学生成绩管理系统打基础</span></p>
+<p>实现一个简化的学生成绩与报名费用统计程序。要求：使用数组和方法统计成绩；使用 long 保存大编号；使用 Integer 表示缺失成绩并处理 null；使用 BigDecimal 计算费用，避免二进制浮点误差。先独立完成，再参考下面的实现。</p>
+<details><summary>展开参考实现：ChapterOneProject.java</summary>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code class="language-java">import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+public class ChapterOneProject {
+    public static void main(String[] args) {
+        long studentId = 3_000_000_001L;
+        Integer[] scores = {90, 75, null, 88};
+        long sum = 0;
+        int count = 0;
+        int max = Integer.MIN_VALUE;
+        for (Integer score : scores) {
+            if (score == null) continue;
+            if (score &lt; 0 || score &gt; 100) {
+                throw new IllegalArgumentException("非法成绩: " + score);
+            }
+            sum += score;
+            count++;
+            max = Math.max(max, score);
+        }
+        System.out.println("编号: " + studentId);
+        if (count == 0) {
+            System.out.println("暂无有效成绩");
+        } else {
+            System.out.println("平均分: " + (double) sum / count);
+            System.out.println("最高分: " + max);
+        }
+        BigDecimal fee = new BigDecimal("19.99");
+        BigDecimal total = fee.multiply(BigDecimal.valueOf(count))
+                .setScale(2, RoundingMode.HALF_UP);
+        System.out.println("费用: " + total.toPlainString());
+    }
+}
+</code></pre></div>
+<p>预期编号为 3000000001，平均分为 84.33333333333333，最高分 90，费用 59.97。示例假设每份有效成绩对应一份报名费，仅用于练习。可以修改为从终端接收输入，或增加最低分和缺考人数。非法数据用异常报告，异常体系将在第三章详细学习。</p>
+</details>
+<h2 id="sec-14">章节自测与面试复盘</h2>
+<p>先在脑中回答，点击题目展开参考答案。建议答出结论、原因及示例，而非逐字背诵。题目依照小林本章对应主题组织，另加若干代码题。</p>
+<details><summary>01｜Java 有哪些特点？主要优势和劣势？</summary><p>静态类型、支持面向对象、跨平台、自动内存管理、丰富生态和并发支持。工程能力较强，但启动、预热、内存成本和部分代码冗长需要权衡。</p></details>
+<details><summary>02｜Java 为什么跨平台？</summary><p>统一 JVM 字节码由各平台兼容的 JVM 执行，底层差异由运行时适配。前提是版本、API、第三方依赖及本地资源兼容。</p></details>
+<details><summary>03｜JDK、JRE、JVM 的关系是什么？JVM 与 Java 有何区别？</summary><p>JDK 提供开发工具和运行环境，JRE 是运行环境的概念，JVM 是其中执行字节码的核心。Java 是语言，JVM 是运行平台。现代模块化 JDK 不必包含独立 jre 目录。</p></details>
+<details><summary>04｜为什么 Java 既有编译又有解释？编译型与解释型语言有什么区别？</summary><p>javac 将源码编译成字节码，HotSpot 通常混合解释和 JIT。提前编译、解释、即时编译是实现策略，不是彼此绝对排斥的语言标签。</p></details>
+<details><summary>05｜Python 和 Java 的区别？</summary><p>Java 常为静态类型，Python 为动态类型；语法、生态与执行方式不同。常见 CPython 也会生成字节码，不能简单说 Python 完全不编译。</p></details>
+<details><summary>06｜八种基本数据类型？int、long 分别是多少位？</summary><p>byte、short、int、long、float、double、char、boolean。int 32 位，long 64 位。boolean 没有规范统一规定的存储字节数。</p></details>
+<details><summary>07｜long 与 int 如何互转？有哪些类型转换方式？</summary><p>int→long 自动且精确；long→int 要显式强转，越界会截断。还有数值扩宽、窄化、字符串解析格式化和引用转型等。需要安全检查时可用 Math.toIntExact。</p></details>
+<details><summary>08｜类型转换时会出现哪些问题？</summary><p>整数窄化溢出、整数转浮点舍入、浮点转整数丢小数、不兼容引用强转抛 ClassCastException、字符串解析失败等。</p></details>
+<details><summary>09｜为什么用 BigDecimal 而不用 double？</summary><p>金额通常需要十进制精确运算，double 对许多小数只能近似表示。BigDecimal 支持精确加减乘及明确舍入策略；优先字符串构造。</p></details>
+<details><summary>10｜装箱和拆箱是什么？</summary><p>基本值到包装引用是装箱，反向提取值是拆箱。javac 常用 valueOf 和 xxxValue 实现；null 拆箱会抛空指针异常。</p></details>
+<details><summary>11｜Java 为什么需要 Integer？Integer 有哪些优点？为什么仍保留 int？</summary><p>Integer 支持对象接口、泛型集合、可空语义和工具 API。int 更适合基本值计算，通常没有包装引用和对象分配的额外开销。</p></details>
+<details><summary>12｜Integer 的缓存机制是什么？</summary><p>valueOf 保证缓存 −128 到 127，也可能缓存额外数值。用来减少重复分配。比较包装数值不要依赖引用身份。</p></details>
+<details><summary>13｜预测：System.out.println((byte) 130);</summary><p>−126。保留低 8 位为 10000010，按有符号补码解释为 −128+2。</p></details>
+<details><summary>14｜预测：long n = 50000 * 50000; 数值是多少？</summary><p>−1794967296。两个 int 先按 int 乘法产生溢出，再扩宽成 long；改为 50000L * 50000 得 2500000000。</p></details>
+<details><summary>15｜预测：Integer n = null; System.out.println(n == 0);</summary><p>NullPointerException，因为比较 Integer 和 int 会触发拆箱。</p></details>
+<details><summary>16｜预测：new BigDecimal("1.0").equals(new BigDecimal("1.00"))</summary><p>false，equals 考虑 scale；compareTo 返回 0。</p></details>
+<details><summary>17｜为什么 float 转 double 不能恢复精度？</summary><p>转换能准确保留现有有限 float 值，但原本十进制数转换为 float 时已舍入，丢失的信息无法恢复。</p></details>
+<details><summary>18｜为什么不能说基本类型都在栈里？</summary><p>基本值也可能是堆中对象的字段或数组元素，JVM 还可能优化分配。基本类型和引用类型描述的是值的语义，而不是固定的内存位置。</p></details>
+<h2 id="sec-15">学习验收清单</h2>
+<div class="checklist" id="checklist"><label><input data-key="1" type="checkbox"/> 我能解释 Java 的特点、跨平台原理及其前提。</label><label><input data-key="2" type="checkbox"/> 我能区分 JDK、JRE、JVM、javac、JIT。</label><label><input data-key="3" type="checkbox"/> 我能独立编译、运行 Java，并用 javap 查看字节码。</label><label><input data-key="4" type="checkbox"/> 我能使用变量、循环、数组和方法写一个小程序。</label><label><input data-key="5" type="checkbox"/> 我能列出八种基本类型，并解释 int、long 范围。</label><label><input data-key="6" type="checkbox"/> 我能区分基本值与引用，并预测赋值后的结果。</label><label><input data-key="7" type="checkbox"/> 我能判断整数溢出、窄化截断和浮点舍入。</label><label><input data-key="8" type="checkbox"/> 我能用 BigDecimal 正确计算金额并设置舍入。</label><label><input data-key="9" type="checkbox"/> 我能说明装箱、拆箱及 null 风险。</label><label><input data-key="10" type="checkbox"/> 我能解释 Integer 缓存和 ==、equals 的区别。</label><label><input data-key="11" type="checkbox"/> 我完成了综合实践，并能独立回答大部分自测题。</label><div class="check-footer"><span id="check-count">0 / 11 项</span><button id="reset-check" type="button">重置</button></div></div>
+<h2 id="sec-16">参考资料与边界说明</h2>
+<p>主线资料：小林 coding《300道+Java面试题（Java基础+集合+并发+JVM+Spring）-小林coding-v2.0.pdf》，第 8–23 页（原 PDF 页码）；<a href="https://www.xiaolincoding.com/interview/">小林 coding 在线题库</a>。本章依照此前确定的十二节大纲重新组织，不是对原文逐句复制。值传递按规划放到第二章，引用复制在本章仅作引入。</p>
+<p>官方参考（统一采用 Java SE 21）：</p>
+<ol>
+<li><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html">Java Language Specification §4：类型、值与变量</a> —— 基本类型、数值宽度、默认值与引用类型。</li>
+<li><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html">Java Language Specification §5：类型转换</a> —— 扩宽、窄化、装箱和拆箱的正式规则。</li>
+<li><a href="https://docs.oracle.com/en/java/javase/21/vm/java-virtual-machine-technology-overview.html">HotSpot 虚拟机技术概览</a> —— 解释器、自适应编译及运行时优化。</li>
+<li><a href="https://docs.oracle.com/en/java/javase/21/migrate/migrating-jdk-8-later-jdk-releases.html">从 JDK 8 迁移到更高版本</a> —— 模块化运行时镜像与目录变化。</li>
+<li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html">BigDecimal API</a> —— 构造、标度、计算与舍入规则。</li>
+<li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html">Integer API</a> —— valueOf 的缓存保证及常用方法。</li>
+</ol>
+<p>本章新增的基础语法、数值边界实验、代码示例和综合实践是教学补充；示意图为根据原理重新绘制的简化图，不代表 JVM 物理内存结构。源资料中涉及实现细节与版本差异的表述，已在对应节用校准说明或明确的实现限定处理。本章不提前深入 GC、JIT 源码、Java 内存模型、对象布局或 Spring 原理，这些内容在对应后续章节展开。</p>
+<div class="next"><span>下一章</span><b>02 · 面向对象与关键字</b><p>类与对象、封装继承多态、构造方法、值传递、抽象类、接口、static 与 final。</p></div>
+</main><script>document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{const s=b.nextElementSibling.innerText;try{await navigator.clipboard.writeText(s);b.textContent='已复制';}catch(e){const t=document.createElement('textarea');t.value=s;document.body.append(t);t.select();try{document.execCommand('copy');b.textContent='已复制'}catch(e){b.textContent='请手动复制'}t.remove()}setTimeout(()=>b.textContent='复制代码',1600)}));const checks=[...document.querySelectorAll('#checklist input')];let key='java-ch1-progress-v1';function update(){document.getElementById('check-count').textContent=checks.filter(c=>c.checked).length+' / '+checks.length+' 项';try{localStorage.setItem(key,JSON.stringify(checks.map(c=>c.checked)))}catch(e){}}try{const old=JSON.parse(localStorage.getItem(key)||'[]');checks.forEach((c,i)=>c.checked=!!old[i])}catch(e){}checks.forEach(c=>c.addEventListener('change',update));document.getElementById('reset-check').addEventListener('click',()=>{checks.forEach(c=>c.checked=false);update()});update();document.getElementById('print').addEventListener('click',()=>{document.querySelectorAll('details').forEach(d=>d.open=true);window.print()});</script></body></html>

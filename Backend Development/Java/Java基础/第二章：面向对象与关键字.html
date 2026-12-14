@@ -1,0 +1,443 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Java 学习笔记 02 · 面向对象与关键字</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}body{margin:0;background:#f4f6fa;color:#253348;font:16px/1.85 system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}a{color:#245a9a;text-decoration:none}a:hover{text-decoration:underline}aside{position:fixed;top:0;bottom:0;left:0;width:268px;padding:26px 19px;background:#fff;border-right:1px solid #e0e6ee;overflow:auto}aside .brand{font-weight:800;letter-spacing:.12em;color:#285283;font-size:13px}aside h2{font-size:22px;margin:12px 0 18px;border:0;padding:0}aside nav{display:flex;flex-direction:column;gap:3px}aside a{font-size:13px;color:#43546d;padding:7px 9px;border-radius:6px;line-height:1.5}aside a:hover{background:#e8eef9;text-decoration:none}aside .print{margin-top:18px;background:#e8eef9;color:#244d7d}button{font:inherit;font-size:12px;cursor:pointer;border:1px solid #c9d3e0;border-radius:6px;background:white;color:#314a68;padding:5px 10px}main{max-width:1040px;margin:0 auto;margin-left:268px;padding:34px 44px 80px}h1{font-size:clamp(32px,5vw,54px);line-height:1.25;margin:12px 0 18px;letter-spacing:-.04em}h2{font-size:27px;line-height:1.45;margin:58px 0 14px;border-top:1px solid #d6e0eb;padding-top:30px;color:#183b61}h3{font-size:20px;color:#2e4c70;margin:30px 0 10px}p{margin:10px 0 15px}li{margin:5px 0}strong,b{font-weight:700}.hero{padding:35px 38px;background:#173957;color:white;border-radius:18px}.eyebrow{font-size:12px;letter-spacing:.15em;color:#b8d4eb;font-weight:700}.lead{font-size:17px;color:#e1ecf4;max-width:660px}.metrics{display:flex;gap:26px;margin:24px 0;flex-wrap:wrap}.metrics div{display:flex;flex-direction:column}.metrics b{font-size:25px;line-height:1.2}.metrics span{color:#c3d5e5;font-size:12px}.hero-note{font-size:12px;color:#c8d8e8;border-top:1px solid #52718b;padding-top:14px}.source{display:block;font-size:13px;color:#61768c;margin-bottom:22px}.table-wrap{overflow:auto;margin:17px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:white}th,td{border:1px solid #dce4ed;padding:10px 12px;text-align:left;vertical-align:top}th{background:#e8eef6;color:#244769}tr:nth-child(even) td{background:#f9fbfd}code{font: .89em/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;background:#e5ebf4;color:#244e7b;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere}pre{margin:0;padding:20px 18px 18px;overflow:auto;background:#172b40;color:#edf5fc;border-radius:9px;line-height:1.65;tab-size:4}pre code{background:none;color:inherit;padding:0;font-size:13px;white-space:pre;overflow-wrap:normal}.codebox{position:relative;margin:12px 0 19px}.copy{position:absolute;right:9px;top:8px;color:#deebf7;background:#29445c;border-color:#4d657e;font-size:11px;padding:3px 8px}.codebox pre{padding-top:35px}.filename{display:block;color:#536c84;font-size:12px;font-weight:600}.callout,.interview{padding:16px 19px;margin:22px 0;border-radius:8px;border-left:4px solid #47799e;background:#e9f1f8}.interview{border-left-color:#48907c;background:#e8f4ee}.callout p,.interview p{margin:6px 0 0}.diagram{margin:22px 0;padding:16px;background:white;border:1px solid #dce4ed;border-radius:12px}.diagram svg{width:100%;height:auto;display:block}.diagram p{font-size:12px;color:#61768c;text-align:center;margin:7px 0 0}.svghead{font-size:17px;font-weight:650;fill:#254664}.svgtext{font-size:14px;fill:#344e66}.svgsmall{font-size:12px;fill:#344e66}.bittext{font-size:24px;font-family:monospace;fill:#254664}.node{fill:#e3edf8;stroke:#91a7c6}.green{fill:#dff2ec;stroke:#8cb5a5}.arrow{fill:none;stroke:#6b7890;stroke-width:1.7}details{border:1px solid #d6e0eb;border-radius:8px;margin:9px 0;background:white;padding:12px 16px}summary{cursor:pointer;font-weight:650;color:#274e76;line-height:1.6}details p{margin:10px 0 2px}.checklist{background:white;padding:16px 20px;border:1px solid #d6e0eb;border-radius:10px}.checklist label{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #edf1f5}.checklist input{accent-color:#2b7660}.check-footer{display:flex;align-items:center;justify-content:space-between;margin-top:12px;color:#2c6b57;font-weight:700}.next{border-top:1px solid #cbd7e6;margin-top:30px;padding:20px 0}.next span,.next b{display:block}.next span{font-size:12px;color:#677c93}.next b{font-size:22px;color:#254664}@media(min-width:1350px){main{margin-left:calc(268px + (100vw - 1350px)/2)}}@media(max-width:850px){aside{position:relative;width:auto;max-height:none;padding:18px 20px;border-right:0;border-bottom:1px solid #dce4ed}aside nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}main{margin:0;padding:18px 16px 55px}.hero{padding:25px 23px}h2{font-size:24px}.diagram{padding:7px}th,td{padding:8px}body{font-size:15px}}@media print{aside,.copy,.check-footer button{display:none}body{background:white;color:#111;font-size:11pt}main{margin:0;padding:0;max-width:none}.hero{background:white;color:#173957;border:1px solid #b9c6d6}.hero *{color:#173957!important}h2{break-after:avoid}h3{break-after:avoid}.diagram,pre,.callout,.interview{break-inside:avoid}pre{white-space:pre-wrap;background:#edf1f5;color:#172b40}pre code{white-space:pre-wrap}table{font-size:10pt}tr{break-inside:avoid}a{color:inherit}}</style></head><body><aside><div class="brand">JAVA / 学习笔记</div><h2>第二章 · 学习目录</h2><nav><a href="#sec-0">学习指南</a><a href="#sec-1">2.1 类与对象</a><a href="#sec-2">2.2 构造方法、this 与 super</a><a href="#sec-3">2.3 封装、继承与多态</a><a href="#sec-4">2.4 多态的实现原理与作用</a><a href="#sec-5">2.5 方法重载与方法重写</a><a href="#sec-6">2.6 向上转型与向下转型</a><a href="#sec-7">2.7 值传递与引用传递</a><a href="#sec-8">2.8 普通类、抽象类与接口</a><a href="#sec-9">2.9 接口的方法与成员变量</a><a href="#sec-10">2.10 static 关键字</a><a href="#sec-11">2.11 final 关键字</a><a href="#sec-12">2.12 静态内部类与非静态内部类</a><a href="#sec-13">2.13 面向对象的六大设计原则</a><a href="#sec-14">章节串联：学生成绩管理系统</a><a href="#sec-15">章节自测与面试复盘</a><a href="#sec-16">学习验收清单</a><a href="#sec-17">参考资料与边界说明</a></nav><button class="print" id="print" type="button">打印 / 另存为 PDF</button></aside><main><section class="hero"><div class="eyebrow">JAVA 学习笔记 · CHAPTER 02</div><h1>面向对象<br>与关键字</h1><p class="lead">从类、对象和构造器，到动态多态、接口与设计原则：通过代码理解 Java 如何表达对象关系、约束状态和组织可扩展程序。</p><div class="metrics"><div><b>13</b><span>学习小节</span></div><div><b>5 天</b><span>建议进度</span></div><div><b>JDK 21</b><span>示例环境</span></div></div><div class="hero-note">主线：小林 coding PDF 第 14–15、19、23–32 页；类、构造器的前置语法参考第 36–37 页，并用 Java 21 语言规范补充与校准。</div></section><h2 id="sec-0">学习指南</h2><p>本章对应 30 天计划中的 Day 5–9。学习顺序沿用正式大纲。建议先看概念与示意图，再手动运行代码并修改参数，最后尝试合上笔记回答面试题。PDF 页码均指文件实际页序，不是纸质页码；示例程序和图为本教程重新编写。</p><div class="table-wrap"><table><thead><tr><th>计划</th><th>小节</th><th>重点与验收</th></tr></thead><tbody><tr><td>Day 5</td><td>2.1–2.3</td><td>写类、构造器与封装校验</td></tr><tr><td>Day 6</td><td>2.4、2.6</td><td>理解动态分派、转型</td></tr><tr><td>Day 7</td><td>2.5、2.7</td><td>预测重载与重写、证明值传递</td></tr><tr><td>Day 8</td><td>2.8–2.9</td><td>设计抽象类和接口</td></tr><tr><td>Day 9</td><td>2.10–2.13</td><td>关键字、嵌套类、设计原则与综合项目</td></tr></tbody></table></div><div class="callout"><b>运行方法</b><p>每份标注完整程序的代码块可独立保存为对应文件名，在 JDK 21 下运行 javac -encoding UTF-8 文件名.java，再执行 java 类名。代码片段仅用于解释规则；异常与 String 等涉及第三章的知识，此处先按示例理解。</p></div><h2 id="sec-1">2.1 类与对象</h2><span class="source">小林资料：PDF 第 23–24、36–37 页 · 面向对象、new 创建对象；类的基本语法为补充</span><h3>1. 从现实问题理解类和对象</h3><p>第一章我们学了变量和基本类型。假如要保存一个学生的学号、姓名和成绩，分别使用三个变量还能应付；如果有一百个学生，用三个数组就要确保下标始终一致。面向对象的办法是把属于同一个学生的数据与操作组织到一起。<strong>类是对一类事物的抽象描述，对象是该类的具体实例。</strong>Student 是类，小明和小红是两个对象。类定义有哪些字段、有哪些方法；每个实例保存自己的字段值。</p><div class="diagram"><svg viewBox="0 0 720 220" role="img" aria-label="类规定结构，实例拥有各自的状态；变量保存对象引用，而不是对象本体。"><defs><marker id="m1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><rect class="node" x="245" y="8" width="230" height="70" rx="8"/><text class="svghead" x="360.0" y="28.0" text-anchor="middle">Student 类</text><text class="svgtext" x="360.0" y="48.0" text-anchor="middle">id / name / score</text><text class="svgtext" x="360.0" y="68.0" text-anchor="middle">printInfo()</text><rect class="green" x="30" y="135" width="280" height="68" rx="8"/><text class="svghead" x="170.0" y="164.0" text-anchor="middle">student1 → 实例 A</text><text class="svgtext" x="170.0" y="184.0" text-anchor="middle">1001 / 小明 / 90</text><rect class="green" x="410" y="135" width="280" height="68" rx="8"/><text class="svghead" x="550.0" y="164.0" text-anchor="middle">student2 → 实例 B</text><text class="svgtext" x="550.0" y="184.0" text-anchor="middle">1002 / 小红 / 85</text><path class="arrow" d="M295 78 V106 H170 V134" marker-end="url(#m1)"/><text class="svgsmall" x="222" y="99" text-anchor="middle">new</text><path class="arrow" d="M425 78 V106 H550 V134" marker-end="url(#m1)"/><text class="svgsmall" x="501" y="99" text-anchor="middle">new</text></svg><p>图 1｜类规定结构，实例拥有各自的状态；变量保存对象引用，而不是对象本体。</p></div><h3>2. 字段、方法与引用变量</h3><p>字段（field）描述对象状态；方法（method）表示行为；构造器负责初始化新实例。下面的 <code>Student a = new Student(...)</code> 可以拆成三部分：<code>Student</code> 是变量声明类型，<code>a</code> 是引用变量，<code>new Student(...)</code> 创建对象并产生引用。多个变量可以指向同一个对象。引用不是 Java 程序可直接读取的物理地址，不要把示意图中的箭头当作实际内存布局。</p><small class="filename">ClassDemo.java · 完整程序，可独立运行</small><div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class ClassDemo {
+    static class Student {
+        int id;
+        String name;
+        int score;
+        Student(int id, String name, int score) {
+            this.id = id;
+            this.name = name;
+            this.score = score;
+        }
+        void printInfo() {
+            System.out.println(id + &quot; &quot; + name + &quot; &quot; + score);
+        }
+    }
+    public static void main(String[] args) {
+        Student a = new Student(1001, &quot;小明&quot;, 90);
+        Student b = new Student(1002, &quot;小红&quot;, 85);
+        Student c = a;
+        c.score = 95;
+        a.printInfo();
+        b.printInfo();
+        System.out.println(a == c);
+    }
+}
+</code></pre></div><p class="source">预期输出</p><pre><code>1001 小明 95
+1002 小红 85
+true</code></pre><p>c = a 只是复制引用，未产生第三个 Student 实例。修改 c.score 等同于修改 a 所指向对象的 score，而 b 指向另一个对象，不受影响。字段若未显式初始化，有默认值（如 int 为 0、引用为 null），但局部变量在读取之前必须确定已赋值。</p><h3>3. 访问修饰符（后续封装的基础）</h3><div class="table-wrap"><table><thead><tr><th>修饰符</th><th>本类及其嵌套关系</th><th>同包其他类</th><th>不同包子类</th><th>不同包无关类</th></tr></thead><tbody><tr><td>public</td><td>可</td><td>可</td><td>可</td><td>可</td></tr><tr><td>protected</td><td>可</td><td>可</td><td>有限制地可</td><td>不可</td></tr><tr><td>不写（包访问权限）</td><td>可</td><td>可</td><td>不可</td><td>不可</td></tr><tr><td>private</td><td>可</td><td>不可</td><td>不可</td><td>不可</td></tr></tbody></table></div><p>表格针对普通成员，默认所在类型可访问且模块可见。跨包 protected 实例成员的访问在子类内部还受接收者类型限制；顶层类只可 public 或包访问权限。private 并不意味着同一顶层类内的嵌套类不能访问它（见 2.12）。</p><div class="interview"><b>面试参考：什么是类与对象？</b><p>类定义对象的状态与行为，对象是类的实例。new 创建实例，引用变量保存指向实例的引用。不同实例可拥有不同的实例字段值，而多个引用变量可指向同一个实例。</p></div><h2 id="sec-2">2.2 构造方法、this 与 super</h2><span class="source">小林资料：PDF 第 27–28、36–37 页 · 抽象类构造器、创建对象；构造链为补充</span><h3>1. 构造器不是普通方法</h3><p>构造器名称与类名一致，没有返回类型（连 void 都不写），可以重载。<code>new Student(...)</code> 在正常完成时取得已经初始化的对象引用。只有当类完全没有声明构造器时，编译器才提供默认构造器；一旦声明了带参构造器，就不会自动额外赠送无参构造器。默认构造器不等同于所有无参构造器，后者也可能是手写的。</p><h3>2. this 表示当前对象，super 指定父类部分的访问</h3><p><code>this.name = name</code> 左边是当前实例字段，右边是方法参数。<code>this(...)</code> 调用本类另一构造器；<code>super(...)</code> 调用直接父类构造器；<code>super.method()</code> 调用可访问的父类实现。super 不是另一份父类对象，也不能当作独立引用变量使用。JDK 21 的普通构造器中，显式 this(...) 或 super(...) 若出现，必须是第一条语句，二者不能同时直接写在同一构造器中；省略时通常隐式插入 super()（Object 除外）。</p><div class="diagram"><svg viewBox="0 0 720 220" role="img" aria-label="构造子类实例时，同一个对象的父类部分先完成初始化；并没有创建两个独立对象。"><defs><marker id="m2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><rect class="node" x="10" y="12" width="215" height="62" rx="8"/><text class="svghead" x="117.5" y="38.0" text-anchor="middle">new Student()</text><text class="svgtext" x="117.5" y="58.0" text-anchor="middle">入口</text><rect class="node" x="257" y="12" width="215" height="62" rx="8"/><text class="svghead" x="364.5" y="38.0" text-anchor="middle">this(&quot;小明&quot;)</text><text class="svgtext" x="364.5" y="58.0" text-anchor="middle">转交本类构造器</text><rect class="node" x="502" y="12" width="208" height="62" rx="8"/><text class="svghead" x="606.0" y="38.0" text-anchor="middle">super(name)</text><text class="svgtext" x="606.0" y="58.0" text-anchor="middle">进入 Person</text><rect class="green" x="502" y="120" width="208" height="70" rx="8"/><text class="svghead" x="606.0" y="150.0" text-anchor="middle">Person 初始化</text><text class="svgtext" x="606.0" y="170.0" text-anchor="middle">父类构造器体</text><rect class="green" x="257" y="120" width="215" height="70" rx="8"/><text class="svghead" x="364.5" y="150.0" text-anchor="middle">Student 初始化</text><text class="svgtext" x="364.5" y="170.0" text-anchor="middle">带参构造器体</text><rect class="green" x="10" y="120" width="215" height="70" rx="8"/><text class="svghead" x="117.5" y="150.0" text-anchor="middle">返回 Student()</text><text class="svgtext" x="117.5" y="170.0" text-anchor="middle">继续无参构造器体</text><path class="arrow" d="M225 43 H256" marker-end="url(#m2)"/><path class="arrow" d="M472 43 H501" marker-end="url(#m2)"/><path class="arrow" d="M606 74 V119" marker-end="url(#m2)"/><path class="arrow" d="M502 155 H473" marker-end="url(#m2)"/><path class="arrow" d="M257 155 H226" marker-end="url(#m2)"/></svg><p>图 2｜构造子类实例时，同一个对象的父类部分先完成初始化；并没有创建两个独立对象。</p></div><small class="filename">ConstructorDemo.java · 完整程序，可独立运行</small><div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class ConstructorDemo {
+    static class Person {
+        private final String name;
+        Person(String name) {
+            this.name = name;
+            System.out.println(&quot;Person: &quot; + name);
+        }
+        String getName() { return name; }
+    }
+    static class Student extends Person {
+        private int score = initScore();
+        Student() {
+            this(&quot;小明&quot;);
+            System.out.println(&quot;Student(): &quot; + score);
+        }
+        Student(String name) {
+            super(name);
+            System.out.println(&quot;Student(String): &quot; + getName());
+        }
+        int initScore() {
+            System.out.println(&quot;Student 字段初始化&quot;);
+            return 60;
+        }
+    }
+    public static void main(String[] args) {
+        new Student();
+    }
+}
+</code></pre></div><p class="source">预期输出</p><pre><code>Person: 小明
+Student 字段初始化
+Student(String): 小明
+Student(): 60</code></pre><h3>3. 实例初始化与类初始化</h3><p>一般情况下，首次创建子类对象需要先完成必要的类初始化（父类先于子类），随后新实例的字段先取默认值，父类构造过程先进行，子类实例字段初始化器与实例初始化块按源码顺序执行，再执行子类构造器剩余部分。同一对象中通过 this(...) 串联构造器不会重复执行该类实例字段初始化器。类加载、链接和初始化并非同一阶段，详细时机留到 JVM 专题。</p><div class="callout"><b>易错点：不要在构造器里调用可被重写的方法</b><p>父类构造器执行时，子类字段可能仍为默认值。如果父类构造器调用子类重写的方法，就可能访问尚未初始化的状态。建议构造期间只调用不会被子类改变行为的安全方法。</p></div><div class="interview"><b>面试参考：构造器可以继承、重写吗？</b><p>不能。构造器不属于可继承的方法，但可以重载。子类构造器通过 super(...) 调用父类构造器，完成同一个实例的初始化；抽象类也可以有构造器。</p></div><h2 id="sec-3">2.3 封装、继承与多态</h2><span class="source">小林资料：PDF 第 23–25 页 · 面向对象三大特性、多态的价值</span><h3>1. 封装：保护规则，而不只是 private</h3><p>如果成绩字段 public，任何代码都能写入 -100。封装让对象自己维护合法状态，将实现细节隐藏在稳定的公共操作背后。例如把 score 声明为 private，在 setScore 内检查 0～100 的约束。不是所有字段都必须提供 getter/setter；有些状态只应通过具体业务方法改变。</p><div class="diagram"><svg viewBox="0 0 720 190" role="img" aria-label="封装建立访问边界：调用者通过公开方法修改内部状态，校验规则集中在对象内部。"><defs><marker id="m3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><rect class="node" x="12" y="70" width="180" height="70" rx="8"/><text class="svghead" x="102.0" y="100.0" text-anchor="middle">外部调用者</text><text class="svgtext" x="102.0" y="120.0" text-anchor="middle">setScore(95)</text><rect class="green" x="253" y="60" width="220" height="90" rx="8"/><text class="svghead" x="363.0" y="100.0" text-anchor="middle">Student 公共方法</text><text class="svgtext" x="363.0" y="120.0" text-anchor="middle">检查 0～100</text><rect class="node" x="532" y="70" width="176" height="70" rx="8"/><text class="svghead" x="620.0" y="100.0" text-anchor="middle">private score</text><text class="svgtext" x="620.0" y="120.0" text-anchor="middle">合法状态</text><path class="arrow" d="M192 105 H252" marker-end="url(#m3)"/><text class="svgsmall" x="222" y="95" text-anchor="middle">请求</text><path class="arrow" d="M473 105 H531" marker-end="url(#m3)"/><text class="svgsmall" x="502" y="95" text-anchor="middle">合法才写入</text></svg><p>图 3｜封装建立访问边界：调用者通过公开方法修改内部状态，校验规则集中在对象内部。</p></div><h3>2. 继承：表达 is-a 关系</h3><p>Student 是 Person 的一种，可以通过 extends 继承父类可访问的行为。Java 类只有一个直接父类，但可实现多个接口。父类 private 字段是子类实例状态的一部分，却不能被子类直接访问；可以通过父类提供的可访问方法间接使用。继承不应仅为了复用几行代码；如果 A 只是拥有 B（has-a），通常更适合组合，例如班级拥有学生列表，而不是班级继承学生。</p><h3>3. 多态：统一调用，不同实现</h3><p>父类或接口类型引用可以指向不同子类型的对象。程序面对抽象类型调用实例方法，运行时执行实际类型对应的重写实现。例如老师和学生都有介绍自己的方法，调用者不必写一串 if-else 判断身份。</p><small class="filename">OopDemo.java · 完整程序，可独立运行</small><div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class OopDemo {
+    static class Person {
+        private final String name;
+        Person(String name) { this.name = name; }
+        public String getName() { return name; }
+        public void introduce() { System.out.println(name); }
+    }
+    static class Student extends Person {
+        private int score;
+        Student(String name, int score) {
+            super(name);
+            setScore(score);
+        }
+        public void setScore(int score) {
+            if (score &lt; 0 || score &gt; 100) {
+                throw new IllegalArgumentException(&quot;成绩必须在0到100之间&quot;);
+            }
+            this.score = score;
+        }
+        @Override public void introduce() {
+            System.out.println(&quot;学生 &quot; + getName() + &quot;: &quot; + score);
+        }
+    }
+    static class Teacher extends Person {
+        Teacher(String name) { super(name); }
+        @Override public void introduce() {
+            System.out.println(&quot;老师 &quot; + getName());
+        }
+    }
+    public static void main(String[] args) {
+        Person[] people = {new Student(&quot;小明&quot;, 90), new Teacher(&quot;王老师&quot;)};
+        for (Person p : people) p.introduce();
+    }
+}
+</code></pre></div><p class="source">预期输出</p><pre><code>学生 小明: 90
+老师 王老师</code></pre><div class="table-wrap"><table><thead><tr><th>特性</th><th>核心目的</th><th>实例</th></tr></thead><tbody><tr><td>封装</td><td>隐藏实现、维护约束</td><td>setScore 检查成绩范围</td></tr><tr><td>继承</td><td>描述子类型关系、复用行为</td><td>Student extends Person</td></tr><tr><td>多态</td><td>统一调用接口、便于扩展</td><td>Person[] 中调用 introduce()</td></tr></tbody></table></div><div class="interview"><b>面试参考：怎么理解面向对象的三大特性？</b><p>封装将状态和行为组织在对象中并控制外部访问；继承建立父子类型关系并复用可继承的成员；多态让同一抽象类型的引用在运行时执行不同实例的重写行为。三者共同帮助代码降低耦合并增强扩展性，但不代表任何继承设计都合理。</p></div><h2 id="sec-4">2.4 多态的实现原理与作用</h2><span class="source">小林资料：PDF 第 24–25 页 · 多态的体现与解决的问题；字节码为补充</span><h3>1. 编译看声明类型，运行看实际类型——适用于可动态分派的实例方法</h3><p><code>Animal a = new Dog();</code> 这行代码里，a 的编译时类型是 Animal，实际对象类型是 Dog。编译器先确认 Animal 有可访问的 sound() 方法；调用该可重写实例方法时，再根据实际对象选择 Dog 的实现。字段访问和静态方法不遵循这一动态分派规则。重载选择同样发生在编译期（见 2.5）。</p><div class="diagram"><svg viewBox="0 0 720 210" role="img" aria-label="同一方法调用的两个阶段：编译时确定调用签名，运行时根据接收者实际类型选择重写实现。"><defs><marker id="m4" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><rect class="node" x="15" y="12" width="255" height="62" rx="8"/><text class="svghead" x="142.5" y="38.0" text-anchor="middle">Animal a = new Dog()</text><text class="svgtext" x="142.5" y="58.0" text-anchor="middle">a.sound()</text><rect class="green" x="449" y="12" width="255" height="62" rx="8"/><text class="svghead" x="576.5" y="38.0" text-anchor="middle">编译期：Animal</text><text class="svgtext" x="576.5" y="58.0" text-anchor="middle">确认 sound() 可调用</text><rect class="green" x="449" y="130" width="255" height="62" rx="8"/><text class="svghead" x="576.5" y="156.0" text-anchor="middle">运行期：Dog</text><text class="svgtext" x="576.5" y="176.0" text-anchor="middle">定位重写实现</text><rect class="node" x="15" y="130" width="255" height="62" rx="8"/><text class="svghead" x="142.5" y="156.0" text-anchor="middle">执行 Dog.sound()</text><text class="svgtext" x="142.5" y="176.0" text-anchor="middle">输出：汪汪</text><path class="arrow" d="M270 43 H448" marker-end="url(#m4)"/><text class="svgsmall" x="360" y="33" text-anchor="middle">类型检查</text><path class="arrow" d="M576 74 V129" marker-end="url(#m4)"/><text class="svgsmall" x="620" y="103" text-anchor="middle">运行时</text><path class="arrow" d="M449 161 H271" marker-end="url(#m4)"/><text class="svgsmall" x="360" y="150" text-anchor="middle">动态分派</text></svg><p>图 4｜同一方法调用的两个阶段：编译时确定调用签名，运行时根据接收者实际类型选择重写实现。</p></div><small class="filename">DispatchDemo.java · 完整程序，可独立运行</small><div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class DispatchDemo {
+    static class Animal {
+        String kind = &quot;Animal field&quot;;
+        static String type() { return &quot;Animal static&quot;; }
+        void sound() { System.out.println(&quot;Animal sound&quot;); }
+    }
+    static class Dog extends Animal {
+        String kind = &quot;Dog field&quot;;
+        static String type() { return &quot;Dog static&quot;; }
+        @Override void sound() { System.out.println(&quot;汪汪&quot;); }
+    }
+    public static void main(String[] args) {
+        Animal a = new Dog();
+        a.sound();
+        System.out.println(a.kind);
+        System.out.println(Animal.type());
+        System.out.println(Dog.type());
+    }
+}
+</code></pre></div><p class="source">预期输出</p><pre><code>汪汪
+Animal field
+Animal static
+Dog static</code></pre><h3>2. JVM 如何完成调用？（了解）</h3><p>可用 javap -c DispatchDemo 查看 main 的字节码。普通实例方法调用通常使用 invokevirtual；接口实例方法通常使用 invokeinterface；静态方法调用使用 invokestatic；构造器、super 方法等特殊调用使用 invokespecial。实际执行涉及符号引用解析、方法选择等机制。HotSpot 可能通过虚方法表、接口方法表、内联缓存等优化查找，还可能把调用内联；这些是实现层面的优化，不应当作所有 JVM 的强制规则。</p><small class="filename">代码片段 · 用于说明规则</small><div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>javac DispatchDemo.java
+javap -c DispatchDemo
+</code></pre></div><h3>3. 多态到底解决什么问题？</h3><p>如果用 if-else 根据动物类型逐个选择叫声，每增加一种动物就要修改原有分支。使用 Animal 抽象类型，让新类实现 sound()，原来的调用者便不必了解每个具体类。这是面向接口编程、策略模式和依赖倒置的基础。不过对象创建、配置和注册可能仍需变化，多态不是消除所有条件判断的魔法。</p><div class="interview"><b>面试参考：多态体现在哪些方面？多态解决了什么问题？</b><p>小林将重载称为编译时多态，将重写、接口实现等归为运行时多态。狭义的 OOP 动态多态主要指通过父类型引用，在运行时选择实际对象的重写方法。其价值是统一调用抽象接口、降低对具体实现的依赖并方便扩展。</p></div><h2 id="sec-5">2.5 方法重载与方法重写</h2><span class="source">小林资料：PDF 第 24–25 页 · Overload 与 Override；规范补充</span><h3>1. 重载（Overload）：同名方法，不同参数列表</h3><p>例如 add(int,int) 与 add(double,double)。方法的参数数量、类型或顺序可以不同，只有参数名不同或返回类型不同不能构成重载。重载也可以发生在继承体系中，而不限于同一个类。编译器根据调用表达式和参数的编译时类型，结合适用性、最具体方法等规则选择签名，必要时考虑自动装箱和可变参数。</p><h3>2. 重写（Override）：子类提供父类实例方法的新实现</h3><p>重写要求签名满足覆盖规则，返回类型相容：引用返回类型允许协变（例如父类返回 Animal，子类返回 Dog）；访问权限不能缩小；不能声明比被重写方法更宽泛的受检异常。final 方法不可被重写，private 方法不被子类继承，static 方法发生隐藏而非重写。使用 @Override 让编译器替你检查是否真的覆盖了父类型方法。</p><div class="table-wrap"><table><thead><tr><th>维度</th><th>重载</th><th>重写</th></tr></thead><tbody><tr><td>英文</td><td>Overloading</td><td>Overriding</td></tr><tr><td>方法名</td><td>相同</td><td>相同</td></tr><tr><td>参数</td><td>必须形成不同签名</td><td>通常相同（泛型时有子签名规则）</td></tr><tr><td>返回类型</td><td>不能仅靠返回类型区分</td><td>相同或允许的协变返回类型</td></tr><tr><td>选择时机</td><td>编译时</td><td>通常运行时动态分派</td></tr><tr><td>static</td><td>可以重载</td><td>隐藏，不是重写</td></tr></tbody></table></div><small class="filename">OverloadDemo.java · 完整程序，可独立运行</small><div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class OverloadDemo {
+    static class Animal {}
+    static class Dog extends Animal {}
+    static class Parent {
+        void speak(Animal a) { System.out.println(&quot;Parent Animal&quot;); }
+        void speak(Dog d) { System.out.println(&quot;Parent Dog&quot;); }
+    }
+    static class Child extends Parent {
+        @Override void speak(Animal a) {
+            System.out.println(&quot;Child Animal&quot;);
+        }
+        @Override void speak(Dog d) {
+            System.out.println(&quot;Child Dog&quot;);
+        }
+    }
+    public static void main(String[] args) {
+        Parent p = new Child();
+        Animal a = new Dog();
+        p.speak(a);
+        p.speak(new Dog());
+    }
+}
+</code></pre></div><p class="source">预期输出</p><pre><code>Child Animal
+Child Dog</code></pre><p>第一行调用：参数 a 的声明类型是 Animal，编译器选择 speak(Animal)；运行时接收者 p 实际是 Child，所以执行 Child.speak(Animal)。第二行参数表达式的类型为 Dog，编译期选择 speak(Dog)，运行时选择 Child.speak(Dog)。不能把运行时对象类型当作重载选择依据。</p><small class="filename">代码片段 · 用于说明规则</small><div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>// 单独改变返回类型：无法通过编译
+// int f(int x) { return x; }
+// double f(int x) { return x; }
+// 协变返回类型（引用类型）：允许
+class Base { Object create() { return new Object(); } }
+class Sub extends Base {
+    @Override String create() { return &quot;hello&quot;; }
+}
+</code></pre></div><div class="callout"><b>容易混淆的 null 重载</b><p>若同时存在 f(String) 与 f(Integer)，直接调用 f(null) 会因两者无更具体关系而产生编译歧义；可通过 (String) null 指定类型。若存在 f(Object) 与 f(String)，f(null) 通常选 String。</p></div><div class="interview"><b>面试参考：重载与重写有什么区别？</b><p>重载是在编译期根据参数等信息确定不同签名；重写是子类为继承的实例方法提供相容实现，典型调用在运行时根据接收者实际类型分派。重写还需符合返回类型、访问权限及受检异常的限制。</p></div><h2 id="sec-6">2.6 向上转型与向下转型</h2><span class="source">小林资料：PDF 第 19、24 页 · 引用类型转换、多态体现</span><h3>1. 转型改变引用的静态类型，不改变对象</h3><p>Dog 是 Animal 的子类，Dog 引用可以自动赋给 Animal 引用，这称为向上转型（upcast）。它不会删除 Dog 的属性，而是限制通过该引用可直接访问的成员。向下转型（downcast）显式把父类型引用转换为子类型引用，前提是实际对象与目标类型兼容。强制转换并不能把猫变成狗。</p><div class="diagram"><svg viewBox="0 0 720 220" role="img" aria-label="两个引用可指向同一个 Dog 对象，向上/向下转型不复制或改变对象。"><defs><marker id="m5" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><rect class="node" x="20" y="10" width="230" height="65" rx="8"/><text class="svghead" x="135.0" y="37.5" text-anchor="middle">Animal a</text><text class="svgtext" x="135.0" y="57.5" text-anchor="middle">父类型引用</text><rect class="node" x="20" y="130" width="230" height="65" rx="8"/><text class="svghead" x="135.0" y="157.5" text-anchor="middle">Dog d</text><text class="svgtext" x="135.0" y="177.5" text-anchor="middle">子类型引用</text><rect class="green" x="440" y="65" width="260" height="85" rx="8"/><text class="svghead" x="570.0" y="102.5" text-anchor="middle">实际对象 Dog</text><text class="svgtext" x="570.0" y="122.5" text-anchor="middle">sound() / fetch()</text><path class="arrow" d="M250 43 H345 V86 H439" marker-end="url(#m5)"/><text class="svgsmall" x="342" y="33" text-anchor="middle">引用</text><path class="arrow" d="M250 163 H345 V130 H439" marker-end="url(#m5)"/><text class="svgsmall" x="342" y="179" text-anchor="middle">引用</text></svg><p>图 5｜两个引用可指向同一个 Dog 对象，向上/向下转型不复制或改变对象。</p></div><small class="filename">CastingDemo.java · 完整程序，可独立运行</small><div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class CastingDemo {
+    static class Animal {
+        void sound() { System.out.println(&quot;动物叫&quot;); }
+    }
+    static class Dog extends Animal {
+        @Override void sound() { System.out.println(&quot;汪汪&quot;); }
+        void fetch() { System.out.println(&quot;捡球&quot;); }
+    }
+    static class Cat extends Animal {}
+    public static void main(String[] args) {
+        Dog d = new Dog();
+        Animal a = d;
+        a.sound();
+        // a.fetch(); // 编译错误：Animal 未声明 fetch
+        if (a instanceof Dog dog) { // JDK 16 起正式支持模式匹配
+            dog.fetch();
+        }
+        Animal cat = new Cat();
+        try {
+            Dog wrong = (Dog) cat;
+        } catch (ClassCastException e) {
+            System.out.println(&quot;不能将 Cat 转为 Dog&quot;);
+        }
+        Animal empty = null;
+        System.out.println(empty instanceof Dog);
+    }
+}
+</code></pre></div><p class="source">预期输出</p><pre><code>汪汪
+捡球
+不能将 Cat 转为 Dog
+false</code></pre><p>上面的模式匹配写法同时完成类型检查与绑定局部变量 dog。旧写法为 <code>if (a instanceof Dog) { Dog dog = (Dog) a; ... }</code>。null 可以强转为引用类型，结果仍为 null；instanceof 对 null 返回 false；使用空引用调用实例方法则可能抛出 NullPointerException。</p><div class="callout"><b>设计建议</b><p>如果你频繁 instanceof 检查不同子类，然后执行本应属于子类的行为，考虑是否能将该行为提取到父类或接口并利用多态。不过确实只有特定类型具备的能力，也可保留合理的类型检查。</p></div><div class="interview"><b>面试参考：向上转型和向下转型有什么区别？</b><p>向上转型通常隐式且安全；向下转型需要显式转换并进行运行时类型检查，实际对象不兼容会抛 ClassCastException。转型不会改变或复制对象。可使用 instanceof 判断后再转换。</p></div><h2 id="sec-7">2.7 值传递与引用传递</h2><span class="source">小林资料：PDF 第 14–15 页 · Java 参数传递机制</span><h3>1. Java 只有值传递</h3><p>在调用方法时，实参表达式的值被复制到形参变量。基本类型的值是数字、布尔值等；引用类型的值是对象引用或 null。引用值的副本仍可指向同一对象，因此方法内能够通过它修改对象状态，但不能让调用者的变量改为指向另一对象。这正是许多人误以为 Java 支持引用传递的原因。</p><div class="diagram"><svg viewBox="0 0 720 215" role="img" aria-label="调用方法后 p 与 obj 是不同变量，但两份引用值指向同一个对象。"><defs><marker id="m6" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><rect class="node" x="20" y="15" width="215" height="60" rx="8"/><text class="svghead" x="127.5" y="40.0" text-anchor="middle">调用者变量 p</text><text class="svgtext" x="127.5" y="60.0" text-anchor="middle">引用副本的来源</text><rect class="node" x="20" y="140" width="215" height="60" rx="8"/><text class="svghead" x="127.5" y="165.0" text-anchor="middle">方法形参 obj</text><text class="svgtext" x="127.5" y="185.0" text-anchor="middle">复制后的引用</text><rect class="green" x="440" y="68" width="260" height="80" rx="8"/><text class="svghead" x="570.0" y="103.0" text-anchor="middle">Person 实例</text><text class="svgtext" x="570.0" y="123.0" text-anchor="middle">name = Alice</text><path class="arrow" d="M235 45 H340 V90 H439" marker-end="url(#m6)"/><text class="svgsmall" x="336" y="34" text-anchor="middle">指向</text><path class="arrow" d="M235 170 H340 V126 H439" marker-end="url(#m6)"/><text class="svgsmall" x="336" y="184" text-anchor="middle">指向</text></svg><p>图 6｜调用方法后 p 与 obj 是不同变量，但两份引用值指向同一个对象。</p></div><div class="diagram"><svg viewBox="0 0 720 215" role="img" aria-label="obj 被重新赋值后，只改变形参的引用；调用者 p 仍指向原对象。"><defs><marker id="m7" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><rect class="node" x="20" y="15" width="215" height="60" rx="8"/><text class="svghead" x="127.5" y="40.0" text-anchor="middle">调用者 p</text><text class="svgtext" x="127.5" y="60.0" text-anchor="middle">原引用</text><rect class="node" x="20" y="140" width="215" height="60" rx="8"/><text class="svghead" x="127.5" y="165.0" text-anchor="middle">方法形参 obj</text><text class="svgtext" x="127.5" y="185.0" text-anchor="middle">新的引用</text><rect class="green" x="440" y="15" width="260" height="60" rx="8"/><text class="svghead" x="570.0" y="40.0" text-anchor="middle">原对象</text><text class="svgtext" x="570.0" y="60.0" text-anchor="middle">name = Bob</text><rect class="green" x="440" y="140" width="260" height="60" rx="8"/><text class="svghead" x="570.0" y="165.0" text-anchor="middle">新对象</text><text class="svgtext" x="570.0" y="185.0" text-anchor="middle">name = Charlie</text><path class="arrow" d="M235 45 H439" marker-end="url(#m7)"/><text class="svgsmall" x="337" y="34" text-anchor="middle">仍指向原对象</text><path class="arrow" d="M235 170 H439" marker-end="url(#m7)"/><text class="svgsmall" x="337" y="158" text-anchor="middle">重新指向</text></svg><p>图 7｜obj 被重新赋值后，只改变形参的引用；调用者 p 仍指向原对象。</p></div><small class="filename">PassDemo.java · 完整程序，可独立运行</small><div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class PassDemo {
+    static class Person {
+        String name;
+        Person(String name) { this.name = name; }
+    }
+    static void changeInt(int x) { x = 20; }
+    static void changeName(Person obj) { obj.name = &quot;Bob&quot;; }
+    static void changeReference(Person obj) { obj = new Person(&quot;Charlie&quot;); }
+    static void swap(Person x, Person y) {
+        Person tmp = x; x = y; y = tmp;
+    }
+    public static void main(String[] args) {
+        int n = 10;
+        changeInt(n);
+        System.out.println(n);
+        Person p = new Person(&quot;Alice&quot;);
+        changeName(p);
+        System.out.println(p.name);
+        changeReference(p);
+        System.out.println(p.name);
+        Person q = new Person(&quot;David&quot;);
+        swap(p, q);
+        System.out.println(p.name + &quot; &quot; + q.name);
+    }
+}
+</code></pre></div><p class="source">预期输出</p><pre><code>10
+Bob
+Bob
+Bob David</code></pre><h3>2. 数组与 String 也遵循同一规则</h3><p>数组是对象，传入数组后修改元素会被调用者观察到，而重新赋值形参不会改变调用者的数组变量。String 是不可变对象，s = s + "!" 会让形参指向拼接后的字符串，不会改变原字符串对象，也不会让调用者的引用重新指向。想把新值交回调用者，应返回它并由调用者接收。</p><small class="filename">代码片段 · 用于说明规则</small><div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>static String addMark(String s) { return s + &quot;!&quot;; }
+// 在调用者中：
+String text = &quot;hello&quot;;
+text = addMark(text);
+</code></pre></div><div class="interview"><b>面试参考：Java 是值传递还是引用传递？</b><p>Java 始终是值传递。传基本类型时复制基本值；传对象时复制引用值。形参与实参变量独立，但可指向同一可变对象，所以修改对象内容可能影响调用者看到的状态，给形参重新赋值则不会改变调用者的变量。</p></div><h2 id="sec-8">2.8 普通类、抽象类与接口</h2><span class="source">小林资料：PDF 第 25–28 页 · 抽象类、接口、实例化与构造器</span><h3>1. 三种类型的定位</h3><p>普通类通常描述可以直接创建的具体事物；抽象类描述一组类的共同状态与行为，同时可规定某些行为必须由子类提供；接口主要声明一种行为契约，使不同继承体系中的对象能够以统一方式协作。例如普通类 Student 表示学生，抽象类 Person 保存所有人的姓名，接口 Payable 表示可以计算支付金额的能力。</p><p>抽象类通过 abstract 修饰，可以没有抽象方法，也可以有普通方法、字段、构造器。抽象方法没有方法体，非抽象子类必须实现仍未实现的抽象方法。抽象类本身不能直接 new，但创建具体子类对象时会调用父类构造器。抽象类不能同时 final：前者允许通过具体子类完成实例化，后者禁止继承。</p><div class="diagram"><svg viewBox="0 0 720 230" role="img" aria-label="类的继承表达共同身份，接口表达可由不同类型提供的能力。"><defs><marker id="m8" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><rect class="node" x="38" y="15" width="290" height="65" rx="8"/><text class="svghead" x="183.0" y="42.5" text-anchor="middle">abstract Person</text><text class="svgtext" x="183.0" y="62.5" text-anchor="middle">name / introduce()</text><rect class="node" x="392" y="15" width="290" height="65" rx="8"/><text class="svghead" x="537.0" y="42.5" text-anchor="middle">interface Assessable</text><text class="svgtext" x="537.0" y="62.5" text-anchor="middle">assess()</text><rect class="green" x="216" y="150" width="288" height="65" rx="8"/><text class="svghead" x="360.0" y="167.5" text-anchor="middle">Student</text><text class="svgtext" x="360.0" y="187.5" text-anchor="middle">extends Person</text><text class="svgtext" x="360.0" y="207.5" text-anchor="middle">implements Assessable</text><path class="arrow" d="M262 150 V115 H183 V81" marker-end="url(#m8)"/><text class="svgsmall" x="160" y="109" text-anchor="middle">extends</text><path class="arrow" d="M458 150 V115 H537 V81" marker-end="url(#m8)"/><text class="svgsmall" x="591" y="109" text-anchor="middle">implements</text></svg><p>图 8｜类的继承表达共同身份，接口表达可由不同类型提供的能力。</p></div><div class="table-wrap"><table><thead><tr><th>比较项</th><th>普通类（非抽象类）</th><th>抽象类</th><th>接口</th></tr></thead><tbody><tr><td>直接 new</td><td>通常可以（构造器可访问）</td><td>不能</td><td>不能</td></tr><tr><td>实例字段</td><td>可以</td><td>可以</td><td>不能声明实例字段</td></tr><tr><td>构造器</td><td>可以</td><td>可以</td><td>没有</td></tr><tr><td>方法</td><td>具体方法等</td><td>具体与抽象方法</td><td>抽象、默认、静态、私有方法</td></tr><tr><td>继承 / 实现</td><td>单继承类，多实现接口</td><td>单继承类，多实现接口</td><td>可 extends 多个接口</td></tr><tr><td>典型用途</td><td>实现具体功能</td><td>共享状态与部分实现</td><td>规定行为契约</td></tr></tbody></table></div><small class="filename">AbstractDemo.java · 完整程序，可独立运行</small><div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class AbstractDemo {
+    static abstract class Person {
+        private final String name;
+        Person(String name) { this.name = name; }
+        public String getName() { return name; }
+        public abstract void introduce();
+    }
+    interface Assessable {
+        String assess();
+    }
+    static class Student extends Person implements Assessable {
+        private final int score;
+        Student(String name, int score) {
+            super(name);
+            this.score = score;
+        }
+        @Override public void introduce() {
+            System.out.println(&quot;学生：&quot; + getName());
+        }
+        @Override public String assess() {
+            return score &gt;= 60 ? &quot;及格&quot; : &quot;不及格&quot;;
+        }
+    }
+    public static void main(String[] args) {
+        Student s = new Student(&quot;小明&quot;, 90);
+        Person p = s;
+        Assessable a = s;
+        p.introduce();
+        System.out.println(a.assess());
+    }
+}
+</code></pre></div><p class="source">预期输出</p><pre><code>学生：小明
+及格</code></pre><h3>2. 怎么选择抽象类还是接口？</h3><p>如果多个类确实存在共同身份并需要共享实例状态、初始化过程或受保护的实现，可考虑抽象类。如果目的是让多个不同类遵循同一行为契约、允许多个能力自由组合，优先考虑接口。二者并不互斥：上例 Student 同时继承 Person 与实现 Assessable。接口也能提供默认实现，但不能提供每个实例的独立字段。</p><div class="interview"><b>面试参考：抽象类与接口有什么区别？抽象类能实例化或加 final 吗？</b><p>抽象类可有构造器、实例字段和具体方法，适合共享状态及实现；接口侧重契约，支持多接口实现、默认和静态方法等，但没有实例字段或构造器。抽象类不可直接实例化，也不能用 final 修饰；具体子类实例化时可以调用其构造器。</p></div><h2 id="sec-9">2.9 接口的方法与成员变量</h2><span class="source">小林资料：PDF 第 26–28 页 · 接口可以定义哪些方法、能否包含构造器</span><h3>1. 接口的语法随 Java 版本发展</h3><div class="table-wrap"><table><thead><tr><th>成员类型</th><th>写法示例</th><th>用途与版本</th></tr></thead><tbody><tr><td>抽象方法</td><td><code>void run();</code></td><td>默认 public abstract；实现类提供实现</td></tr><tr><td>默认方法</td><td><code>default void start() { ... }</code></td><td>Java 8 起，给实现类提供可继承的默认行为</td></tr><tr><td>静态方法</td><td><code>static void help() { ... }</code></td><td>Java 8 起，通过接口名调用，不被实现类继承</td></tr><tr><td>私有实例方法</td><td><code>private void log() { ... }</code></td><td>Java 9 起，供接口内部实例方法复用</td></tr><tr><td>私有静态方法</td><td><code>private static void check() { ... }</code></td><td>Java 9 起，供接口内部复用</td></tr><tr><td>字段</td><td><code>int LIMIT = 100;</code></td><td>隐式 public static final，必须有初始化器</td></tr><tr><td>构造器</td><td>不允许</td><td>接口没有自己的实例</td></tr></tbody></table></div><p>接口字段不是每个对象的独立字段，不能用来保存不同学生的成绩。final 引用只保证不可重新赋值，不保证引用对象内容不可变，因此即使接口可以声明数组等引用常量，也不建议在接口中暴露共享的可变对象。</p><small class="filename">InterfaceDemo.java · 完整程序，可独立运行</small><div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class InterfaceDemo {
+    interface Reportable {
+        int LIMIT = 100;
+        String report();
+        default void print() {
+            log(report());
+        }
+        static boolean valid(int score) {
+            return score &gt;= 0 &amp;&amp; score &lt;= LIMIT;
+        }
+        private void log(String text) {
+            System.out.println(&quot;报告：&quot; + text);
+        }
+    }
+    static class Student implements Reportable {
+        @Override public String report() { return &quot;小明 90&quot;; }
+    }
+    public static void main(String[] args) {
+        Reportable r = new Student();
+        r.print();
+        System.out.println(Reportable.valid(90));
+    }
+}
+</code></pre></div><p class="source">预期输出</p><pre><code>报告：小明 90
+true</code></pre><h3>2. 两个接口提供相同默认方法，怎么办？</h3><p>类中可继承的具体实例方法优先于接口默认方法；更具体的子接口默认实现通常优先于父接口默认实现。若两个互不相关的接口都有同签名默认方法，具体实现类须解决冲突，可以重写并通过直接父接口名.super.method() 选择某个默认实现。</p><small class="filename">代码片段 · 用于说明规则</small><div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>interface A { default void hello() { System.out.println(&quot;A&quot;); } }
+interface B { default void hello() { System.out.println(&quot;B&quot;); } }
+class C implements A, B {
+    @Override public void hello() {
+        A.super.hello();
+        B.super.hello();
+    }
+}
+</code></pre></div><div class="callout"><b>校准 · 接口不再只有抽象方法</b><p>PDF 同时提到了 Java 8 默认/静态方法与 Java 9 私有方法；因此不能笼统地说接口所有方法均 public abstract。上述表格按 Java 21 规则组织。接口没有构造器，但可以通过实现类、匿名实现类或适当的 Lambda 创建实现该接口的对象。</p></div><div class="interview"><b>面试参考：接口里可以定义哪些方法？可以包含构造函数吗？</b><p>可声明抽象方法、默认方法、静态方法，以及 Java 9 起的私有实例和私有静态方法；成员字段隐式 public static final。接口不能声明构造器，也不能直接实例化。</p></div><h2 id="sec-10">2.10 static 关键字</h2><span class="source">小林资料：PDF 第 28–29、31–32 页 · 静态变量、方法、代码块与嵌套类</span><h3>1. static 表示与类相关，而非与某个实例相关</h3><p>假设一所学校中有很多学生，他们各自有姓名和成绩，但学校名称相同。可以用实例字段保存个人信息，用 static 字段保存所有该类实例共同访问的类级数据。通常建议用类名访问静态成员，例如 Student.count，而不是 student.count，以免误认为它属于某个学生。</p><div class="diagram"><svg viewBox="0 0 720 215" role="img" aria-label="每个 Student 对象都有自己的 name、score，而两个对象访问的是同一份类级 count。"><defs><marker id="m9" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><rect class="green" x="245" y="10" width="230" height="65" rx="8"/><text class="svghead" x="360.0" y="37.5" text-anchor="middle">Student 类</text><text class="svgtext" x="360.0" y="57.5" text-anchor="middle">static count = 2</text><rect class="node" x="20" y="140" width="275" height="62" rx="8"/><text class="svghead" x="157.5" y="166.0" text-anchor="middle">实例 A</text><text class="svgtext" x="157.5" y="186.0" text-anchor="middle">name=小明 / score=90</text><rect class="node" x="425" y="140" width="275" height="62" rx="8"/><text class="svghead" x="562.5" y="166.0" text-anchor="middle">实例 B</text><text class="svgtext" x="562.5" y="186.0" text-anchor="middle">name=小红 / score=85</text><path class="arrow" d="M157 140 V105 H300 V76" marker-end="url(#m9)"/><text class="svgsmall" x="220" y="96" text-anchor="middle">共享</text><path class="arrow" d="M562 140 V105 H420 V76" marker-end="url(#m9)"/><text class="svgsmall" x="500" y="96" text-anchor="middle">共享</text></svg><p>图 9｜每个 Student 对象都有自己的 name、score，而两个对象访问的是同一份类级 count。</p></div><div class="table-wrap"><table><thead><tr><th>static 的修饰对象</th><th>含义</th><th>常见用途</th></tr></thead><tbody><tr><td>字段</td><td>类级变量，同一个类身份共享</td><td>计数器、配置、常量</td></tr><tr><td>方法</td><td>调用无需接收者实例</td><td>工具函数、工厂方法</td></tr><tr><td>初始化块</td><td>类初始化时执行</td><td>初始化复杂静态状态</td></tr><tr><td>成员嵌套类</td><td>不需要外部类实例</td><td>辅助类型、构建器</td></tr></tbody></table></div><small class="filename">StaticDemo.java · 完整程序，可独立运行</small><div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class StaticDemo {
+    static class Student {
+        static int count = 0;
+        static String school;
+        static {
+            school = &quot;阳光中学&quot;;
+            System.out.println(&quot;Student 类初始化&quot;);
+        }
+        private final String name;
+        Student(String name) {
+            this.name = name;
+            count++;
+        }
+        static int getCount() { return count; }
+        void print() { System.out.println(school + &quot; &quot; + name); }
+    }
+    public static void main(String[] args) {
+        Student a = new Student(&quot;小明&quot;);
+        Student b = new Student(&quot;小红&quot;);
+        a.print(); b.print();
+        System.out.println(Student.getCount());
+    }
+}
+</code></pre></div><p class="source">预期输出</p><pre><code>Student 类初始化
+阳光中学 小明
+阳光中学 小红
+2</code></pre><h3>2. 为什么 static 方法不能直接访问实例成员？</h3><p>静态方法可能在一个对象都没有创建时运行，它没有当前对象 this，无法判断应该访问哪一个 Student.name。它可以通过明确提供的实例引用访问该实例的成员，例如 static void print(Student s) { s.print(); }。实例方法则有 this，可以直接访问实例成员与静态成员。</p><h3>3. 类初始化、方法隐藏与线程安全</h3><p>静态字段初始化器和静态初始化块通常在类初始化时按源码顺序执行（编译期常量存在特殊处理）。类初始化不等于类加载，通常由首次主动使用等触发。同名类由不同定义类加载器加载时可能是不同类身份，各有静态状态。静态方法不进行实例动态分派；子类可隐藏父类可继承的同签名静态方法。static 也不是线程安全保证，多个线程同时执行 count++ 可能出现丢失更新，留到并发专题深入。</p><div class="interview"><b>面试参考：Java 中 static 的作用是什么？</b><p>static 可以修饰字段、方法、静态初始化块和成员嵌套类。类级字段由同一类身份的实例共享，静态方法没有 this，需通过具体实例访问实例成员；静态初始化块在类初始化时执行；静态嵌套类不依赖外部实例。</p></div><h2 id="sec-11">2.11 final 关键字</h2><span class="source">小林资料：PDF 第 30 页 · final 修饰类、方法和变量</span><h3>1. 三种用法，三种不同限制</h3><div class="table-wrap"><table><thead><tr><th>修饰对象</th><th>约束</th><th>例子</th></tr></thead><tbody><tr><td>类</td><td>不能被继承</td><td>final class String</td></tr><tr><td>方法</td><td>不能被子类重写（可继承的静态 final 方法也不能被隐藏）</td><td>final void check()</td></tr><tr><td>变量</td><td>只能赋值一次（满足确定赋值规则）</td><td>final int limit = 100</td></tr></tbody></table></div><p>final 实例字段可以在声明时或构造过程中完成赋值；空白 final 静态字段可在静态初始化器中赋值。final 局部变量也可以先声明后赋值，只要编译器能确认使用前已赋值且不会重复赋值。final 参数则不能在方法内部重新赋值。</p><h3>2. final 引用与不可变对象不是一回事</h3><div class="diagram"><svg viewBox="0 0 720 175" role="img" aria-label="final 限制引用变量不能重新指向其他对象，但可变对象的内部状态仍可能改变。"><defs><marker id="m10" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><rect class="node" x="15" y="65" width="245" height="70" rx="8"/><text class="svghead" x="137.5" y="95.0" text-anchor="middle">final StringBuilder sb</text><text class="svgtext" x="137.5" y="115.0" text-anchor="middle">引用不可重新赋值</text><rect class="green" x="465" y="65" width="240" height="70" rx="8"/><text class="svghead" x="585.0" y="95.0" text-anchor="middle">StringBuilder 实例</text><text class="svgtext" x="585.0" y="115.0" text-anchor="middle">内容可从 A 变为 AB</text><path class="arrow" d="M260 100 H464" marker-end="url(#m10)"/><text class="svgsmall" x="360" y="89" text-anchor="middle">固定指向</text></svg><p>图 10｜final 限制引用变量不能重新指向其他对象，但可变对象的内部状态仍可能改变。</p></div><small class="filename">FinalDemo.java · 完整程序，可独立运行</small><div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class FinalDemo {
+    static final int MAX_SCORE = 100;
+    static class Student {
+        private final int id;
+        Student(int id) { this.id = id; }
+        public final int getId() { return id; }
+    }
+    public static void main(String[] args) {
+        final int n = 10;
+        // n = 20; // 编译错误
+        final StringBuilder sb = new StringBuilder(&quot;A&quot;);
+        sb.append(&quot;B&quot;);
+        // sb = new StringBuilder(&quot;C&quot;); // 编译错误
+        System.out.println(n);
+        System.out.println(sb);
+        System.out.println(new Student(1001).getId());
+    }
+}
+</code></pre></div><p class="source">预期输出</p><pre><code>10
+AB
+1001</code></pre><h3>3. static final、常量与不可变类</h3><p>static final 经常组合声明类级常量，但并非所有 static final 字段都是编译期常量。按 Java 规范，常量变量必须是基本类型或 String 的 final 变量，并由常量表达式初始化；例如 static final int MAX = 100 是常量变量，而 static final Integer MAX = 100 不是。编译期常量可能被编译器内联到调用方。不可变类则还要保证内部状态不会变化，例如控制可变字段的暴露、必要时防御性复制。final 类本身不保证实例状态不可变。</p><div class="callout"><b>不要混淆 final、finally、finalize</b><p>final 是修饰符；finally 用于异常处理，第三章会学习；finalize 是 Object 的旧式终结方法，在 Java 9 起已被弃用、Java 18 起标记待移除，不适合用作资源释放手段。final 字段还有并发可见性的规范语义，但不意味着整个对象线程安全。</p></div><div class="interview"><b>面试参考：Java 中 final 有什么作用？</b><p>final 类不能被继承，final 方法禁止覆盖，final 变量不能重复赋值。修饰引用时固定的是引用值而不是对象状态，所以 final StringBuilder 仍然可以 append。</p></div><h2 id="sec-12">2.12 静态内部类与非静态内部类</h2><span class="source">小林资料：PDF 第 30、32 页 · 内部类差异与编译器实现；按 Java 21 校准</span><h3>1. 先区分术语</h3><p>在 Java 规范中，nested class（嵌套类）是声明在另一个类或接口中的类。inner class（内部类）特指非静态的那部分。面试中常说的“静态内部类”，严格地说是静态嵌套类。本节主要比较 static 成员嵌套类与非 static 成员内部类，另有局部类和匿名类将在后续需要时涉及。</p><div class="diagram"><svg viewBox="0 0 720 225" role="img" aria-label="非静态成员内部类实例关联外部实例；静态嵌套类没有隐式外部实例关联。"><defs><marker id="m11" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><rect class="node" x="15" y="15" width="310" height="63" rx="8"/><text class="svghead" x="170.0" y="41.5" text-anchor="middle">Outer 外部实例</text><text class="svgtext" x="170.0" y="61.5" text-anchor="middle">private name</text><rect class="green" x="15" y="145" width="310" height="63" rx="8"/><text class="svghead" x="170.0" y="171.5" text-anchor="middle">Outer.Inner 实例</text><text class="svgtext" x="170.0" y="191.5" text-anchor="middle">关联外部实例</text><rect class="node" x="395" y="15" width="310" height="63" rx="8"/><text class="svghead" x="550.0" y="41.5" text-anchor="middle">Outer 类型</text><text class="svgtext" x="550.0" y="61.5" text-anchor="middle">private static school</text><rect class="green" x="395" y="145" width="310" height="63" rx="8"/><text class="svghead" x="550.0" y="171.5" text-anchor="middle">Outer.Nested 实例</text><text class="svgtext" x="550.0" y="191.5" text-anchor="middle">不需 Outer 实例</text><path class="arrow" d="M170 145 V79" marker-end="url(#m11)"/><text class="svgsmall" x="170" y="120" text-anchor="middle">外部实例引用（概念）</text><path class="arrow" d="M550 145 V79" marker-end="url(#m11)"/><text class="svgsmall" x="550" y="120" text-anchor="middle">通过类型访问静态成员</text></svg><p>图 11｜非静态成员内部类实例关联外部实例；静态嵌套类没有隐式外部实例关联。</p></div><div class="table-wrap"><table><thead><tr><th>比较维度</th><th>非静态成员内部类</th><th>静态成员嵌套类</th></tr></thead><tbody><tr><td>创建方式</td><td>outer.new Inner()</td><td>new Outer.Nested()</td></tr><tr><td>外部实例</td><td>创建时关联某个外部实例</td><td>无需外部实例</td></tr><tr><td>访问外部成员</td><td>可直接访问关联实例的成员和静态成员</td><td>可直接访问静态成员；访问实例成员需引用</td></tr><tr><td>外部 private 成员</td><td>可以访问</td><td>可以访问；实例成员仍需接收者</td></tr><tr><td>自身 static 成员</td><td>Java 16 起允许普通静态成员</td><td>允许</td></tr><tr><td>典型使用</td><td>依赖外部对象状态的辅助对象</td><td>不依赖外部对象状态的辅助类型</td></tr></tbody></table></div><small class="filename">NestedDemo.java · 完整程序，可独立运行</small><div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class NestedDemo {
+    static class Outer {
+        private final String name = &quot;小明&quot;;
+        private static final String SCHOOL = &quot;阳光中学&quot;;
+        class Inner {
+            static int count = 0; // Java 16 起允许
+            Inner() { count++; }
+            void print() { System.out.println(Outer.this.name); }
+        }
+        static class Nested {
+            void print(Outer outer) {
+                System.out.println(SCHOOL + &quot; &quot; + outer.name);
+            }
+        }
+    }
+    public static void main(String[] args) {
+        Outer outer = new Outer();
+        Outer.Inner inner = outer.new Inner();
+        inner.print();
+        Outer.Nested nested = new Outer.Nested();
+        nested.print(outer);
+        System.out.println(Outer.Inner.count);
+    }
+}
+</code></pre></div><p class="source">预期输出</p><pre><code>小明
+阳光中学 小明
+1</code></pre><h3>2. 编译器是如何实现的？</h3><p>非静态成员内部类关联一个外部实例。当代码确实需要外部实例时，javac 通常生成类似 this$0 的合成字段，并让内部类构造器接收外部实例引用。访问 Outer.this.name 可通过该引用完成。下面可以查看示例生成的字节码（引号防止 Shell 展开美元符号）：</p><small class="filename">代码片段 · 用于说明规则</small><div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>javac NestedDemo.java
+javap -p -c &#x27;NestedDemo$Outer$Inner&#x27;
+</code></pre></div><p>你可以观察外部实例参数、访问字段的指令与编译器生成的字段；具体字段名称、是否需要存储引用及私有成员访问方式属于实现细节，可能因 JDK 版本和代码而异。Java 11 起 JVM 支持 nestmate 访问控制，相关私有成员访问不一定需要旧版本 javac 曾生成的合成访问方法。若内部类持有外部对象引用且自身长期可达，可能延长外部对象生命周期；不依赖外部状态时优先使用静态嵌套类。</p><div class="callout"><b>校准 · 小林 PDF 的两处版本与表述问题</b><p>第 30 页说非静态内部类不能声明静态成员，这是 Java 16 之前的限制概括（当时常量变量仍可声明）；Java 16 起普通静态成员和静态初始化块也允许。静态嵌套类并非不能访问外部类 private 成员，它可直接访问 private static 成员，并可借助外部实例访问 private 实例成员。参见 JLS 8.1.3 与 6.6.1。</p></div><div class="interview"><b>面试参考：静态内部类与非静态内部类有何区别？非静态内部类如何访问外部方法？</b><p>根本区别是是否需要关联外部类实例。非静态成员内部类可以借助外部实例访问外部类的实例成员；编译器通常通过外部实例参数和必要的合成引用字段实现。静态嵌套类没有隐式外部实例，但仍可通过显式引用访问外部实例成员。</p></div><h2 id="sec-13">2.13 面向对象的六大设计原则</h2><span class="source">小林资料：PDF 第 25 页 · 五项 SOLID 原则与最少知识原则；示例为补充</span><h3>1. 设计原则不是要背的口号，而是判断代码是否容易变化的工具</h3><p>小林将五项 SOLID 原则与最少知识原则（迪米特法则）一起介绍。初学阶段先掌握每项原则要解决的具体问题，不必追求复杂类图。下面用学生成绩管理系统作为统一场景。</p><div class="table-wrap"><table><thead><tr><th>原则</th><th>解决的问题</th><th>学生系统示例</th></tr></thead><tbody><tr><td>SRP 单一职责</td><td>多个不相关的变化原因堆在一个类中</td><td>Student 保存学生状态，ReportPrinter 负责打印</td></tr><tr><td>OCP 开闭</td><td>每增加一种行为都修改旧业务代码</td><td>新增评分策略，尽量不修改成绩计算流程</td></tr><tr><td>LSP 里氏替换</td><td>子类替换父类后破坏原有契约</td><td>所有评分策略都应遵守评分接口约定的有效输入与输出</td></tr><tr><td>ISP 接口隔离</td><td>调用者被迫依赖不需要的方法</td><td>读取接口与修改接口分开，不让只读调用者依赖写入</td></tr><tr><td>DIP 依赖倒置</td><td>高层业务直接绑定底层具体实现</td><td>GradeService 依赖 GradingPolicy 接口，不依赖某个具体评分类</td></tr><tr><td>LoD 最少知识 / 迪米特法则</td><td>对象过度了解其他对象的内部结构</td><td>通过班级提供的查询方法获取班级均分，而非跨层遍历内部结构</td></tr></tbody></table></div><h3>2. 用一个评分策略案例理解开闭与依赖倒置</h3><p>最初成绩服务可能写成 if (type.equals("normal")) ... else if (...) ...。每增加一种算法就要修改服务代码。将算法提取成 GradingPolicy，GradeService 只依赖这个接口。不同算法由不同实现类提供，调用者把策略传入服务。这是构造器注入的基本思想，也是后续策略模式和 Spring 依赖注入的前置知识。</p><div class="diagram"><svg viewBox="0 0 720 225" role="img" aria-label="高层服务依赖评分接口；具体评分算法实现接口，由外部选择并传入。"><defs><marker id="m12" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><rect class="node" x="12" y="12" width="230" height="65" rx="8"/><text class="svghead" x="127.0" y="39.5" text-anchor="middle">GradeService</text><text class="svgtext" x="127.0" y="59.5" text-anchor="middle">高层业务</text><rect class="green" x="440" y="12" width="268" height="65" rx="8"/><text class="svghead" x="574.0" y="39.5" text-anchor="middle">GradingPolicy</text><text class="svgtext" x="574.0" y="59.5" text-anchor="middle">grade(score)</text><rect class="node" x="10" y="145" width="330" height="65" rx="8"/><text class="svghead" x="175.0" y="172.5" text-anchor="middle">PassFailPolicy</text><text class="svgtext" x="175.0" y="192.5" text-anchor="middle">及格 / 不及格</text><rect class="node" x="380" y="145" width="328" height="65" rx="8"/><text class="svghead" x="544.0" y="172.5" text-anchor="middle">LetterPolicy</text><text class="svgtext" x="544.0" y="192.5" text-anchor="middle">等级评分</text><path class="arrow" d="M242 44 H439" marker-end="url(#m12)"/><text class="svgsmall" x="341" y="34" text-anchor="middle">依赖抽象</text><path class="arrow" d="M175 145 V112 H500 V78" marker-end="url(#m12)"/><text class="svgsmall" x="308" y="103" text-anchor="middle">implements</text><path class="arrow" d="M544 145 V112 H648 V78" marker-end="url(#m12)"/><text class="svgsmall" x="618" y="103" text-anchor="middle">implements</text></svg><p>图 12｜高层服务依赖评分接口；具体评分算法实现接口，由外部选择并传入。</p></div><small class="filename">PrincipleDemo.java · 完整程序，可独立运行</small><div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class PrincipleDemo {
+    interface GradingPolicy {
+        String grade(int score);
+    }
+    static class PassFailPolicy implements GradingPolicy {
+        @Override public String grade(int score) {
+            return score &gt;= 60 ? &quot;及格&quot; : &quot;不及格&quot;;
+        }
+    }
+    static class LetterPolicy implements GradingPolicy {
+        @Override public String grade(int score) {
+            if (score &gt;= 90) return &quot;A&quot;;
+            if (score &gt;= 80) return &quot;B&quot;;
+            if (score &gt;= 60) return &quot;C&quot;;
+            return &quot;D&quot;;
+        }
+    }
+    static class GradeService {
+        private final GradingPolicy policy;
+        GradeService(GradingPolicy policy) { this.policy = policy; }
+        String evaluate(int score) {
+            if (score &lt; 0 || score &gt; 100) throw new IllegalArgumentException();
+            return policy.grade(score);
+        }
+    }
+    public static void main(String[] args) {
+        GradeService s1 = new GradeService(new PassFailPolicy());
+        GradeService s2 = new GradeService(new LetterPolicy());
+        System.out.println(s1.evaluate(85));
+        System.out.println(s2.evaluate(85));
+    }
+}
+</code></pre></div><p class="source">预期输出</p><pre><code>及格
+B</code></pre><h3>3. 里氏替换不是“能编译”就行</h3><p>如果 GradingPolicy 的契约规定接受 0～100 的成绩并返回非 null 的结果，子类不应突然只接受 90 分以上，也不应随意返回 null。它虽然可能通过编译，却破坏了调用方对接口的预期。替换必须保持契约，而不只是类型关系。接口隔离强调客户端只依赖所需操作；依赖倒置强调依赖方向，而依赖注入是落实它的一种手段，两者不能简单画等号。</p><div class="callout"><b>避免过度设计</b><p>设计原则是指导取舍的经验，而不是规定每一个小程序都必须拆成十几个类。只有当存在独立职责、真实扩展需求或替换需求时，再引入恰当的抽象。</p></div><div class="interview"><b>面试参考：面向对象有哪些设计原则？</b><p>常见 SOLID 是单一职责、开闭、里氏替换、接口隔离、依赖倒置；小林还列出最少知识原则。回答时最好说明其中两三项如何降低耦合、保持契约、支持扩展，并结合具体业务例子。</p></div><h2 id="sec-14">章节串联：学生成绩管理系统</h2><p>继续第一章的学生成绩管理系统：不使用数据库、Spring 或集合源码知识，只用数组和本章特性实现一个可扩展的成绩报告。将下列程序保存为 StudentReport.java，运行后尝试增加新的评分策略。这里为了方便初学者，把多个辅助类型放在同一个外部类中；真实项目通常按职责拆成独立文件。</p><small class="filename">StudentReport.java · 完整程序，可独立运行</small><div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class StudentReport {
+    static abstract class Person {
+        private final String name;
+        Person(String name) {
+            if (name == null || name.isBlank()) throw new IllegalArgumentException(&quot;姓名不能为空&quot;);
+            this.name = name;
+        }
+        public String getName() { return name; }
+        public abstract String describe();
+    }
+    interface GradePolicy { String evaluate(int score); }
+    static class PassPolicy implements GradePolicy {
+        @Override public String evaluate(int score) {
+            return score &gt;= 60 ? &quot;及格&quot; : &quot;不及格&quot;;
+        }
+    }
+    static class ExcellentPolicy implements GradePolicy {
+        @Override public String evaluate(int score) {
+            return score &gt;= 90 ? &quot;优秀&quot; : score &gt;= 60 ? &quot;合格&quot; : &quot;待提高&quot;;
+        }
+    }
+    static final class Student extends Person {
+        private static int count;
+        private final int id;
+        private int score;
+        Student(int id, String name, int score) {
+            super(name);
+            this.id = id;
+            setScore(score);
+            count++;
+        }
+        void setScore(int score) {
+            if (score &lt; 0 || score &gt; 100) throw new IllegalArgumentException(&quot;非法成绩&quot;);
+            this.score = score;
+        }
+        int getScore() { return score; }
+        static int getCount() { return count; }
+        @Override public String describe() {
+            return id + &quot; &quot; + getName() + &quot; &quot; + score;
+        }
+    }
+    static final class ReportPrinter {
+        private final GradePolicy policy;
+        ReportPrinter(GradePolicy policy) { this.policy = policy; }
+        void print(Student s) {
+            System.out.println(s.describe() + &quot; → &quot; + policy.evaluate(s.getScore()));
+        }
+    }
+    public static void main(String[] args) {
+        Student[] students = {
+            new Student(1001, &quot;小明&quot;, 95),
+            new Student(1002, &quot;小红&quot;, 72),
+            new Student(1003, &quot;小李&quot;, 55)
+        };
+        ReportPrinter printer = new ReportPrinter(new ExcellentPolicy());
+        for (Student s : students) printer.print(s);
+        System.out.println(&quot;创建学生数：&quot; + Student.getCount());
+    }
+}
+</code></pre></div><p class="source">预期输出</p><pre><code>1001 小明 95 → 优秀
+1002 小红 72 → 合格
+1003 小李 55 → 待提高
+创建学生数：3</code></pre><h3>练习任务</h3><ol><li>把评分策略替换为 PassPolicy，预测输出后再运行。</li><li>新增一个五级评分策略（A/B/C/D/F），要求不修改 ReportPrinter 的实现。</li><li>增加一个 Teacher 类继承 Person，并通过 Person[] 统一调用 describe()。</li><li>尝试创建成绩为 -1 的学生，观察异常，确认计数器没有增加。</li><li>添加一个 final 引用指向学生，尝试修改分数与重新赋值，区分两种操作。</li></ol><p>验收重点：能独立解释每个 private、static、final、abstract 和 implements 的用途，并能预测程序执行路径。本章的计数器只用于单线程练习，线程安全的实现将在并发编程时讨论。</p><h2 id="sec-15">章节自测与面试复盘</h2><p>先独立作答，再点击题目查看答案。重点练习解释原因和举例，而不是逐字背诵。</p><details><summary>1. 类与对象是什么关系？</summary><p>类是类型定义，对象是实例；引用变量保存引用，不是整个对象。</p></details><details><summary>2. Student b = a; 会创建新对象吗？</summary><p>不会。只是复制引用，两者可能指向同一对象。</p></details><details><summary>3. 构造器有没有返回类型？能被重写吗？</summary><p>没有返回类型；不被继承也不被重写，但可以重载。</p></details><details><summary>4. 定义了带参构造器后是否自动有无参构造器？</summary><p>没有，只有完全未声明构造器时才由编译器生成默认构造器。</p></details><details><summary>5. this(...)、super(...) 区别？</summary><p>前者调用本类其他构造器，后者调用直接父类构造器；JDK 21 中显式调用必须放在第一条语句。</p></details><details><summary>6. 封装只需要把字段设置为 private 吗？</summary><p>不够。还需通过合理的公共操作维护状态约束，并隐藏实现细节。</p></details><details><summary>7. Java 支持多继承吗？</summary><p>类只能有一个直接父类，但可实现多个接口，接口也可继承多个接口。</p></details><details><summary>8. Animal a = new Dog(); a.sound() 调用谁？</summary><p>若 sound 是被 Dog 重写的可动态分派实例方法，则执行 Dog 的实现。</p></details><details><summary>9. 字段访问与静态方法会动态分派吗？</summary><p>不会。字段隐藏及静态方法隐藏由编译时类型等规则决定。</p></details><details><summary>10. 重载可以仅改变返回类型吗？</summary><p>不可以。参数签名必须不同。</p></details><details><summary>11. 重写时返回类型一定完全一样吗？</summary><p>不一定。引用返回类型可以协变，并应符合返回类型可替换规则。</p></details><details><summary>12. 重写能否降低访问权限？</summary><p>不能；受检异常范围也不得任意扩大。</p></details><details><summary>13. 向下转型会改变实际对象类型吗？</summary><p>不会。转型只改变表达式类型，运行时检查兼容性；不兼容会抛 ClassCastException。</p></details><details><summary>14. null instanceof Dog 的结果？</summary><p>false。强制把 null 转成引用类型仍然得到 null。</p></details><details><summary>15. Java 有真正的引用传递吗？</summary><p>没有。始终复制实参的值；对象参数复制的是引用值。</p></details><details><summary>16. 方法内 p = new Person() 能修改调用者变量吗？</summary><p>不能。只改变形参变量；通过原引用修改可变对象的状态才可能被调用者看到。</p></details><details><summary>17. 抽象类可有构造器、可以没有抽象方法吗？</summary><p>都可以。抽象类不可直接 new，但其构造器在创建具体子类时被调用。</p></details><details><summary>18. 抽象类能加 final 吗？</summary><p>不能同时使用，属于互斥修饰符。</p></details><details><summary>19. 接口可声明哪些方法？</summary><p>抽象、默认、静态以及 Java 9 起的私有实例/静态方法；没有构造器。</p></details><details><summary>20. 接口成员字段是不是每个实例各一份？</summary><p>不是，字段隐式 public static final。</p></details><details><summary>21. static 方法为什么不能直接访问非静态成员？</summary><p>没有隐式 this，需要明确实例接收者。</p></details><details><summary>22. 静态代码块什么时候运行？</summary><p>类初始化阶段，而非每次 new 或简单地在类加载时执行。</p></details><details><summary>23. final StringBuilder 能 append 吗？</summary><p>能。final 固定引用值，不保证对象不可变。</p></details><details><summary>24. 静态嵌套类能访问外部类 private 字段吗？</summary><p>可以访问 private static 字段，或通过外部对象访问 private 实例字段。</p></details><details><summary>25. 非静态内部类可以声明 static 字段吗？</summary><p>Java 16 起允许普通静态字段等；更早版本限制为常量变量等。</p></details><details><summary>26. 非静态内部类如何调用外部实例方法？</summary><p>其关联外部实例，javac 通常通过构造参数及必要的合成字段保存外部引用。</p></details><details><summary>27. 策略模式为什么与多态、开闭原则有关？</summary><p>调用者依赖统一策略接口，新策略实现可在尽量不修改调用流程的前提下增加。</p></details><details><summary>28. 依赖倒置和依赖注入是不是一回事？</summary><p>不是。前者是依赖抽象的设计原则，后者是从外部提供依赖的一种实现手段。</p></details><h2 id="sec-16">学习验收清单</h2><p>勾选已经能够独立解释或完成的内容。浏览器允许本地存储时，进度会自动保存在当前浏览器中。</p><div class="checklist" id="checklist"><label><input type="checkbox"> 能够区分类、实例、引用与引用复制。</label><label><input type="checkbox"> 能独立写构造器，并解释 this、super 与初始化顺序。</label><label><input type="checkbox"> 能用一个案例解释封装、继承、多态。</label><label><input type="checkbox"> 能预测动态分派及字段、静态方法隐藏的结果。</label><label><input type="checkbox"> 能区分重载与重写并解释关键约束。</label><label><input type="checkbox"> 能正确执行向上/向下转型与 instanceof 检查。</label><label><input type="checkbox"> 能通过代码证明 Java 只有值传递。</label><label><input type="checkbox"> 能对比普通类、抽象类、接口并实现一个接口。</label><label><input type="checkbox"> 能说明接口方法类型与 Java 版本差异。</label><label><input type="checkbox"> 能正确使用 static、final 并区分共享与不可变。</label><label><input type="checkbox"> 能解释两种嵌套类及外部引用。</label><label><input type="checkbox"> 能用真实案例解释六项设计原则。</label><label><input type="checkbox"> 完成综合练习并独立回答多数自测题。</label><div class="check-footer"><span id="check-count">0 / 13 项</span><button id="reset-check" type="button">重置</button></div></div><h2 id="sec-17">参考资料与边界说明</h2><p><b>主要来源：</b>小林 coding《300道+Java面试题（Java基础+集合+并发+JVM+Spring）-v2.0》：第 14–15 页值传递，第 19 页引用转型，第 23–30 页面向对象，第 30–32 页关键字，第 36–37 页对象创建。小林 PDF 的六项设计原则作为本章组织依据。<a href="https://www.xiaolincoding.com/interview/">小林 coding 面试题入口</a>。</p><p><b>官方规范与扩展阅读：</b></p><ol><li><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html">JLS 21 第 8 章 Classes</a>：类、构造器、重写、内部类和 static/final。</li><li><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-9.html">JLS 21 第 9 章 Interfaces</a>：接口方法、成员、继承。</li><li><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html">JLS 21 第 15 章 Expressions</a>：方法调用、参数传递、instanceof。</li><li><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html">JLS 21 第 5 章 Conversions and Contexts</a>：引用转型。</li><li><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-6.html">JLS 21 第 6 章 Names</a>：访问权限。</li><li><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-12.html">JLS 21 第 12 章 Execution</a>：类与实例初始化。</li><li><a href="https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-6.html">JVMS 21 第 6 章</a>：字节码方法调用指令。</li><li><a href="https://dev.java/learn/">Dev.java 官方教程</a>、<a href="https://javaguide.cn/java/basis/">JavaGuide 基础专题</a>（拓展阅读）。</li></ol><p>以 JDK 21 为教学基线；已说明接口方法版本、Java 16 内部类静态成员规则、构造器调用规则、重写的协变返回、类初始化与加载的区别。HotSpot 优化、编译器合成字段不作为语言规范强制要求。字节码、JVM、异常、泛型、线程安全等内容按本章理解需要点到为止，后续章节再深入。</p><p>本教程的 14 个完整 Java 程序已使用 JDK 21 编译并运行，对照预期输出全部通过；代码片段不属于独立运行程序。HTML 的阅读与交互不依赖网络，文末参考链接需联网。</p><div class="next"><span>下一章 · CHAPTER 03</span><b>Java 核心类与基础机制</b></div></main><script>document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{const s=b.nextElementSibling.innerText;try{await navigator.clipboard.writeText(s);b.textContent='已复制';}catch(e){const t=document.createElement('textarea');t.value=s;document.body.append(t);t.select();try{document.execCommand('copy');b.textContent='已复制'}catch(e){b.textContent='请手动复制'}t.remove()}setTimeout(()=>b.textContent='复制代码',1600)}));const checks=[...document.querySelectorAll('#checklist input')];let key='java-ch2-progress-v1';function update(){document.getElementById('check-count').textContent=checks.filter(c=>c.checked).length+' / '+checks.length+' 项';try{localStorage.setItem(key,JSON.stringify(checks.map(c=>c.checked)))}catch(e){}}try{const old=JSON.parse(localStorage.getItem(key)||'[]');checks.forEach((c,i)=>c.checked=!!old[i])}catch(e){}checks.forEach(c=>c.addEventListener('change',update));document.getElementById('reset-check').addEventListener('click',()=>{checks.forEach(c=>c.checked=false);update()});update();document.getElementById('print').addEventListener('click',()=>{document.querySelectorAll('details').forEach(d=>d.open=true);window.print()});</script></body></html>

@@ -1,0 +1,1098 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>第四章：CAS 与 AQS</title><style>*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.75;color:#202124;background:#fff;margin:0}main{max-width:850px;margin:auto;padding:28px 24px 64px}h1{font-size:1.85rem;line-height:1.4;margin:1.5em 0 .6em}h2{font-size:1.4rem;line-height:1.4;margin:1.4em 0 .5em}h3{font-size:1.16rem}p{margin:.8em 0}hr{border:0;border-top:1px solid #ddd;margin:2em 0}pre{background:#f5f5f5;border:1px solid #e4e4e4;border-radius:10px;padding:14px;overflow:auto;line-height:1.5;tab-size:4}code{font-family:Consolas,monospace;font-size:.9em}p code,td code{background:#eee;border-radius:4px;padding:2px 4px}table{width:100%;border-collapse:collapse;margin:1.1em 0;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid #ddd}th{font-weight:700}figure,.card{border:1px solid #d6d6d6;border-radius:16px;margin:1.2em 0;padding:16px;break-inside:avoid}figure{display:block}figcaption,.caption{font-size:.85em;color:#666;margin-top:8px}svg{width:100%;height:auto;display:block}img{max-width:100%;height:auto}button{border:1px solid #ccc;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;background:white;color:#222}button.primary{background:#333;color:white}button:disabled{opacity:.4;cursor:default}input[type=checkbox],input[type=radio]{accent-color:#198779}label.check,label.option{display:block;padding:5px 0;cursor:pointer}label.check:has(input:checked){color:#777;text-decoration:line-through}.bartrack{height:8px;background:#eee;border-radius:6px;overflow:hidden}.barfill{height:100%;background:#159581;border-radius:6px}.flex{display:flex;align-items:center;gap:12px}.col2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.col3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tile{border:1px solid #ccc;border-radius:8px;padding:12px;text-align:center}.tile.blue{background:#3975c615;border-color:#3975c6}.tile.green{background:#15958115;border-color:#159581}.tile.gold{background:#bd873715;border-color:#bd8737}.tile.red{background:#c9545415;border-color:#c95454}.big{font-size:1.8em;font-weight:bold}.arrow{text-align:center;color:#777;font-size:1.4em;line-height:1.2}.controls{display:flex;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}.question{padding:12px 0;border-bottom:1px solid #ddd}.question .result{display:none}.good{color:#15836f}.bad{color:#bd4040}.note{font-size:.85em;color:#666;border-bottom:1px solid #ddd;padding-bottom:12px}.user{background:#e9f4fb;border-radius:18px;padding:16px;margin:0 0 24px auto;max-width:85%}.user img{display:block;width:250px;margin-bottom:12px}.rowbar{display:grid;grid-template-columns:135px 1fr 72px;gap:10px;align-items:center;margin:10px 0}.rowbar .bartrack{height:21px}.steptext{min-height:3em}.source{font-size:.8em;color:#666}.screenshot{display:block;width:420px;margin:auto}@media(max-width:520px){main{padding:15px}h1{font-size:1.5rem}.rowbar{grid-template-columns:100px 1fr 55px}.col3{grid-template-columns:1fr}figure,.card{padding:12px}}@media print{main{max-width:none;padding:0}button,.controls{display:none}body{font-size:11pt}pre{white-space:pre-wrap;word-break:break-word}h1,h2,h3{break-after:avoid}.card,figure{break-inside:avoid}}
+input[type=number],select{width:100%;font:inherit;padding:8px;border:1px solid #aaa;border-radius:7px;background:white;color:#222}.diagramrow{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin:9px 0}.diagramrow .tile{flex:1;min-width:75px}.diagramlabel{text-align:center;color:#666;font-size:.85em}.diagramarrow{color:#777;font-size:1.25em}.rowline{display:flex;gap:8px;align-items:center;margin:7px 0}.rowline .tile{flex:1;text-align:left}.tile{overflow-wrap:anywhere} .code-label{font-size:.85em;color:#666} .quizscore{font-size:1.3em;font-weight:700} .caption{line-height:1.5} @media print{input,select{border:none}}</style></head><body><main><div class="note">第四章离线学习版 · 八节正文及图表、交互功能独立重建，非原聊天界面的逐字逐像素导出。</div><h1>第四章：CAS 与 AQS</h1>
+<p>前三章，我们已经学习了线程的基本使用、并发安全与 JMM，以及 Java 中的锁机制。</p>
+<p>在第三章学习 ReentrantLock 的时候，我们提到了它底层的三个核心组成部分：<strong>state 同步状态、CAS 原子操作、等待队列。</strong> 这一章就是要把这些知识彻底串联起来。</p>
+<p>小林 coding 将 CAS 的原理、ABA 问题、AQS 的实现机制以及 ReentrantLock 的底层原理列为并发编程的高频面试内容。</p>
+<figure><h3 style="margin:0 0 12px">第四章 · CAS 与 AQS 知识地图</h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 367" role="img" aria-label="第四章知识地图"><rect x="4" y="151" width="90" height="60" rx="6" fill="#3975c6"/><text x="49" y="173" font-size="12" fill="white" text-anchor="middle">第四章</text><text x="49" y="192" font-size="13" font-weight="bold" fill="white" text-anchor="middle">CAS 与 AQS</text><path d="M94 181 H107 M107 23 V338" stroke="#999" fill="none"/><path d="M107 23 H119" stroke="#999"/><rect x="119" y="3" width="217" height="40" rx="5" fill="#3975c6" fill-opacity=".1" stroke="#3975c6" stroke-opacity=".65"/><text x="128" y="18" font-size="11.5" font-weight="600">4.1 CAS 的基本概念与原理</text><text x="128" y="33" font-size="10" fill="#555">比较并交换</text><path d="M107 68 H119" stroke="#999"/><rect x="119" y="48" width="217" height="40" rx="5" fill="#3975c6" fill-opacity=".1" stroke="#3975c6" stroke-opacity=".65"/><text x="128" y="63" font-size="11.5" font-weight="600">4.2 CAS 的优缺点与 ABA 问题</text><text x="128" y="78" font-size="10" fill="#555">版本号解决 ABA</text><path d="M107 113 H119" stroke="#999"/><rect x="119" y="93" width="217" height="40" rx="5" fill="#3975c6" fill-opacity=".1" stroke="#3975c6" stroke-opacity=".65"/><text x="128" y="108" font-size="11.5" font-weight="600">4.3 AtomicInteger 等原子类</text><text x="128" y="123" font-size="10" fill="#555">原子操作的实际使用</text><path d="M107 158 H119" stroke="#999"/><rect x="119" y="138" width="217" height="40" rx="5" fill="#3975c6" fill-opacity=".1" stroke="#3975c6" stroke-opacity=".65"/><text x="128" y="153" font-size="11.5" font-weight="600">4.4 自旋与自旋开销</text><text x="128" y="168" font-size="10" fill="#555">理解竞争与重试</text><path d="M107 203 H119" stroke="#999"/><rect x="119" y="183" width="217" height="40" rx="5" fill="#159581" fill-opacity=".1" stroke="#159581" stroke-opacity=".65"/><text x="128" y="198" font-size="11.5" font-weight="600">4.5 AQS 的基本概念</text><text x="128" y="213" font-size="10" fill="#555">抽象队列同步器</text><path d="M107 248 H119" stroke="#999"/><rect x="119" y="228" width="217" height="40" rx="5" fill="#159581" fill-opacity=".1" stroke="#159581" stroke-opacity=".65"/><text x="128" y="243" font-size="11.5" font-weight="600">4.6 AQS 的 state 与等待队列</text><text x="128" y="258" font-size="10" fill="#555">同步状态、排队、阻塞、唤醒</text><path d="M107 293 H119" stroke="#999"/><rect x="119" y="273" width="217" height="40" rx="5" fill="#159581" fill-opacity=".1" stroke="#159581" stroke-opacity=".65"/><text x="128" y="288" font-size="11.5" font-weight="600">4.7 AQS 的独占模式与共享模式</text><text x="128" y="303" font-size="10" fill="#555">不同的资源获取规则</text><path d="M107 338 H119" stroke="#999"/><rect x="119" y="318" width="217" height="40" rx="5" fill="#159581" fill-opacity=".1" stroke="#159581" stroke-opacity=".65"/><text x="128" y="333" font-size="11.5" font-weight="600">4.8 ReentrantLock 的底层实现</text><text x="128" y="348" font-size="10" fill="#555">将所有知识串联起来</text></svg></figure>
+<p>我们依旧按照之前确定的八个小节学习。小林的资料作为主要参考，代码实验、交互图解以及部分 API 和源码细节则作为教学补充。AQS 源码相对复杂，第一遍学习不要求你记住所有源码，而是要理解它为什么这样设计。</p>
+<hr />
+<h1>4.1 CAS 的基本概念与原理（重点）</h1>
+<h2>4.1.1 为什么需要 CAS？</h2>
+<p>回顾第二章中学习的自增问题：</p>
+<pre><code class="language-java">private static int count = 0;
+
+count++;
+</code></pre>
+<p><code>count++</code> 在逻辑上包含三个步骤：读取、加一、写回。多个线程同时执行时，可能出现丢失更新的问题。</p>
+<p>第三章中，我们使用 synchronized 解决了这个问题：</p>
+<pre><code class="language-java">synchronized (lock) {
+    count++;
+}
+</code></pre>
+<p>这种方式的思想是：先获得锁，再修改数据，最后释放锁。但是，如果我们只想对一个整数进行简单的自增操作，是否可以不预先获得互斥锁，也能保证更新的原子性呢？答案就是 CAS。</p>
+<h2>4.1.2 什么是 CAS？</h2>
+<p>CAS 全称为 Compare And Swap（也称 Compare And Set），即比较并交换。小林 coding 在介绍 CAS 与 AQS 的关系时，将 CAS 分为三个操作数。</p>
+<table>
+<thead>
+<tr>
+  <th>操作数</th>
+  <th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>V（Value / 内存位置）</td>
+  <td>要操作的共享变量所在位置</td>
+</tr>
+<tr>
+  <td>A（Expected Value）</td>
+  <td>预期的旧值</td>
+</tr>
+<tr>
+  <td>B（New Value）</td>
+  <td>希望写入的新值</td>
+</tr>
+</tbody>
+</table>
+<p>CAS 的核心逻辑是：如果 V 中当前的值等于预期值 A，就将它更新为 B；否则不进行这次更新。<strong>比较和条件更新是一个不可分割的原子操作。</strong></p>
+<figure><h3 style="margin:0 0 12px">CAS 原理交互实验</h3><div class="tile blue">共享变量 V 的当前值<div class="big" id="cv">10</div></div><div class="col2" style="margin:12px 0"><label>预期旧值 A<input id="ce" type="number" step="1" value="10"></label><label>准备写入的新值 B<input id="cn" type="number" step="1" value="20"></label></div><button class="primary" id="casGo">执行 compareAndSet(A, B)</button> <button id="casReset">重置实验</button><p id="casMsg" aria-live="polite"></p><figcaption>先执行一次 CAS，再保持预期值不变执行第二次，观察结果有什么不同。</figcaption></figure>
+<p>在 Java 中，可以使用 AtomicInteger 直接体验 CAS：</p>
+<pre><code class="language-java">import java.util.concurrent.atomic.AtomicInteger;
+
+public class Main {
+    public static void main(String[] args) {
+        AtomicInteger value = new AtomicInteger(10);
+        boolean result1 = value.compareAndSet(10, 20);
+        System.out.println(result1);
+        System.out.println(value.get());
+        boolean result2 = value.compareAndSet(10, 30);
+        System.out.println(result2);
+        System.out.println(value.get());
+    }
+}
+</code></pre>
+<p>输出：</p>
+<pre><code class="language-text">true
+20
+false
+20
+</code></pre>
+<p>第一次操作成功，因为当前值为 10，与预期值相同。第二次操作失败，因为当前值已经变成了 20，而预期值仍然是 10。</p>
+<h2>4.1.3 CAS 如何解决 count++ 问题？</h2>
+<p>假设线程 A 和线程 B 都需要对 count 执行一次自增操作。</p>
+<figure><h3 style="margin:0 0 12px">CAS 解决丢失更新问题</h3><div id="incview" aria-live="polite"></div><div class="controls"><button id="incprev">上一步</button><button id="increset">重置</button><button class="primary" id="incnext">下一步</button></div></figure>
+<p>线程 B 第一次 CAS 失败，说明自己之前读取的旧值已经不符合当前状态，于是重新读取、计算，再尝试更新。最终，两个线程都完成了自增操作，结果为 2。</p>
+<p>下面是模拟这种 CAS 重试机制的 Java 代码：</p>
+<pre><code class="language-java">import java.util.concurrent.atomic.AtomicInteger;
+
+class Counter {
+    private final AtomicInteger count =
+            new AtomicInteger(0);
+
+    public void increment() {
+        int oldValue;
+        int newValue;
+        do {
+            oldValue = count.get();
+            newValue = oldValue + 1;
+        } while (!count.compareAndSet(
+                oldValue, newValue));
+    }
+
+    public int getCount() {
+        return count.get();
+    }
+}
+</code></pre>
+<p><strong>CAS 本身只负责一次比较并更新；CAS 失败之后的循环重试，是外层代码设计的逻辑。</strong> 这两个概念不能完全画等号。</p>
+<h2>4.1.4 CAS 为什么能够保证原子性？</h2>
+<p>你可能会想到，CAS 不也是先比较，再修改吗？为什么这两个操作之间不会被其他线程干扰？如果我们自己使用普通 Java 代码模拟：</p>
+<pre><code class="language-java">if (value == expectedValue) {
+    value = newValue;
+}
+</code></pre>
+<p>这并不是真正的 CAS，因为比较和赋值之间仍然可能出现并发竞争。真正的 CAS 通常由 JVM 利用底层处理器提供的原子操作能力实现。</p>
+<figure><h3 style="margin:0 0 12px">CAS 的底层实现层次</h3><div><div class="tile blue"><b>Java 应用层</b><div class="caption">AtomicInteger.compareAndSet()</div></div><div class="arrow">↓</div><div class="tile blue"><b>JDK 内部实现</b><div class="caption">Unsafe、VarHandle 等底层操作机制</div></div><div class="arrow">↓</div><div class="tile green"><b>JVM</b><div class="caption">将原子操作映射到适当的底层实现</div></div><div class="arrow">↓</div><div class="tile green"><b>CPU</b><div class="caption">硬件支持的原子读改写指令</div></div></div><figcaption>具体实现取决于 JDK、JVM 和 CPU 架构。例如 x86 可使用带 LOCK 前缀的 CMPXCHG 指令实现原子比较交换。</figcaption></figure>
+<p>现阶段不需要研究汇编语言，只需要知道 CAS 的原子性并不是通过普通的 if 判断实现的，而是由底层原子操作机制提供保证。</p>
+<hr />
+<h1>4.2 CAS 的优缺点与 ABA 问题（重点）</h1>
+<p>CAS 虽然能够在不预先获得互斥锁的情况下保证原子更新，但它并不是万能的。小林 coding 在资料中专门讲解了 CAS 的自旋开销、单个共享变量的原子性限制，以及 ABA 问题。</p>
+<h2>4.2.1 CAS 的优缺点</h2>
+<table>
+<thead>
+<tr>
+  <th>优点</th>
+  <th>缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>保证单次比较交换的原子性</td>
+  <td>可能出现 ABA 问题</td>
+</tr>
+<tr>
+  <td>不需要预先获得互斥锁</td>
+  <td>频繁重试可能浪费 CPU</td>
+</tr>
+<tr>
+  <td>适合简单的共享数据更新</td>
+  <td>不能直接保证多个独立变量的联合更新</td>
+</tr>
+<tr>
+  <td>可以减少部分阻塞与唤醒开销</td>
+  <td>不保证每个线程都能在有限次数内成功</td>
+</tr>
+</tbody>
+</table>
+<p>例如银行转账需要同时修改两个账户的余额，分别对两个余额使用 CAS，并不能保证整个转账操作的原子性。如果需要原子地更新多个字段，可以考虑将这些字段封装成一个不可变对象，再通过 AtomicReference 原子替换对象引用，或者直接使用锁保护整个操作。</p>
+<h2>4.2.2 什么是 ABA 问题？</h2>
+<p>CAS 会判断当前值是否等于预期值，但它不会自动记录这个值在此期间经历过哪些变化。假设线程 A 读取到了一个变量的值 100，准备将它修改为 200。在线程 A 执行 CAS 之前，线程 B 先将 100 修改为 50，又将 50 修改回 100。此时线程 A 执行 CAS，发现当前值仍然等于预期值 100，于是更新成功。但是，这个变量实际上已经被修改过两次了。</p>
+<figure><h3 style="margin:0 0 12px">ABA 问题的产生过程</h3><div class="col2"><div class="tile blue"><b>线程 A</b><div class="caption">读取旧值 100</div></div><div class="tile blue"><b>线程 B</b><div class="caption">准备修改</div></div></div><div class="diagramrow"><div class="tile blue"><b>100</b></div><span class="diagramarrow">→</span><div class="tile gold"><b>50</b></div><span class="diagramarrow">→</span><div class="tile gold"><b>100</b></div></div><div class="arrow">↓</div><div class="tile red"><b>CAS(100, 200) 更新成功</b><div class="caption">未发现中间的两次状态变化</div></div></figure>
+<p>这种从 A 变成 B，又变回 A，导致普通 CAS 无法识别中间变化的现象，就称为 ABA 问题。</p>
+<h2>4.2.3 ABA 问题一定会导致错误吗？</h2>
+<p>不一定。例如一个普通的访问次数计数器，如果业务只关心当前数值，而不关心中间变化，那么 ABA 未必会造成错误。但如果业务要求数据从读取到提交期间不能发生任何变化，或者依赖旧状态关联的其他信息，那么 ABA 就可能造成严重问题。例如无锁链表或无锁栈中，即使某个节点引用恢复成原来的值，其关联的节点结构也可能已经发生变化。</p>
+<p><strong>ABA 问题的本质不是 CAS 失去了原子性，而是 CAS 比较的信息不足以判断状态是否发生过变化。</strong></p>
+<h2>4.2.4 如何解决 ABA 问题？</h2>
+<p>一种常见解决方案是引入版本号（Stamp）。每次成功修改数据时，同时修改版本号。原来 CAS 只需要比较数值，现在需要同时比较数值和版本号。</p>
+<table>
+<thead>
+<tr>
+  <th>操作过程</th>
+  <th style="text-align:right">数值</th>
+  <th style="text-align:right">版本号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>初始状态</td>
+  <td style="text-align:right">100</td>
+  <td style="text-align:right">0</td>
+</tr>
+<tr>
+  <td>第一次修改</td>
+  <td style="text-align:right">50</td>
+  <td style="text-align:right">1</td>
+</tr>
+<tr>
+  <td>第二次修改</td>
+  <td style="text-align:right">100</td>
+  <td style="text-align:right">2</td>
+</tr>
+</tbody>
+</table>
+<p>虽然数值再次变成了 100，但版本号已经从 0 变成了 2。这样，持有旧版本号的线程就无法通过检查。</p>
+<figure><h3 style="margin:0 0 12px">普通 CAS 与带版本号 CAS 的对比</h3><label>模式<select id="abamode"><option value="normal">普通 CAS</option><option value="stamp">带版本号 CAS</option></select></label><div id="abaview" aria-live="polite"></div><div class="controls"><button id="abaprev">上一步</button><button id="abareset">重置</button><button class="primary" id="abanext">下一步</button></div></figure>
+<h2>4.2.5 AtomicStampedReference 的使用</h2>
+<p>Java 提供了 AtomicStampedReference，用于将对象引用和版本号作为一个整体进行原子更新。小林 coding 也使用它来说明 ABA 的解决方法。</p>
+<pre><code class="language-java">import java.util.concurrent.atomic.AtomicStampedReference;
+
+public class Main {
+    public static void main(String[] args) {
+        Integer a = 100;
+        Integer b = 50;
+        AtomicStampedReference&lt;Integer&gt; ref =
+                new AtomicStampedReference&lt;&gt;(a, 0);
+        int[] stampHolder = new int[1];
+        Integer oldValue = ref.get(stampHolder);
+        int oldStamp = stampHolder[0];
+        // 模拟线程 B 的两次修改
+        ref.compareAndSet(a, b, 0, 1);
+        ref.compareAndSet(b, a, 1, 2);
+        // 模拟线程 A 使用之前保存的状态
+        boolean result = ref.compareAndSet(
+                oldValue, 200,
+                oldStamp, oldStamp + 1);
+        System.out.println(result);
+        System.out.println(ref.getReference());
+        System.out.println(ref.getStamp());
+    }
+}
+</code></pre>
+<p>输出：</p>
+<pre><code class="language-text">false
+100
+2
+</code></pre>
+<p>compareAndSet 的四个参数分别是：</p>
+<pre><code class="language-java">compareAndSet(
+    expectedReference,
+    newReference,
+    expectedStamp,
+    newStamp
+);
+</code></pre>
+<p>只有预期引用和预期版本号都匹配时，才会成功更新。这里还要注意两个细节：AtomicStampedReference 比较的是对象引用身份，而不是 equals() 的结果；版本号需要调用者正确维护，并不是每次修改都会自动递增。只要版本号没有被错误复用或发生回绕，就可以识别这样的中间状态变化。</p>
+<p>此外，Java 还提供了 AtomicMarkableReference，它使用一个 boolean 标记关联对象引用，适用于逻辑删除等场景，但单个布尔标记不能记录任意次数的历史变化。</p>
+<hr />
+<h1>4.3 AtomicInteger 等原子类（重点）</h1>
+<p>Java 在 <code>java.util.concurrent.atomic</code> 包中提供了一系列原子类，使开发者能够方便地执行原子操作，而不需要自己编写底层并发控制代码。</p>
+<h2>4.3.1 常见原子类</h2>
+<table>
+<thead>
+<tr>
+  <th>类别</th>
+  <th>代表类</th>
+  <th>主要作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>基本类型</td>
+  <td>AtomicInteger</td>
+  <td>原子整数操作</td>
+</tr>
+<tr>
+  <td>基本类型</td>
+  <td>AtomicLong</td>
+  <td>原子长整数操作</td>
+</tr>
+<tr>
+  <td>基本类型</td>
+  <td>AtomicBoolean</td>
+  <td>原子布尔值操作</td>
+</tr>
+<tr>
+  <td>引用类型</td>
+  <td>AtomicReference</td>
+  <td>原子更新对象引用</td>
+</tr>
+<tr>
+  <td>带版本号引用</td>
+  <td>AtomicStampedReference</td>
+  <td>引用与版本号联合更新</td>
+</tr>
+<tr>
+  <td>带标记引用</td>
+  <td>AtomicMarkableReference</td>
+  <td>引用与布尔标记联合更新</td>
+</tr>
+<tr>
+  <td>数组类型</td>
+  <td>AtomicIntegerArray</td>
+  <td>原子更新数组元素</td>
+</tr>
+<tr>
+  <td>字段更新器</td>
+  <td>AtomicIntegerFieldUpdater</td>
+  <td>原子更新符合要求的实例字段</td>
+</tr>
+<tr>
+  <td>累加器</td>
+  <td>LongAdder</td>
+  <td>降低高竞争计数的更新开销</td>
+</tr>
+</tbody>
+</table>
+<p>这里的分类表是对小林资料中 AtomicInteger、AtomicReference 等内容的教学扩展。第一遍学习优先掌握 AtomicInteger、AtomicReference 和 AtomicStampedReference 即可。</p>
+<h2>4.3.2 AtomicInteger 常用方法</h2>
+<table>
+<thead>
+<tr>
+  <th>方法</th>
+  <th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>get()</td>
+  <td>获取当前值</td>
+</tr>
+<tr>
+  <td>set(value)</td>
+  <td>设置新值</td>
+</tr>
+<tr>
+  <td>incrementAndGet()</td>
+  <td>先加一，再返回新值</td>
+</tr>
+<tr>
+  <td>getAndIncrement()</td>
+  <td>先返回旧值，再加一</td>
+</tr>
+<tr>
+  <td>decrementAndGet()</td>
+  <td>先减一，再返回新值</td>
+</tr>
+<tr>
+  <td>getAndDecrement()</td>
+  <td>先返回旧值，再减一</td>
+</tr>
+<tr>
+  <td>addAndGet(n)</td>
+  <td>增加 n，返回新值</td>
+</tr>
+<tr>
+  <td>getAndAdd(n)</td>
+  <td>增加 n，返回旧值</td>
+</tr>
+<tr>
+  <td>compareAndSet(old, new)</td>
+  <td>原子比较并更新</td>
+</tr>
+<tr>
+  <td>getAndSet(value)</td>
+  <td>原子设置新值，返回旧值</td>
+</tr>
+</tbody>
+</table>
+<p>你可以把 AtomicInteger 中的自增操作与普通 int 的前置、后置自增进行类比。</p>
+<figure><h3 style="margin:0 0 12px">AtomicInteger 方法体验</h3><div class="col2"><div class="tile blue">当前变量值<div class="big" id="av">0</div></div><div class="tile green">方法返回值<div class="big" id="ar">—</div></div></div><div class="col2" id="apibtns" style="margin:12px 0"></div><p class="caption" id="al">最近执行：尚未执行操作</p><button id="apireset">重置为 0</button></figure>
+<h2>4.3.3 使用 AtomicInteger 实现线程安全的计数器</h2>
+<pre><code class="language-java">import java.util.concurrent.atomic.AtomicInteger;
+
+public class Main {
+    private static final AtomicInteger count =
+            new AtomicInteger(0);
+
+    public static void main(String[] args)
+            throws InterruptedException {
+        Runnable task = () -&gt; {
+            for (int i = 0; i &lt; 100000; i++) {
+                count.incrementAndGet();
+            }
+        };
+        Thread t1 = new Thread(task);
+        Thread t2 = new Thread(task);
+        t1.start();
+        t2.start();
+        t1.join();
+        t2.join();
+        System.out.println(count.get());
+    }
+}
+</code></pre>
+<p>输出：</p>
+<pre><code class="language-text">200000
+</code></pre>
+<p>现在我们已经掌握三种解决多线程计数问题的方法：</p>
+<table>
+<thead>
+<tr>
+  <th>方式</th>
+  <th>核心思想</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>synchronized</td>
+  <td>JVM 内置锁保证互斥</td>
+</tr>
+<tr>
+  <td>ReentrantLock</td>
+  <td>显式锁保证互斥</td>
+</tr>
+<tr>
+  <td>AtomicInteger</td>
+  <td>使用原子读改写操作</td>
+</tr>
+</tbody>
+</table>
+<p>小林 coding 的并发场景题中也使用 AtomicInteger 解决两个线程同时自增的问题。</p>
+<h2>4.3.4 AtomicInteger 的底层原理</h2>
+<p>以经典 JDK 8 实现思路为例，incrementAndGet() 最终可以通过类似下面的逻辑实现：</p>
+<pre><code class="language-java">// 教学伪代码，不是某个 JDK 的完整源码
+int oldValue;
+do {
+    oldValue = get();
+} while (!compareAndSet(
+        oldValue, oldValue + 1));
+return oldValue + 1;
+</code></pre>
+<p>首先读取旧值，然后计算新值，使用 CAS 尝试更新。如果失败，就重新读取并尝试。具体 JDK 实现也可能利用硬件原子加法等机制，并不一定真的执行上述 Java 层循环。AtomicInteger 中的原子操作还具有相应的内存可见性与顺序保证。例如 compareAndSet 具有 volatile 读写相关的内存语义。这正好与第二章的 JMM 知识联系起来。</p>
+<h2>4.3.5 AtomicInteger 可以保证所有操作的线程安全吗？</h2>
+<p>不可以。例如下面这段库存扣减代码：</p>
+<pre><code class="language-java">if (stock.get() &gt; 0) {
+    stock.decrementAndGet();
+}
+</code></pre>
+<p>虽然 get() 和 decrementAndGet() 分别都是安全的操作，但它们组合起来并不是一个原子操作。多个线程仍然可能同时通过库存检查，最终发生超卖。</p>
+<p>正确的 CAS 写法：</p>
+<pre><code class="language-java">public boolean sell() {
+    while (true) {
+        int oldStock = stock.get();
+        if (oldStock &lt;= 0) {
+            return false;
+        }
+        if (stock.compareAndSet(
+                oldStock, oldStock - 1)) {
+            return true;
+        }
+    }
+}
+</code></pre>
+<p>如果其他线程已经修改了库存，CAS 就会失败，当前线程需要重新读取库存，并再次判断是否还有余量。</p>
+<p><strong>原子类只能保证它所提供的单个原子操作，不能自动保证任意多个方法组合起来的业务逻辑。</strong></p>
+<h2>4.3.6 LongAdder 与 AtomicInteger 的区别（进阶补充）</h2>
+<p>如果大量线程同时对一个 AtomicInteger 或 AtomicLong 进行更新，那么所有线程都在竞争同一个数值所在的位置。LongAdder 的核心思想是将更新分散到多个计数单元中，在需要统计结果时，再将这些计数单元的数值相加。</p>
+<figure><h3 style="margin:0 0 12px">集中计数与分散计数</h3><b>AtomicLong：多个线程竞争同一个值</b><div class="diagramrow"><div class="tile blue"><b>线程 1</b></div><div class="tile blue"><b>线程 2</b></div><div class="tile blue"><b>线程 3</b></div><div class="tile blue"><b>线程 4</b></div></div><div class="arrow">↓</div><div class="tile gold"><b>value = 400</b></div><hr><b>LongAdder：竞争分散到多个单元</b><div class="diagramrow"><div class="tile blue"><b>线程 1</b></div><div class="tile blue"><b>线程 2</b></div><div class="tile blue"><b>线程 3</b></div><div class="tile blue"><b>线程 4</b></div></div><div class="arrow">↓</div><div class="diagramrow"><div class="tile green"><b>Cell = 100</b></div><div class="tile green"><b>Cell = 100</b></div><div class="tile green"><b>Cell = 100</b></div><div class="tile green"><b>Cell = 100</b></div></div><div class="arrow">↓</div><div class="tile green"><b>sum() = 400</b></div><figcaption>简化模型。实际 LongAdder 使用 base 与动态计数单元，不是每个线程固定对应一个 Cell。</figcaption></figure>
+<pre><code class="language-java">import java.util.concurrent.atomic.LongAdder;
+
+LongAdder adder = new LongAdder();
+adder.increment();
+adder.increment();
+System.out.println(adder.sum()); // 2
+</code></pre>
+<p>LongAdder 比较适合高竞争下的访问次数、请求数量等统计场景。但是，它的 sum() 在并发更新期间并不保证提供原子快照，因此不适合直接用于要求精确条件判断和扣减的库存控制。</p>
+<hr />
+<h1>4.4 自旋与自旋开销</h1>
+<h2>4.4.1 什么是自旋？</h2>
+<p>自旋（Spin）是指线程在无法立即满足某个条件时，不马上进入阻塞状态，而是通过循环不断检查条件或尝试操作。</p>
+<pre><code class="language-java">while (!count.compareAndSet(oldValue, newValue)) {
+    oldValue = count.get();
+    newValue = oldValue + 1;
+}
+</code></pre>
+<p>这里假设 oldValue 和 newValue 已经正确初始化。如果 CAS 失败，就继续循环尝试，直到成功。这种 CAS 重试循环与自旋锁的等待思想相似，但 CAS 重试不一定是在等待一把锁。</p>
+<h2>4.4.2 自旋与阻塞的区别</h2>
+<figure><h3 style="margin:0 0 12px">自旋等待与阻塞等待</h3><b>自旋：不断尝试</b><div class="diagramrow"><div class="tile gold"><b>重试</b></div><span class="diagramarrow">→</span><div class="tile gold"><b>重试</b></div><span class="diagramarrow">→</span><div class="tile gold"><b>重试</b></div><span class="diagramarrow">→</span><div class="tile gold"><b>重试</b></div><span class="diagramarrow">→</span><div class="tile gold"><b>重试</b></div><span class="diagramarrow">→</span><div class="tile green"><b>成功</b></div></div><p class="caption">等待期间持续占用一定的 CPU 执行资源</p><b>阻塞：挂起等待</b><div class="diagramrow"><div class="tile blue"><b>尝试失败</b></div><span class="diagramarrow">→</span><div class="tile gold"><b>挂起等待</b></div><span class="diagramarrow">→</span><div class="tile green"><b>唤醒</b></div></div><p class="caption">挂起期间不需要持续执行重试指令</p></figure>
+<table>
+<thead>
+<tr>
+  <th>对比项</th>
+  <th>自旋</th>
+  <th>阻塞</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>等待方式</td>
+  <td>不断检查或尝试</td>
+  <td>挂起，等待恢复</td>
+</tr>
+<tr>
+  <td>CPU 开销</td>
+  <td>等待期间仍可能消耗 CPU</td>
+  <td>挂起期间通常不持续占用 CPU</td>
+</tr>
+<tr>
+  <td>调度开销</td>
+  <td>可以减少部分挂起和唤醒开销</td>
+  <td>可能需要线程调度</td>
+</tr>
+<tr>
+  <td>适合场景</td>
+  <td>预期等待时间很短</td>
+  <td>等待时间较长</td>
+</tr>
+<tr>
+  <td>主要风险</td>
+  <td>大量无效重试</td>
+  <td>唤醒和调度成本</td>
+</tr>
+</tbody>
+</table>
+<h2>4.4.3 为什么不能所有的锁都使用 CAS 自旋？</h2>
+<p>这是小林 coding 中的一道面试题。假设有 100 个线程竞争一个变量，同时只有一个线程可以成功完成某次 CAS。如果其他线程都一直自旋重试，就会产生大量无效的 CPU 开销。因此，一个合理的并发框架不能只知道如何抢占资源，还需要管理那些暂时无法获得资源的线程。这就引出了 AQS。</p>
+<figure><h3 style="margin:0 0 12px">从 CAS 到 AQS</h3><div><div class="tile blue"><b>CAS</b><div class="caption">提供原子的资源竞争能力</div></div><div class="arrow">↓</div><div class="tile gold"><b>竞争失败怎么办？</b><div class="caption">不能让所有线程一直进行无效重试</div></div><div class="arrow">↓</div><div class="tile green"><b>AQS</b><div class="caption">管理同步状态、线程排队、阻塞与唤醒</div></div></div></figure>
+<hr />
+<h1>4.5 AQS 的基本概念（非常重要）</h1>
+<p>AQS 是 Java 并发编程中非常重要的底层框架，也是本章最难的知识点。但是，只要你理解了前面学习的 volatile、CAS、自旋、阻塞、锁以及等待队列，那么 AQS 就没有想象中那么难。</p>
+<h2>4.5.1 为什么需要 AQS？</h2>
+<p>第三章中，我们学习了 ReentrantLock：</p>
+<pre><code class="language-java">lock.lock();
+try {
+    // 执行临界区代码
+} finally {
+    lock.unlock();
+}
+</code></pre>
+<p>当多个线程同时调用 lock() 时，ReentrantLock 内部需要判断锁是否被占用、保证加锁操作的原子性、记录锁的持有线程、处理可重入操作，还需要管理那些获取锁失败的线程，并在锁释放后唤醒合适的等待线程。</p>
+<p>而不仅仅是 ReentrantLock，其他并发工具也面临类似的问题。例如 Semaphore 需要管理许可证和等待许可证的线程，CountDownLatch 需要管理计数值和等待计数归零的线程。这些功能具有很多共性。如果每开发一个并发工具，都重新实现一遍线程排队、阻塞和唤醒机制，那么开发成本就会很高。于是，Java 将这些通用能力抽取出来，形成了 AQS 框架。</p>
+<h2>4.5.2 什么是 AQS？</h2>
+<p>AQS 全称为 AbstractQueuedSynchronizer，即抽象队列同步器。它位于 <code>java.util.concurrent.locks</code>。AQS 是一个用于构建锁和其他同步工具的抽象类，而不是一把可以直接使用的锁。</p>
+<p>小林 coding 将 AQS 的核心思想概括为同步状态的原子管理、线程的阻塞与解除阻塞，以及等待队列的管理。</p>
+<figure><h3 style="margin:0 0 12px">AQS 在 Java 并发体系中的位置</h3><div class="diagramrow"><div class="tile blue"><b>ReentrantLock</b></div><div class="tile blue"><b>Semaphore</b></div><div class="tile blue"><b>CountDownLatch</b></div><div class="tile blue"><b>ReentrantReadWriteLock</b></div></div><div class="arrow">↓</div><div class="tile green"><b>AQS 抽象队列同步器</b><div class="caption">state · 等待队列 · 获取 / 释放</div></div><div class="arrow">↓</div><div class="diagramrow"><div class="tile gold"><b>volatile</b></div><div class="tile gold"><b>CAS</b></div><div class="tile gold"><b>LockSupport</b></div></div><figcaption>上层并发工具定义各自的同步规则，AQS 提供通用的同步管理机制。</figcaption></figure>
+<p>AQS 与 CAS 的关系，可以理解为：CAS 是一个具体的原子操作机制，而 AQS 是一个利用 CAS 等机制实现资源竞争和线程管理的框架。</p>
+<h2>4.5.3 AQS 的三大核心组成部分</h2>
+<table>
+<thead>
+<tr>
+  <th>核心组成</th>
+  <th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>同步状态 state</td>
+  <td>记录当前资源的状态</td>
+</tr>
+<tr>
+  <td>FIFO 同步队列</td>
+  <td>管理暂时无法获取资源的线程</td>
+</tr>
+<tr>
+  <td>获取与释放方法</td>
+  <td>定义资源如何被获取、释放</td>
+</tr>
+</tbody>
+</table>
+<p>AQS 的设计采用了模板方法模式（Template Method Pattern）。AQS 负责通用流程，例如获取失败之后如何入队、如何等待、如何唤醒。具体子类负责定义资源获取和释放成功的条件。比如 ReentrantLock 需要判断锁是否空闲，而 CountDownLatch 需要判断计数是否为 0。可以把 AQS 理解为一套通用的排队管理系统，不同业务可以使用同一套系统，但各自定义不同的办理条件。</p>
+<hr />
+<h1>4.6 AQS 的 state 与等待队列（核心原理）</h1>
+<h2>4.6.1 什么是 state？</h2>
+<p>AQS 内部定义了一个由 volatile 修饰的 int 类型成员变量。</p>
+<pre><code class="language-java">private volatile int state;
+</code></pre>
+<p>它用于表示同步状态。但是，state 并不总是表示锁是否被占用，其具体含义取决于 AQS 的子类。</p>
+<table>
+<thead>
+<tr>
+  <th>并发工具</th>
+  <th>state 的含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>ReentrantLock</td>
+  <td>锁的持有次数</td>
+</tr>
+<tr>
+  <td>Semaphore</td>
+  <td>当前可用的许可证数量</td>
+</tr>
+<tr>
+  <td>CountDownLatch</td>
+  <td>尚未完成的倒计数</td>
+</tr>
+<tr>
+  <td>ReentrantReadWriteLock</td>
+  <td>编码后的读锁与写锁持有次数</td>
+</tr>
+</tbody>
+</table>
+<figure><h3 style="margin:0 0 12px">ReentrantLock 中的 state</h3><div class="col3"><div class="tile blue"><b>state = 0</b><div class="caption">锁空闲</div></div><div class="tile green"><b>state = 1</b><div class="caption">首次获得锁</div></div><div class="tile green"><b>state = 2</b><div class="caption">同一线程再次获取</div></div></div></figure>
+<p>而在 Semaphore 中，如果 state 为 3，则表示还有 3 个可用许可证。所以，不能看到 state 为 0，就一律认为资源处于空闲状态。</p>
+<h2>4.6.2 AQS 如何保证 state 的线程安全？</h2>
+<p>AQS 提供了三个与 state 相关的核心方法。</p>
+<pre><code class="language-java">protected final int getState()
+</code></pre>
+<p>获取当前同步状态。</p>
+<pre><code class="language-java">protected final void setState(int newState)
+</code></pre>
+<p>设置同步状态，具有 volatile 写入语义。</p>
+<pre><code class="language-java">protected final boolean compareAndSetState(
+        int expect, int update)
+</code></pre>
+<p>原子地比较并更新同步状态。volatile 提供可见性及相应的顺序保证；CAS 提供原子条件更新能力。</p>
+<p>但是，不是所有 state 的修改都必须使用 CAS。例如 ReentrantLock 已经被当前线程独占持有时，其他线程不能修改它的持有次数，因此重入操作和正常释放操作可以采用 setState()。这是对小林资料中 CAS 更新 state 的描述所作的进一步说明：具体使用 CAS 还是直接写入，要取决于同步器自己的并发规则。</p>
+<h2>4.6.3 什么是 AQS 等待队列？</h2>
+<p>如果多个线程同时竞争资源，无法立即获得资源的线程，需要有一个地方进行等待。AQS 内部维护了一种基于 CLH 队列思想的变体同步队列，通常用双向链接的节点表示等待线程。CLH 是 Craig、Landin 和 Hagersten 三个名字的缩写。小林 coding 将 AQS 的队列描述为 CLH 变体的 FIFO 双向队列。</p>
+<figure><h3 style="margin:0 0 12px">AQS 同步队列结构</h3><div class="tile green"><b>state = 1</b><div class="caption">Owner：线程 A</div></div><p class="diagramlabel">head　　　　　　　　　tail</p><div class="diagramrow"><div class="tile blue"><b>头节点</b><div class="caption">占位</div></div><span class="diagramarrow">⇄</span><div class="tile blue"><b>线程 B</b><div class="caption">等待节点</div></div><span class="diagramarrow">⇄</span><div class="tile blue"><b>线程 C</b><div class="caption">等待节点</div></div><span class="diagramarrow">⇄</span><div class="tile blue"><b>线程 D</b><div class="caption">等待节点</div></div></div><p class="diagramlabel">prev / next 双向链接</p><figcaption>简化的 ReentrantLock 独占模式示意：持有锁的线程不一定在等待队列中；head 通常作为队列头部的占位节点。</figcaption></figure>
+<table>
+<thead>
+<tr>
+  <th>组成</th>
+  <th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>head</td>
+  <td>指向同步队列的头节点</td>
+</tr>
+<tr>
+  <td>tail</td>
+  <td>指向同步队列的尾节点</td>
+</tr>
+<tr>
+  <td>Node</td>
+  <td>封装等待线程及其状态、链接信息</td>
+</tr>
+<tr>
+  <td>prev / next</td>
+  <td>连接前驱节点与后继节点</td>
+</tr>
+</tbody>
+</table>
+<p>节点的具体字段及状态定义在不同 JDK 版本中存在变化。现阶段不需要背诵所有 Node 字段，只需要理解线程入队、等待、唤醒和重新获取资源的过程。</p>
+<h2>4.6.4 AQS 的获取资源流程</h2>
+<p>以 ReentrantLock 的独占模式为例，可以将获取资源的过程简化为下面的流程。</p>
+<figure><h3 style="margin:0 0 12px">AQS 获取资源流程</h3><div><div class="tile blue"><b>线程调用 acquire(1)</b></div><div class="arrow">↓</div><div class="tile blue"><b>tryAcquire(1) 尝试获取资源</b></div></div><div class="arrow">↓</div><div class="col2"><div><div class="tile green"><b>成功</b><div class="caption">直接执行任务</div></div></div><div><div><div class="tile gold"><b>失败：进入同步队列</b></div><div class="arrow">↓</div><div class="tile blue"><b>重新检查，必要时 park()</b></div><div class="arrow">↓</div><div class="tile blue"><b>恢复执行后重新尝试</b></div><div class="arrow">↓</div><div class="tile green"><b>成功后执行任务</b></div></div></div></div><figcaption>实际 AQS 还需要处理重试、取消、中断、超时等情况。</figcaption></figure>
+<h2>4.6.5 LockSupport：线程阻塞与唤醒</h2>
+<p>AQS 在管理等待线程时，会使用 LockSupport 提供的底层线程等待机制。这是对资料中 AQS 阻塞和唤醒过程的 API 层补充。</p>
+<pre><code class="language-java">LockSupport.park();
+</code></pre>
+<p>使当前线程等待，在获得许可、中断或其他允许返回的情况下恢复执行。</p>
+<pre><code class="language-java">LockSupport.unpark(thread);
+</code></pre>
+<p>为指定线程提供一个许可，使它能够从 park() 中恢复，或者使后续一次 park() 不必等待。可以把这个许可理解为一张最多只能存放一张的通行证。</p>
+<figure><h3 style="margin:0 0 12px">park 与 unpark 的关系</h3><div class="col2"><div><b>先 park，后 unpark</b><div><div class="tile blue"><b>park()</b><div class="caption">线程等待</div></div><div class="arrow">↓</div><div class="tile green"><b>unpark()</b><div class="caption">线程有机会继续执行</div></div></div></div><div><b>先 unpark，后 park</b><div><div class="tile green"><b>unpark()</b><div class="caption">许可已存在</div></div><div class="arrow">↓</div><div class="tile blue"><b>park()</b><div class="caption">消耗许可，不必等待</div></div></div></div></div></figure>
+<p>例如：</p>
+<pre><code class="language-java">import java.util.concurrent.locks.LockSupport;
+
+public class Main {
+    public static void main(String[] args)
+            throws InterruptedException {
+        Thread t = new Thread(() -&gt; {
+            System.out.println(&quot;子线程准备等待&quot;);
+            LockSupport.park();
+            System.out.println(&quot;子线程恢复执行&quot;);
+        });
+        t.start();
+        Thread.sleep(1000);
+        LockSupport.unpark(t);
+        t.join();
+    }
+}
+</code></pre>
+<p>典型输出：</p>
+<pre><code class="language-text">子线程准备等待
+子线程恢复执行
+</code></pre>
+<p>LockSupport 与第一章中的 wait()、notify() 存在一些区别。</p>
+<table>
+<thead>
+<tr>
+  <th>对比项</th>
+  <th>wait / notify</th>
+  <th>park / unpark</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>所属类</td>
+  <td>Object</td>
+  <td>LockSupport</td>
+</tr>
+<tr>
+  <td>是否要求持有监视器锁</td>
+  <td>是</td>
+  <td>否</td>
+</tr>
+<tr>
+  <td>等待时是否自动释放锁</td>
+  <td>wait 释放对应监视器锁</td>
+  <td>park 不自动释放已经持有的锁</td>
+</tr>
+<tr>
+  <td>通知对象</td>
+  <td>对象上的等待线程</td>
+  <td>指定 Thread</td>
+</tr>
+<tr>
+  <td>提前通知</td>
+  <td>没有等待者时通知不会保存</td>
+  <td>许可可以保留一次</td>
+</tr>
+</tbody>
+</table>
+<p>park() 也可能因为中断或虚假返回而结束等待。因此实际使用时必须重新检查等待条件，不能认为 park 返回就一定代表资源已经获取成功。</p>
+<h2>4.6.6 AQS 的完整排队过程</h2>
+<p>假设有三个线程 A、B、C，共同竞争同一把锁。</p>
+<figure><h3 style="margin:0 0 12px">AQS 排队、阻塞与唤醒演示</h3><div id="queueview" aria-live="polite"></div><div class="controls"><button id="queueprev">上一步</button><button id="queuereset">重置</button><button class="primary" id="queuenext">下一步</button></div><figcaption>展示没有取消、中断或其他线程插队时的一种典型独占获取顺序。</figcaption></figure>
+<p><strong>唤醒线程并不等于直接把锁交给线程。被唤醒的线程仍然需要按照同步规则重新尝试获取资源。</strong> AQS 维护 FIFO 结构的等待队列，也不意味着所有基于 AQS 的同步器都严格采用公平策略。</p>
+<hr />
+<h1>4.7 AQS 的独占模式与共享模式</h1>
+<p>在第三章中，我们已经学习了独占锁与共享锁。AQS 同样支持两种基本的同步模式。</p>
+<h2>4.7.1 独占模式（Exclusive Mode）</h2>
+<p>独占模式下，同一时刻只有一个线程能够以独占方式持有资源。典型例子就是 ReentrantLock。如果线程 A 已经持有锁，那么线程 B 和线程 C 就需要等待，直到锁能够重新获取。</p>
+<table>
+<thead>
+<tr>
+  <th>方法</th>
+  <th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>acquire(arg)</td>
+  <td>获取独占资源，必要时排队等待</td>
+</tr>
+<tr>
+  <td>release(arg)</td>
+  <td>释放独占资源</td>
+</tr>
+<tr>
+  <td>tryAcquire(arg)</td>
+  <td>子类定义尝试获取资源的规则</td>
+</tr>
+<tr>
+  <td>tryRelease(arg)</td>
+  <td>子类定义尝试释放资源的规则</td>
+</tr>
+<tr>
+  <td>isHeldExclusively()</td>
+  <td>判断当前线程是否独占持有资源</td>
+</tr>
+</tbody>
+</table>
+<p>其中，tryAcquire 和 tryRelease 等方法需要由具体同步器根据需求实现。</p>
+<h2>4.7.2 共享模式（Shared Mode）</h2>
+<p>共享模式下，可以允许多个线程在满足条件时同时获取资源。典型例子有 Semaphore、CountDownLatch 和 ReentrantReadWriteLock 的读锁。</p>
+<figure><h3 style="margin:0 0 12px">AQS 独占模式与共享模式</h3><b>独占模式：ReentrantLock</b><div class="col3"><div class="tile green"><b>线程 A</b><div class="caption">获得锁</div></div><div class="tile blue"><b>线程 B</b><div class="caption">等待</div></div><div class="tile blue"><b>线程 C</b><div class="caption">等待</div></div></div><div class="arrow">↓</div><div class="tile green"><b>独占资源</b></div><hr><b>共享模式：Semaphore（3 个许可证）</b><div class="col3"><div class="tile green"><b>线程 A</b><div class="caption">许可证 1</div></div><div class="tile green"><b>线程 B</b><div class="caption">许可证 2</div></div><div class="tile green"><b>线程 C</b><div class="caption">许可证 3</div></div></div></figure>
+<table>
+<thead>
+<tr>
+  <th>方法</th>
+  <th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>acquireShared(arg)</td>
+  <td>获取共享资源</td>
+</tr>
+<tr>
+  <td>releaseShared(arg)</td>
+  <td>释放共享资源</td>
+</tr>
+<tr>
+  <td>tryAcquireShared(arg)</td>
+  <td>子类定义共享资源的获取规则</td>
+</tr>
+<tr>
+  <td>tryReleaseShared(arg)</td>
+  <td>子类定义共享资源的释放规则</td>
+</tr>
+</tbody>
+</table>
+<p>与独占模式的 tryAcquire 返回 boolean 不同，tryAcquireShared 返回的是 int。</p>
+<table>
+<thead>
+<tr>
+  <th>返回值</th>
+  <th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>负数</td>
+  <td>获取失败</td>
+</tr>
+<tr>
+  <td>0</td>
+  <td>获取成功，但后续共享获取不一定能够继续成功，通常表示没有剩余资源</td>
+</tr>
+<tr>
+  <td>正数</td>
+  <td>获取成功，后续共享获取也可能成功</td>
+</tr>
+</tbody>
+</table>
+<p>AQS 可以根据共享资源的获取和释放情况，让其他符合条件的等待线程继续尝试。</p>
+<h2>4.7.3 以 Semaphore 理解共享模式</h2>
+<p>Semaphore 是信号量，用于控制可以同时访问某种资源的线程数量。假设一个停车场有三个车位。每辆车进入停车场，需要获得一个许可证；离开停车场时，则归还一个许可证。</p>
+<figure><h3 style="margin:0 0 12px">Semaphore 共享模式演示</h3><div class="tile green">state · 剩余许可证<div class="big" id="pv">3</div></div><div class="col3" id="parking" style="margin:12px 0"></div><div class="controls"><button class="primary" id="enter">车辆进入</button><button id="leave">车辆离开</button><button id="preset">重置</button></div><p id="pmsg" aria-live="polite">当前有 3 个可用许可证。</p><figcaption>这里模拟一次获取尝试及许可证变化，不实际维护等待车辆队列。</figcaption></figure>
+<p>对应 Java 代码：</p>
+<pre><code class="language-java">import java.util.concurrent.Semaphore;
+
+Semaphore semaphore = new Semaphore(3);
+semaphore.acquire();
+try {
+    // 使用共享资源
+} finally {
+    semaphore.release();
+}
+</code></pre>
+<p>在 Semaphore 中，AQS 的 state 就表示剩余许可证的数量。每次成功获取许可证时，state 减少；每次归还许可证时，state 增加。具体 Semaphore 的使用和应用场景将在第五章详细讲解。</p>
+<h2>4.7.4 以 CountDownLatch 理解共享模式</h2>
+<p>假设主线程需要等待三个子任务全部完成后，才能继续执行。</p>
+<pre><code class="language-java">CountDownLatch latch = new CountDownLatch(3);
+</code></pre>
+<p>这时 state 初始值为 3。</p>
+<figure><h3 style="margin:0 0 12px">CountDownLatch 的状态变化</h3><div class="diagramrow"><div class="tile blue"><b>3</b><div class="caption">初始</div></div><span class="diagramarrow">→</span><div class="tile blue"><b>2</b><div class="caption">完成 1 个</div></div><span class="diagramarrow">→</span><div class="tile blue"><b>1</b><div class="caption">完成 2 个</div></div><span class="diagramarrow">→</span><div class="tile green"><b>0</b><div class="caption">完成 3 个</div></div></div><figcaption>await() 等待 → 计数归零后允许继续执行</figcaption></figure>
+<p>每个子任务完成时调用一次：</p>
+<pre><code class="language-java">latch.countDown();
+</code></pre>
+<p>当计数归零之后，调用 await() 的等待线程就能够继续执行。CountDownLatch 的共享获取并不是消耗一个许可证，而是检查计数是否已经归零。这进一步说明，AQS 只是提供通用同步框架，state 的具体意义和资源获取规则由不同子类决定。</p>
+<hr />
+<h1>4.8 ReentrantLock 的底层实现（本章核心）</h1>
+<p>到这里，我们终于可以将 CAS、volatile、state、等待队列和可重入锁等知识串联起来。这一节主要采用简化源码的方式帮助你理解核心原理，不直接照搬某个 JDK 版本的全部实现。</p>
+<h2>4.8.1 ReentrantLock 与 AQS 的关系</h2>
+<p>ReentrantLock 并不是直接继承 AQS，而是在内部通过 Sync 类使用 AQS。ReentrantLock 内部采用不同的同步器实现公平锁和非公平锁策略。</p>
+<figure><h3 style="margin:0 0 12px">ReentrantLock 的内部类结构</h3><div class="tile blue"><b>AbstractQueuedSynchronizer</b></div><div class="arrow">↑ 继承</div><div class="tile green"><b>Sync</b><div class="caption">公共同步逻辑</div></div><div class="arrow">↑ 继承</div><div class="col2"><div class="tile blue"><b>FairSync</b><div class="caption">公平策略</div></div><div class="tile blue"><b>NonfairSync</b><div class="caption">非公平策略</div></div></div><div class="arrow">↑ 持有 Sync</div><div class="tile gold"><b>ReentrantLock</b></div></figure>
+<p>当我们创建：</p>
+<pre><code class="language-java">ReentrantLock lock = new ReentrantLock();
+</code></pre>
+<p>默认采用非公平同步器。如果创建：</p>
+<pre><code class="language-java">ReentrantLock lock = new ReentrantLock(true);
+</code></pre>
+<p>则采用公平同步器。</p>
+<h2>4.8.2 非公平锁的获取原理</h2>
+<p>非公平锁在尝试获取时，如果发现 state 为 0，可以直接通过 CAS 竞争锁，而不需要保证自己是等待队列中最早等待的线程。核心逻辑可以简化为：</p>
+<pre><code class="language-java">// 教学伪代码
+protected boolean tryAcquire(int acquires) {
+    Thread current = Thread.currentThread();
+    int c = getState();
+    if (c == 0) {
+        // 锁空闲，尝试 CAS 获取
+        if (compareAndSetState(0, acquires)) {
+            setExclusiveOwnerThread(current);
+            return true;
+        }
+    } else if (
+            current == getExclusiveOwnerThread()) {
+        // 当前线程已经持有锁，允许重入
+        int next = c + acquires;
+        if (next &lt; 0) {
+            throw new Error(&quot;持有次数溢出&quot;);
+        }
+        setState(next);
+        return true;
+    }
+    return false;
+}
+</code></pre>
+<figure><h3 style="margin:0 0 12px">非公平锁获取的三种情况</h3><div class="tile green"><b>state == 0</b><div class="caption">锁空闲：使用 CAS 尝试获取锁</div></div><div class="tile green"><b>state &gt; 0，Owner 是自己</b><div class="caption">重入：持有次数增加</div></div><div class="tile gold"><b>state &gt; 0，Owner 是其他线程</b><div class="caption">获取失败：由 AQS 处理排队与等待</div></div></figure>
+<p>为什么第一次获取锁需要 CAS，而重入时可以直接 setState？因为第一次获取锁时可能有多个线程共同竞争 state。而重入时已经确定当前线程是唯一的独占锁持有者，所以不存在其他线程同时修改该持有次数的竞争。</p>
+<h2>4.8.3 公平锁的获取原理</h2>
+<p>公平锁与非公平锁之间的关键区别之一，是在锁空闲时，公平策略会检查当前线程之前是否还有等待线程。简化的公平获取条件：</p>
+<pre><code class="language-java">if (c == 0) {
+    if (!hasQueuedPredecessors()
+            &amp;&amp; compareAndSetState(0, acquires)) {
+        setExclusiveOwnerThread(current);
+        return true;
+    }
+}
+</code></pre>
+<p>其中 <code>hasQueuedPredecessors()</code> 用于判断同步队列中是否存在排在当前线程之前的等待线程。如果有前驱等待线程，公平获取路径就不会直接通过这一分支获取锁。</p>
+<figure><h3 style="margin:0 0 12px">公平与非公平竞争演示</h3><label>锁策略<select id="fmode"><option value="fair">公平锁</option><option value="nonfair">非公平锁</option></select></label><div class="tile green" style="margin:12px 0"><div id="fv" class="big">state = 0</div><div id="fo" class="caption">锁尚未由新线程 C 获取</div></div><div class="col2"><div class="tile blue">线程 A<br>队首等待</div><div class="tile blue">线程 B<br>排队等待</div></div><div class="controls"><button class="primary" id="ftry">新线程 C 尝试获取锁</button><button id="freset">重置</button></div><p id="fmsg"></p><figcaption>非公平模式展示的是新线程可能抢占成功的一种情况，不意味着新线程一定会抢到锁。公平策略的无参数 tryLock() 例外见第三章。</figcaption></figure>
+<p>小林 coding 在使用 AQS 实现可重入公平锁的示例中，也通过 hasQueuedPredecessors()、CAS 和重入计数来实现这些规则。</p>
+<h2>4.8.4 ReentrantLock 的释放原理</h2>
+<p>释放锁时，需要先判断当前线程是否有权释放这把锁，再减少持有次数。核心逻辑如下：</p>
+<pre><code class="language-java">// 教学伪代码
+protected boolean tryRelease(int releases) {
+    if (Thread.currentThread()
+            != getExclusiveOwnerThread()) {
+        throw new IllegalMonitorStateException();
+    }
+    int c = getState() - releases;
+    boolean free = false;
+    if (c == 0) {
+        free = true;
+        setExclusiveOwnerThread(null);
+    }
+    setState(c);
+    return free;
+}
+</code></pre>
+<p>如果当前持有次数为 2，执行一次 unlock()，state 只会从 2 变成 1。此时锁并没有真正释放。只有当 state 变成 0 时，才代表当前线程已经完全释放锁。AQS 的 release() 方法会根据释放结果处理等待线程的唤醒。这里也能看出 tryRelease() 返回 true 的含义是资源已经完全释放，而不只是成功减少了一次持有计数。</p>
+<h2>4.8.5 自己实现一个简化版可重入公平锁（进阶实战）</h2>
+<p>这是本章综合性最强的代码案例。小林 coding 资料中有一道「如何用 AQS 实现一个可重入的公平锁」的面试题。下面根据其中的实现思路编写一个精简教学版本。</p>
+<pre><code class="language-java">import java.util.concurrent.locks.AbstractQueuedSynchronizer;
+
+class MyFairLock {
+    private final Sync sync = new Sync();
+
+    private static class Sync
+            extends AbstractQueuedSynchronizer {
+
+        @Override
+        protected boolean tryAcquire(int acquires) {
+            Thread current = Thread.currentThread();
+            int state = getState();
+            // 情况一：锁空闲
+            if (state == 0) {
+                // 公平性检查 + CAS
+                if (!hasQueuedPredecessors()
+                        &amp;&amp; compareAndSetState(
+                                0, acquires)) {
+                    setExclusiveOwnerThread(current);
+                    return true;
+                }
+            // 情况二：当前线程已经持有锁
+            } else if (current
+                    == getExclusiveOwnerThread()) {
+                int next = state + acquires;
+                if (next &lt; 0) {
+                    throw new Error(&quot;持有次数溢出&quot;);
+                }
+                setState(next);
+                return true;
+            }
+            // 情况三：获取失败
+            return false;
+        }
+
+        @Override
+        protected boolean tryRelease(int releases) {
+            if (Thread.currentThread()
+                    != getExclusiveOwnerThread()) {
+                throw new IllegalMonitorStateException();
+            }
+            int next = getState() - releases;
+            boolean free = next == 0;
+            if (free) {
+                setExclusiveOwnerThread(null);
+            }
+            setState(next);
+            return free;
+        }
+    }
+
+    public void lock() {
+        sync.acquire(1);
+    }
+    public void unlock() {
+        sync.release(1);
+    }
+}
+</code></pre>
+<p>接下来编写测试程序：</p>
+<pre><code class="language-java">public class Main {
+    private static final MyFairLock lock =
+            new MyFairLock();
+    private static int count = 0;
+
+    public static void main(String[] args)
+            throws InterruptedException {
+        Runnable task = () -&gt; {
+            for (int i = 0; i &lt; 10000; i++) {
+                lock.lock();
+                try {
+                    // 再次加锁，测试可重入性
+                    lock.lock();
+                    try {
+                        count++;
+                    } finally {
+                        lock.unlock();
+                    }
+                } finally {
+                    lock.unlock();
+                }
+            }
+        };
+        Thread t1 = new Thread(task);
+        Thread t2 = new Thread(task);
+        t1.start();
+        t2.start();
+        t1.join();
+        t2.join();
+        System.out.println(count);
+    }
+}
+</code></pre>
+<p>将两个类放入同一个 Main.java 文件，或者分别保存为 MyFairLock.java 和 Main.java，并放在同一个包中。</p>
+<p>预期输出：</p>
+<pre><code class="language-text">20000
+</code></pre>
+<figure><h3 style="margin:0 0 12px">自定义锁与 AQS 的分工</h3><div class="col2"><div><div class="tile blue"><b>我们编写的 Sync</b><div class="caption">tryAcquire()：定义何时可以获得锁；tryRelease()：定义何时完全释放锁；公平检查、重入计数：定义当前同步器的规则</div></div></div><div><div class="tile green"><b>AQS 已经提供</b><div class="caption">acquire()：组织资源获取流程；release()：组织资源释放流程；入队、等待、唤醒：管理等待线程</div></div></div></div></figure>
+<p>整个自定义锁中，我们没有自己编写双向链表，没有直接调用 park()，也没有手动唤醒线程。因为 AQS 已经提供了这些通用功能。这正是 AQS 的设计价值。不过，上面只是用于学习的精简锁，并没有实现完整 Lock 接口、Condition、超时获取、可中断获取等功能，实际开发中请直接使用标准的 ReentrantLock。</p>
+<hr />
+<h1>第四章知识总结</h1>
+<h2>一、CAS 与 AQS 的核心区别</h2>
+<table>
+<thead>
+<tr>
+  <th>对比项</th>
+  <th>CAS</th>
+  <th>AQS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>全称</td>
+  <td>Compare And Swap</td>
+  <td>AbstractQueuedSynchronizer</td>
+</tr>
+<tr>
+  <td>中文名称</td>
+  <td>比较并交换</td>
+  <td>抽象队列同步器</td>
+</tr>
+<tr>
+  <td>本质</td>
+  <td>原子操作机制</td>
+  <td>同步器构建框架</td>
+</tr>
+<tr>
+  <td>核心作用</td>
+  <td>安全地比较和修改数据</td>
+  <td>管理同步状态和等待线程</td>
+</tr>
+<tr>
+  <td>竞争失败</td>
+  <td>由调用者决定是否重试</td>
+  <td>可以安排线程排队与等待</td>
+</tr>
+<tr>
+  <td>典型应用</td>
+  <td>AtomicInteger</td>
+  <td>ReentrantLock、Semaphore</td>
+</tr>
+<tr>
+  <td>两者关系</td>
+  <td>为 AQS 提供原子操作能力</td>
+  <td>利用 CAS 等机制实现同步</td>
+</tr>
+</tbody>
+</table>
+<h2>二、本章知识点之间的联系</h2>
+<figure><h3 style="margin:0 0 12px">本章知识点之间的联系</h3><div><div class="tile blue"><b>共享数据的并发修改</b><div class="caption">count++ 不是原子操作</div></div><div class="arrow">↓</div><div class="tile blue"><b>CAS</b><div class="caption">通过比较交换保证原子条件更新</div></div></div><div class="arrow">↓</div><div class="col2"><div class="tile gold"><b>ABA 问题</b><div class="caption">通过版本号等手段解决</div></div><div class="tile gold"><b>自旋开销</b><div class="caption">减少无效的持续竞争</div></div></div><div class="arrow">↓</div><div class="tile green"><b>AQS</b><div class="caption">volatile state + CAS + FIFO 队列 + LockSupport</div></div><div class="arrow">↓</div><div class="col2"><div class="tile blue"><b>独占模式</b><div class="caption">ReentrantLock</div></div><div class="tile blue"><b>共享模式</b><div class="caption">Semaphore、CountDownLatch</div></div></div><div class="arrow">↓</div><div class="tile green"><b>JUC 并发工具</b><div class="caption">下一章将学习的实际应用</div></div></figure>
+<h2>三、核心知识对照表</h2>
+<table>
+<thead>
+<tr>
+  <th>知识点</th>
+  <th>必须掌握的内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>CAS</td>
+  <td>比较预期值并原子更新</td>
+</tr>
+<tr>
+  <td>ABA</td>
+  <td>数值恢复原状，普通 CAS 无法发现中间变化</td>
+</tr>
+<tr>
+  <td>AtomicStampedReference</td>
+  <td>同时比较引用与版本号</td>
+</tr>
+<tr>
+  <td>AtomicInteger</td>
+  <td>提供整数的原子操作</td>
+</tr>
+<tr>
+  <td>LongAdder</td>
+  <td>通过分散更新降低计数竞争</td>
+</tr>
+<tr>
+  <td>自旋</td>
+  <td>不挂起，循环检查或尝试</td>
+</tr>
+<tr>
+  <td>AQS</td>
+  <td>通用同步器框架</td>
+</tr>
+<tr>
+  <td>state</td>
+  <td>volatile 修饰的同步状态</td>
+</tr>
+<tr>
+  <td>CLH 变体队列</td>
+  <td>管理等待线程</td>
+</tr>
+<tr>
+  <td>LockSupport</td>
+  <td>提供 park 与 unpark 机制</td>
+</tr>
+<tr>
+  <td>独占模式</td>
+  <td>独占式资源获取</td>
+</tr>
+<tr>
+  <td>共享模式</td>
+  <td>允许符合条件的多个线程获取资源</td>
+</tr>
+<tr>
+  <td>ReentrantLock</td>
+  <td>利用 AQS 实现公平性、互斥与可重入</td>
+</tr>
+</tbody>
+</table>
+<h1>第四章学习检查清单</h1>
+<figure><h3 style="margin:0 0 12px">第四章掌握情况</h3><p id="checkcount">0/18</p><div class="bartrack"><div class="barfill" id="checkbar" style="width:0%"></div></div><div id="checks"><label class="check"><input type="checkbox"> 能够解释 CAS 的三个操作数</label><label class="check"><input type="checkbox"> 理解 CAS 为什么具有原子性</label><label class="check"><input type="checkbox"> 理解 CAS 失败与循环重试的关系</label><label class="check"><input type="checkbox"> 能够解释 ABA 问题的产生过程</label><label class="check"><input type="checkbox"> 掌握 AtomicStampedReference 的基本使用</label><label class="check"><input type="checkbox"> 掌握 AtomicInteger 常用方法</label><label class="check"><input type="checkbox"> 理解原子类的多个方法组合不一定安全</label><label class="check"><input type="checkbox"> 了解 LongAdder 的分散计数思想</label><label class="check"><input type="checkbox"> 理解自旋与阻塞的区别</label><label class="check"><input type="checkbox"> 能够解释 AQS 的设计目的</label><label class="check"><input type="checkbox"> 理解不同同步器中 state 的含义</label><label class="check"><input type="checkbox"> 理解 AQS 同步队列的结构</label><label class="check"><input type="checkbox"> 理解 park 与 unpark</label><label class="check"><input type="checkbox"> 掌握 AQS 获取和释放资源的过程</label><label class="check"><input type="checkbox"> 区分独占模式与共享模式</label><label class="check"><input type="checkbox"> 理解 ReentrantLock 的公平与非公平获取策略</label><label class="check"><input type="checkbox"> 理解 ReentrantLock 的重入和释放机制</label><label class="check"><input type="checkbox"> 能够看懂简化版 AQS 公平锁代码</label></div></figure>
+<h1>第四章课后测试</h1>
+<figure><h3 style="margin:0 0 12px">CAS 与 AQS · 10 道测试题</h3><p id="qcount">0/10</p><form id="quiz"><div class="question"><b>1. CAS 的三个操作数分别是什么？</b><label class="option"><input type="radio" name="q0" value="0"> A. 线程、锁、队列</label><label class="option"><input type="radio" name="q0" value="1"> B. 内存位置、预期值、新值</label><label class="option"><input type="radio" name="q0" value="2"> C. 堆、栈、方法区</label><label class="option"><input type="radio" name="q0" value="3"> D. 线程 ID、优先级、状态</label><div class="result" id="qr0"></div></div><div class="question"><b>2. 当前值为 20，执行 compareAndSet(10, 30)，结果是什么？</b><label class="option"><input type="radio" name="q1" value="0"> A. 返回 true，值变为 30</label><label class="option"><input type="radio" name="q1" value="1"> B. 返回 false，值保持 20</label><label class="option"><input type="radio" name="q1" value="2"> C. 返回 true，值变为 10</label><label class="option"><input type="radio" name="q1" value="3"> D. 必然抛出异常</label><div class="result" id="qr1"></div></div><div class="question"><b>3. ABA 问题的本质是什么？</b><label class="option"><input type="radio" name="q2" value="0"> A. CAS 不具有原子性</label><label class="option"><input type="radio" name="q2" value="1"> B. 线程不能访问共享变量</label><label class="option"><input type="radio" name="q2" value="2"> C. 普通 CAS 无法识别数值恢复前的中间变化</label><label class="option"><input type="radio" name="q2" value="3"> D. volatile 不能用于整数</label><div class="result" id="qr2"></div></div><div class="question"><b>4. 哪个类可以利用版本号解决 ABA 问题？</b><label class="option"><input type="radio" name="q3" value="0"> A. AtomicInteger</label><label class="option"><input type="radio" name="q3" value="1"> B. AtomicBoolean</label><label class="option"><input type="radio" name="q3" value="2"> C. ThreadLocal</label><label class="option"><input type="radio" name="q3" value="3"> D. AtomicStampedReference</label><div class="result" id="qr3"></div></div><div class="question"><b>5. AtomicInteger 初始值为 5，调用 getAndIncrement() 返回多少？</b><label class="option"><input type="radio" name="q4" value="0"> A. 4</label><label class="option"><input type="radio" name="q4" value="1"> B. 5</label><label class="option"><input type="radio" name="q4" value="2"> C. 6</label><label class="option"><input type="radio" name="q4" value="3"> D. 0</label><div class="result" id="qr4"></div></div><div class="question"><b>6. CAS 持续失败并自旋重试，主要会带来什么问题？</b><label class="option"><input type="radio" name="q5" value="0"> A. 增加磁盘容量</label><label class="option"><input type="radio" name="q5" value="1"> B. 浪费 CPU 资源</label><label class="option"><input type="radio" name="q5" value="2"> C. 关闭 JVM</label><label class="option"><input type="radio" name="q5" value="3"> D. 保证所有线程公平</label><div class="result" id="qr5"></div></div><div class="question"><b>7. AQS 中的 state 是否总是表示锁的持有次数？</b><label class="option"><input type="radio" name="q6" value="0"> A. 是</label><label class="option"><input type="radio" name="q6" value="1"> B. 不是，含义由具体同步器决定</label><label class="option"><input type="radio" name="q6" value="2"> C. 只有 JDK 8 是</label><label class="option"><input type="radio" name="q6" value="3"> D. state 表示线程 ID</label><div class="result" id="qr6"></div></div><div class="question"><b>8. AQS 唤醒等待线程后，该线程是否一定已经获得锁？</b><label class="option"><input type="radio" name="q7" value="0"> A. 一定获得</label><label class="option"><input type="radio" name="q7" value="1"> B. 不一定，还需要重新尝试获取</label><label class="option"><input type="radio" name="q7" value="2"> C. 只能获得读锁</label><label class="option"><input type="radio" name="q7" value="3"> D. 一定进入 TERMINATED 状态</label><div class="result" id="qr7"></div></div><div class="question"><b>9. 以下哪个主要采用 AQS 共享模式？</b><label class="option"><input type="radio" name="q8" value="0"> A. ReentrantLock</label><label class="option"><input type="radio" name="q8" value="1"> B. synchronized</label><label class="option"><input type="radio" name="q8" value="2"> C. Semaphore</label><label class="option"><input type="radio" name="q8" value="3"> D. 普通 AtomicInteger</label><div class="result" id="qr8"></div></div><div class="question"><b>10. 公平 ReentrantLock 的获取策略中，hasQueuedPredecessors() 主要用于什么？</b><label class="option"><input type="radio" name="q9" value="0"> A. 计算线程数量</label><label class="option"><input type="radio" name="q9" value="1"> B. 检查是否有排在当前线程之前的等待线程</label><label class="option"><input type="radio" name="q9" value="2"> C. 增加重入计数</label><label class="option"><input type="radio" name="q9" value="3"> D. 删除整个同步队列</label><div class="result" id="qr9"></div></div></form><p id="qscore" class="quizscore" aria-live="polite"></p><div class="controls"><button class="primary" id="qgrade" disabled>提交答案，查看解析</button><button id="qreset">重新测试</button></div></figure>
+<hr />
+<h1>下一章：JUC 并发工具</h1>
+<figure><h3 style="margin:0 0 12px">课程讲解进度</h3><p>✓ 第一章：多线程基础 <span class="caption">已讲解</span></p><p>✓ 第二章：并发安全与 JMM <span class="caption">已讲解</span></p><p>✓ 第三章：Java 锁机制 <span class="caption">已讲解</span></p><p>✓ 第四章：CAS 与 AQS <span class="caption">已讲解</span></p><p>→ 第五章：JUC 并发工具 <span class="caption">下一章</span></p><p>○ 第六章：线程池 <span class="caption"></span></p><p>○ 第七章：异步编程与实战 <span class="caption"></span></p><div class="bartrack"><div class="barfill" style="width:57.14%"></div></div><p class="caption">课程讲解进度：4/7 章（约 57%）</p></figure>
+<p>前四章主要是帮助你理解 Java 并发编程的基本原理。从第五章开始，我们就要进一步学习 Java 在实际后端开发中提供的各种并发工具，包括 ConcurrentHashMap、BlockingQueue、CountDownLatch、Semaphore 和 ThreadLocal 等。</p>
+<p><strong>本章学习建议：</strong> CAS、ABA、AtomicInteger、AQS 的 state 和等待队列需要重点掌握。ReentrantLock 的获取与释放流程需要能够自己解释。第一遍暂时不用逐行背诵 AQS 源码，只要能够独立画出线程获取失败、进入队列、阻塞、唤醒、重新竞争的过程，就已经达到了很好的学习效果。</p>
+<h2>参考资料与说明</h2>
+<p>主要参考：项目中上传的《300道+Java面试题（Java基础+集合+并发+JVM+Spring）-小林coding-v2.0.pdf》，Java 并发编程面试题中的 CAS、ABA、原子类、AQS、CAS 和 AQS 有什么关系、如何用 AQS 实现一个可重入的公平锁等主题。LongAdder、LockSupport 的 API 细节、教学伪代码、测试与图解为教学补充，而非原 PDF 逐字摘录。不同 JDK 版本的实现细节可能不同。</p>
+</main><script>
+const $=id=>document.getElementById(id);const T=(title,value,style='blue')=>`<div class="tile ${style}"><div class="caption">${title}</div><div class="big">${value}</div></div>`;const pair=(a,b)=>`<div class="col2">${a}${b}</div>`;
+let cv=10;function validateCas(){let a=$('ce').value,b=$('cn').value;$('casGo').disabled=!a.trim()||!b.trim()||!Number.isInteger(+a)||!Number.isInteger(+b)};['ce','cn'].forEach(id=>$(id).oninput=()=>{$('casMsg').textContent='';validateCas()});$('casGo').onclick=()=>{let a=+$('ce').value,b=+$('cn').value,old=cv,ok=cv===a;if(ok)cv=b;$('cv').textContent=cv;$('casMsg').className=ok?'good':'bad';$('casMsg').textContent=ok?`CAS 成功，返回 true：当前值 ${old} 等于预期值 ${a}，成功更新为 ${b}。`:`CAS 失败，返回 false：当前值 ${old} 不等于预期值 ${a}，不执行更新。`};$('casReset').onclick=()=>{cv=10;$('cv').textContent=10;$('ce').value=10;$('cn').value=20;$('casMsg').textContent='';validateCas()};
+function steps(id,n,render){let i=0;function draw(){$(id+'view').innerHTML=`<p class="caption">第 ${i+1}/${n} 步</p>`+render(i);$(id+'prev').disabled=i===0;$(id+'next').disabled=i===n-1}$(id+'prev').onclick=()=>{if(i>0)i--;draw()};$(id+'next').onclick=()=>{if(i<n-1)i++;draw()};$(id+'reset').onclick=()=>{i=0;draw()};draw();return ()=>{i=0;draw()}}
+const inc=[['初始状态',0,'准备读取','准备读取'],['线程 A 读取 count = 0',0,'预期 0，新值 1','准备读取'],['线程 B 也读取 count = 0',0,'预期 0，新值 1','预期 0，新值 1'],['线程 A 执行 CAS(0, 1)，成功',1,'更新成功','预期 0，新值 1'],['线程 B 执行 CAS(0, 1)，失败',1,'执行完毕','CAS 失败'],['线程 B 重新读取 count = 1',1,'执行完毕','预期 1，新值 2'],['线程 B 执行 CAS(1, 2)，成功',2,'执行完毕','更新成功']];steps('inc',7,i=>{let [s,v,a,b]=inc[i];return T('共享变量 count',v,i===6?'green':'blue')+pair(`<div class="tile">线程 A<br>${a}</div>`,`<div class="tile ${i===4?'red':''}">线程 B<br>${b}</div>`)+`<p><b>${s}</b></p>`});
+const aba=[['线程 A 读取初始状态',100,0],['线程 B 将 100 修改为 50',50,1],['线程 B 将 50 修改回 100',100,2],['线程 A 尝试将 100 修改为 200',100,2]];let resetAba=steps('aba',4,i=>{let [s,v,stamp]=aba[i],st=$('abamode').value==='stamp';return pair(T('线程 A 保存的预期状态',st?'100 / 版本 0':100),T('共享变量的当前状态',st?`${v} / 版本 ${stamp}`:i===3?200:v,'green'))+`<p><b>${s}</b></p>`+(i===3?`<p class="${st?'good':'bad'}">${st?'CAS 失败：版本号 2 不等于预期版本号 0，识别出中间变化。':'CAS 成功：只比较数值，没有识别中间变化。'}</p>`:'')});$('abamode').onchange=resetAba;
+let av=0;[['incrementAndGet()',1,true],['getAndIncrement()',1,false],['decrementAndGet()',-1,true],['getAndDecrement()',-1,false],['addAndGet(5)',5,true],['getAndAdd(5)',5,false]].forEach(([s,d,n])=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>{$('ar').textContent=n?av+d:av;av+=d;$('av').textContent=av;$('al').textContent='最近执行：'+s};$('apibtns').append(b)});$('apireset').onclick=()=>{av=0;$('av').textContent=0;$('ar').textContent='—';$('al').textContent='最近执行：尚未执行操作'};
+const queue=[['初始状态，锁未被占用',0,'无',[],'三个线程准备获取锁'],['线程 A 通过 CAS 获得锁',1,'A',[],'A 执行临界区'],['线程 B 获取失败，进入队列',1,'A',['B'],'B 在必要时 park 等待'],['线程 C 获取失败，也进入队列',1,'A',['B','C'],'B、C 等待锁'],['A 释放锁，通知队首等待线程',0,'无',['B','C'],'B 被唤醒，但还没有获得锁'],['B 重新尝试并获得锁',1,'B',['C'],'B 执行任务，C 等待'],['B 释放锁，通知 C',0,'无',['C'],'C 获得重新竞争机会'],['C 重新尝试并获得锁',1,'C',[],'C 执行任务'],['C 释放锁，全部执行完成',0,'无',[],'同步队列没有等待线程']];steps('queue',9,i=>{let [s,v,o,q,d]=queue[i];return pair(T('state',v),T('Owner',o,'green'))+`<p class="caption">FIFO 同步队列</p><div class="diagramrow"><div class="tile">head</div>${q.map((t,j)=>`<span class="diagramarrow">→</span><div class="tile blue">线程 ${t}<div class="caption">${([4,6].includes(i)&&j===0)?'已唤醒':'等待'}</div></div>`).join('')}${q.length?'':'<span class="caption">当前没有等待线程</span>'}</div><p><b>${s}</b><br>${d}</p>`});
+let p=3;function parking(msg){$('pv').textContent=p;$('parking').innerHTML=[0,1,2].map(i=>`<div class="tile ${i<3-p?'blue':'green'}">车位 ${i+1}<br>${i<3-p?'已占用':'空闲'}</div>`).join('');$('pmsg').textContent=msg;$('leave').disabled=p===3}parking('当前有 3 个可用许可证。');$('enter').onclick=()=>{if(p>0){p--;parking('acquire 成功：获得一个许可证。')}else parking('许可证不足：新的 acquire 需要等待。')};$('leave').onclick=()=>{if(p<3){p++;parking('release：归还一个许可证，等待线程可以重新尝试。')}};$('preset').onclick=()=>{p=3;parking('当前有 3 个可用许可证。')};
+function fairReset(){$('fv').textContent='state = 0';$('fo').textContent='锁尚未由新线程 C 获取';$('fmsg').textContent='';$('ftry').disabled=false}$('fmode').onchange=fairReset;$('freset').onclick=fairReset;$('ftry').onclick=()=>{let fair=$('fmode').value==='fair';$('fv').textContent=fair?'等待队首获取':'state = 1';$('fo').textContent=fair?'锁尚未由新线程 C 获取':'Owner：线程 C';$('fmsg').textContent=fair?'hasQueuedPredecessors() 返回 true。线程 C 不能直接插队获取锁，需要等待。':'线程 C 不需要先检查等待顺序，在本次模拟中 CAS 成功，直接获得了锁。';$('ftry').disabled=true};
+$('checks').onchange=()=>{let n=$('checks').querySelectorAll('input:checked').length;$('checkcount').textContent=n+'/18';$('checkbar').style.width=n/18*100+'%'};
+const quiz=[["CAS 的三个操作数分别是什么？", ["线程、锁、队列", "内存位置、预期值、新值", "堆、栈、方法区", "线程 ID、优先级、状态"], 1, "CAS 比较内存位置中的当前值与预期值，匹配时原子更新为新值。"], ["当前值为 20，执行 compareAndSet(10, 30)，结果是什么？", ["返回 true，值变为 30", "返回 false，值保持 20", "返回 true，值变为 10", "必然抛出异常"], 1, "当前值与预期值不一致，因此 CAS 不执行更新。"], ["ABA 问题的本质是什么？", ["CAS 不具有原子性", "线程不能访问共享变量", "普通 CAS 无法识别数值恢复前的中间变化", "volatile 不能用于整数"], 2, "CAS 只能根据比较的信息判断是否允许更新，并不自动记录历史。"], ["哪个类可以利用版本号解决 ABA 问题？", ["AtomicInteger", "AtomicBoolean", "ThreadLocal", "AtomicStampedReference"], 3, "AtomicStampedReference 可以同时原子比较引用与版本号。"], ["AtomicInteger 初始值为 5，调用 getAndIncrement() 返回多少？", ["4", "5", "6", "0"], 1, "getAndIncrement 返回旧值 5，调用后变量变为 6。"], ["CAS 持续失败并自旋重试，主要会带来什么问题？", ["增加磁盘容量", "浪费 CPU 资源", "关闭 JVM", "保证所有线程公平"], 1, "大量持续重试会消耗 CPU 执行资源。"], ["AQS 中的 state 是否总是表示锁的持有次数？", ["是", "不是，含义由具体同步器决定", "只有 JDK 8 是", "state 表示线程 ID"], 1, "ReentrantLock 中是持有次数，Semaphore 中是剩余许可证，CountDownLatch 中是倒计数。"], ["AQS 唤醒等待线程后，该线程是否一定已经获得锁？", ["一定获得", "不一定，还需要重新尝试获取", "只能获得读锁", "一定进入 TERMINATED 状态"], 1, "唤醒只是恢复执行或竞争的机会，不等于直接转移锁所有权。"], ["以下哪个主要采用 AQS 共享模式？", ["ReentrantLock", "synchronized", "Semaphore", "普通 AtomicInteger"], 2, "Semaphore 使用共享获取与释放管理许可证。"], ["公平 ReentrantLock 的获取策略中，hasQueuedPredecessors() 主要用于什么？", ["计算线程数量", "检查是否有排在当前线程之前的等待线程", "增加重入计数", "删除整个同步队列"], 1, "公平获取会检查排队情况，避免直接超越已经等待的线程。"]];function clearGrade(){let n=$('quiz').querySelectorAll('input:checked').length;$('qcount').textContent=n+'/10';$('qgrade').disabled=n!==10;$('qscore').textContent='';quiz.forEach((q,i)=>$('qr'+i).style.display='none')}$('quiz').onchange=clearGrade;$('qgrade').onclick=()=>{let score=0;quiz.forEach((q,i)=>{let ok=Number(document.querySelector(`input[name=q${i}]:checked`).value)===q[2];if(ok)score+=10;let r=$('qr'+i);r.style.display='block';r.className='result '+(ok?'good':'bad');r.textContent=(ok?'正确。':'错误。')+'正确答案：'+String.fromCharCode(65+q[2])+'。'+q[3]});$('qscore').textContent='本章测试成绩：'+score+' / 100。'+(score>=80?'基础知识掌握得不错，可以继续结合 AQS 代码进行巩固。':'建议回顾错题所对应的知识点。')};$('qreset').onclick=()=>{$('quiz').reset();clearGrade()};
+</script></body></html>

@@ -1,0 +1,1737 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>第三章：Java 锁机制</title><style>*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.75;color:#202124;background:#fff;margin:0}main{max-width:850px;margin:auto;padding:28px 24px 64px}h1{font-size:1.85rem;line-height:1.4;margin:1.5em 0 .6em}h2{font-size:1.4rem;line-height:1.4;margin:1.4em 0 .5em}h3{font-size:1.16rem}p{margin:.8em 0}hr{border:0;border-top:1px solid #ddd;margin:2em 0}pre{background:#f5f5f5;border:1px solid #e4e4e4;border-radius:10px;padding:14px;overflow:auto;line-height:1.5;tab-size:4}code{font-family:Consolas,monospace;font-size:.9em}p code,td code{background:#eee;border-radius:4px;padding:2px 4px}table{width:100%;border-collapse:collapse;margin:1.1em 0;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid #ddd}th{font-weight:700}figure,.card{border:1px solid #d6d6d6;border-radius:16px;margin:1.2em 0;padding:16px;break-inside:avoid}figure{display:block}figcaption,.caption{font-size:.85em;color:#666;margin-top:8px}svg{width:100%;height:auto;display:block}img{max-width:100%;height:auto}button{border:1px solid #ccc;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;background:white;color:#222}button.primary{background:#333;color:white}button:disabled{opacity:.4;cursor:default}input[type=checkbox],input[type=radio]{accent-color:#198779}label.check,label.option{display:block;padding:5px 0;cursor:pointer}label.check:has(input:checked){color:#777;text-decoration:line-through}.bartrack{height:8px;background:#eee;border-radius:6px;overflow:hidden}.barfill{height:100%;background:#159581;border-radius:6px}.flex{display:flex;align-items:center;gap:12px}.col2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.col3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tile{border:1px solid #ccc;border-radius:8px;padding:12px;text-align:center}.tile.blue{background:#3975c615;border-color:#3975c6}.tile.green{background:#15958115;border-color:#159581}.tile.gold{background:#bd873715;border-color:#bd8737}.tile.red{background:#c9545415;border-color:#c95454}.big{font-size:1.8em;font-weight:bold}.arrow{text-align:center;color:#777;font-size:1.4em;line-height:1.2}.controls{display:flex;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}.question{padding:12px 0;border-bottom:1px solid #ddd}.question .result{display:none}.good{color:#15836f}.bad{color:#bd4040}.note{font-size:.85em;color:#666;border-bottom:1px solid #ddd;padding-bottom:12px}.user{background:#e9f4fb;border-radius:18px;padding:16px;margin:0 0 24px auto;max-width:85%}.user img{display:block;width:250px;margin-bottom:12px}.rowbar{display:grid;grid-template-columns:135px 1fr 72px;gap:10px;align-items:center;margin:10px 0}.rowbar .bartrack{height:21px}.steptext{min-height:3em}.source{font-size:.8em;color:#666}.screenshot{display:block;width:420px;margin:auto}@media(max-width:520px){main{padding:15px}h1{font-size:1.5rem}.rowbar{grid-template-columns:100px 1fr 55px}.col3{grid-template-columns:1fr}figure,.card{padding:12px}}@media print{main{max-width:none;padding:0}button,.controls{display:none}body{font-size:11pt}pre{white-space:pre-wrap;word-break:break-word}h1,h2,h3{break-after:avoid}.card,figure{break-inside:avoid}}</style></head><body><main><div class="note">对话内容离线重建版 · 正文按原对话整理；图表、交互控件以独立网页形式重建，原对话引用与跳转按钮不保留原平台功能。</div><div class="user">接下来请为我讲解第三章的内容，“03　锁机制”，输出完之后，再把第三章的内容弄成一个我可以下载的文件</div>
+
+<h1>第三章：Java 锁机制</h1>
+<p>在前两章中，我们已经学习了多线程的基本使用，以及并发安全、JMM、volatile、happens-before 等知识。</p>
+<p>现在，我们正式进入 Java 并发编程的核心原理部分。</p>
+<p>这三章之间的关系非常清晰：</p>
+<ul>
+<li>第一章：如何让多个线程工作？</li>
+<li>第二章：为什么多个线程一起工作会出现问题？</li>
+<li>第三章：如何通过锁解决这些问题？</li>
+</ul>
+<p>小林 coding 在并发篇开头，特别强调了 synchronized、ReentrantLock、锁升级以及 AQS 这条知识主线。这也是 Java 后端面试中非常重要的一部分。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 503" role="img"><rect x="4" y="223.5" width="94" height="56" rx="5" fill="#3975c6" stroke="#3975c6"/><text x="51" y="243.5" font-size="12" fill="white" text-anchor="middle" font-weight="bold">第三章</text><text x="51" y="258.5" font-size="12" fill="white" text-anchor="middle" font-weight="bold">Java 锁机制</text><path d="M98 251.5 H112 M112 23 V473" fill="none" stroke="#999" stroke-width="1.4"/><path d="M112 23 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="4" width="213" height="39" rx="5" fill="#3975c618" stroke="#3975c6"/><text x="132" y="19" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">3.1 什么是锁，为什么需要锁</text><text x="132" y="35" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 68 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="49" width="213" height="39" rx="5" fill="#3975c618" stroke="#3975c6"/><text x="132" y="64" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">3.2 synchronized 的基本使用</text><text x="132" y="80" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 113 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="94" width="213" height="39" rx="5" fill="#15958118" stroke="#159581"/><text x="132" y="109" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">3.3 synchronized 底层原理</text><text x="132" y="125" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 158 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="139" width="213" height="39" rx="5" fill="#15958118" stroke="#159581"/><text x="132" y="154" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">3.4 对象头与锁升级机制</text><text x="132" y="170" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 203 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="184" width="213" height="39" rx="5" fill="#15958118" stroke="#159581"/><text x="132" y="199" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">3.5 Lock 接口与 ReentrantLock</text><text x="132" y="215" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 248 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="229" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="244" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">3.6 两种锁的区别</text><text x="132" y="260" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 293 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="274" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="289" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">3.7 乐观锁与悲观锁</text><text x="132" y="305" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 338 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="319" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="334" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">3.8 公平锁与非公平锁</text><text x="132" y="350" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 383 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="364" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="379" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">3.9 可重入锁与不可重入锁</text><text x="132" y="395" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 428 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="409" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="424" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">3.10 共享锁与独占锁</text><text x="132" y="440" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 473 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="454" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="469" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">3.11 死锁及其解决方法</text><text x="132" y="485" font-size="10" fill="#252525" text-anchor="start"></text></svg></figure>
+
+<p>本章仍然以小林 coding 的资料为主要参考，按照之前确定的 11 个小节讲解。其中锁升级涉及不同 JDK 版本的实现差异，我会额外说明，避免把早期 HotSpot 的实现当作所有 Java 版本都适用的规则。</p>
+<h1>3.1 什么是锁，为什么需要锁？</h1>
+<h2>3.1.1 回顾线程安全问题</h2>
+<p>还记得第二章中的 <code>count++</code> 吗？</p>
+<pre><code class="language-java">private static int count = 0;
+</code></pre>
+<p>假设线程 A 和线程 B 都执行一次：</p>
+<pre><code class="language-java">count++;
+</code></pre>
+<p>由于自增操作可以分为读取、计算、写回三个步骤，两个线程可能同时读取到 0，分别计算出 1，再分别写回 1。</p>
+<p>最终结果可能为 1，而不是我们期待的 2。</p>
+<p>即使使用 volatile 修饰 count，也无法保证整个自增操作的原子性。</p>
+<p>那么，我们能不能规定：当线程 A 正在执行 <code>count++</code> 时，线程 B 必须等待，直到线程 A 执行完成之后，才能执行自己的自增操作？</p>
+<p>这就是锁的基本思想。</p>
+<h2>3.1.2 什么是锁？</h2>
+<p>锁（Lock）是一种用于协调多个线程访问共享资源的同步机制。</p>
+<p>对于互斥锁来说，同一时刻只能有一个线程持有同一把锁，其他试图获取这把锁的线程需要等待或者尝试其他处理方式。</p>
+<p>可以把它理解为公共卫生间的门锁：一个人进入后将门锁上，其他人必须等到锁被释放，才能进入。</p>
+<div class="card" data-steps="[[&quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;0&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;准备获取锁&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;准备获取锁&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;初始状态：两个线程准备执行&lt;/strong&gt;&lt;br&gt;锁持有者：无&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;0&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;持有锁，执行自增&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;等待锁&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;线程 A 获得锁&lt;/strong&gt;&lt;br&gt;锁持有者：A&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;1&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;执行完毕&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;等待获取锁&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;线程 A 完成自增并释放锁&lt;/strong&gt;&lt;br&gt;锁持有者：无&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;1&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;执行完毕&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;持有锁，执行自增&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;线程 B 获得锁&lt;/strong&gt;&lt;br&gt;锁持有者：B&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量 count&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;2&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;执行完毕&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;执行完毕&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;线程 B 完成自增并释放锁&lt;/strong&gt;&lt;br&gt;锁持有者：无&lt;/p&gt;&quot;]]"><strong>加锁后的 count++ 执行过程</strong> <span class="stepindex"></span><div class="stepbody"></div><div class="controls"><button data-prev>上一步</button><button data-reset>重置</button><button data-next class="primary">下一步</button></div><div class="caption"></div></div>
+
+<h2>3.1.3 什么是临界区？</h2>
+<p>临界区（Critical Section）是指访问共享资源、需要进行并发保护的一段代码。</p>
+<p>例如：</p>
+<pre><code class="language-java">synchronized (lock) {
+    count++;
+}
+</code></pre>
+<p>其中 <code>count++</code> 就是被锁保护的临界区。</p>
+<p>锁的目的不是让整个程序都变成单线程，而是让需要互斥的临界区安全地执行，其他不发生冲突的代码依然可以并发执行。</p>
+<h2>3.1.4 锁与并发三大特性的关系</h2>
+<p>回顾第二章的知识：</p>
+<table>
+<thead>
+<tr>
+  <th>特性</th>
+  <th>互斥锁如何保证</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>原子性</td>
+  <td>让使用同一把锁保护的临界区互斥执行</td>
+</tr>
+<tr>
+  <td>可见性</td>
+  <td>释放锁前的修改对后续获得同一把锁的线程可见</td>
+</tr>
+<tr>
+  <td>有序性</td>
+  <td>通过加锁、解锁建立必要的 happens-before 关系</td>
+</tr>
+</tbody>
+</table>
+<p>这里的原子性是针对正确使用同一把锁保护的操作而言，并不意味着代码执行期间不会发生线程切换，也不意味着发生异常时会自动回滚数据。</p>
+<hr />
+<h1>3.2 synchronized 的基本使用（重点）</h1>
+<p>synchronized 是 Java 内置的同步关键字，也称为内置锁或监视器锁。</p>
+<p>小林 coding 的资料介绍了 synchronized 修饰方法和代码块的使用方式，以及静态同步方法和普通同步方法之间的区别。</p>
+<h2>3.2.1 synchronized 的三种使用方式</h2>
+<table>
+<thead>
+<tr>
+  <th>使用方式</th>
+  <th>锁住的对象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>修饰普通实例方法</td>
+  <td>当前实例对象 this</td>
+</tr>
+<tr>
+  <td>修饰静态方法</td>
+  <td>当前类对应的 Class 对象</td>
+</tr>
+<tr>
+  <td>修饰同步代码块</td>
+  <td>括号中指定的对象</td>
+</tr>
+</tbody>
+</table>
+<h3>方式一：修饰普通实例方法</h3>
+<pre><code class="language-java">class Counter {
+
+    private int count = 0;
+
+    public synchronized void increment() {
+        count++;
+    }
+
+    public synchronized int getCount() {
+        return count;
+    }
+}
+</code></pre>
+<p>这段代码等价于：</p>
+<pre><code class="language-java">public void increment() {
+    synchronized (this) {
+        count++;
+    }
+}
+</code></pre>
+<p>这里锁住的是当前 Counter 实例对象，也就是 <code>this</code>。</p>
+<p>假设现在有两个线程共同使用一个 Counter 对象：</p>
+<pre><code class="language-java">Counter counter = new Counter();
+
+Thread t1 = new Thread(counter::increment);
+Thread t2 = new Thread(counter::increment);
+
+t1.start();
+t2.start();
+</code></pre>
+<p>线程 A 和线程 B 调用的是同一个对象的同步方法，所以它们会竞争同一把锁。</p>
+<h3>方式二：修饰静态方法</h3>
+<pre><code class="language-java">class Counter {
+
+    private static int count = 0;
+
+    public static synchronized void increment() {
+        count++;
+    }
+}
+</code></pre>
+<p>等价于：</p>
+<pre><code class="language-java">public static void increment() {
+    synchronized (Counter.class) {
+        count++;
+    }
+}
+</code></pre>
+<p>静态方法属于类，而不是某一个具体实例，所以这里锁住的是 <code>Counter.class</code> 对象。</p>
+<h3>方式三：修饰同步代码块</h3>
+<pre><code class="language-java">class Counter {
+
+    private int count = 0;
+
+    private final Object lock = new Object();
+
+    public void increment() {
+
+        synchronized (lock) {
+            count++;
+        }
+    }
+
+    public int getCount() {
+        synchronized (lock) {
+            return count;
+        }
+    }
+}
+</code></pre>
+<p>同步代码块允许我们自行指定锁对象，同时可以缩小加锁范围，只保护真正需要同步的代码。</p>
+<p>通常推荐将专门用于加锁的对象声明为 <code>private final</code>，防止外部随意使用该对象，也防止锁引用被重新赋值。</p>
+<h2>3.2.2 synchronized 到底锁住了什么？</h2>
+<p><strong>synchronized 锁住的是对象关联的监视器，而不是某个方法、某段代码或者某个变量本身。</strong></p>
+<p>这一点非常重要。</p>
+<figure><strong>三种 synchronized 加锁方式</strong><div class="tile"><strong>普通同步方法</strong><div class="tile blue">synchronized void add()</div><div class="arrow">↓</div><div class="tile green">this（当前实例）</div></div><div class="tile"><strong>静态同步方法</strong><div class="tile blue">static synchronized void add()</div><div class="arrow">↓</div><div class="tile green">Counter.class（类对象）</div></div><div class="tile"><strong>同步代码块</strong><div class="tile blue">synchronized (lock)</div><div class="arrow">↓</div><div class="tile green">lock 指向的对象</div></div></figure>
+
+<h2>3.2.3 不同的线程使用不同的锁，会发生什么？</h2>
+<p>假设：</p>
+<pre><code class="language-java">Counter c1 = new Counter();
+Counter c2 = new Counter();
+</code></pre>
+<p>线程 A 调用：</p>
+<pre><code class="language-java">c1.increment();
+</code></pre>
+<p>线程 B 调用：</p>
+<pre><code class="language-java">c2.increment();
+</code></pre>
+<p>如果 increment 是普通同步方法，那么线程 A 获得的是 c1 的锁，线程 B 获得的是 c2 的锁。</p>
+<p>它们并不会互相阻塞。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 218" role="img"><text x="170" y="15" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">情况一：同一个对象</text><rect x="12" y="27" width="80" height="30" rx="5" fill="#e9f1fb" stroke="#3975c6"/><rect x="248" y="27" width="80" height="30" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="52" y="46" font-size="11" fill="#252525" text-anchor="middle">线程 A</text><text x="288" y="46" font-size="11" fill="#252525" text-anchor="middle">线程 B</text><path d="M92 42 H114 M248 42 H226" fill="none" stroke="#999" stroke-width="1.4"/><rect x="114" y="23" width="112" height="38" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="170" y="39" font-size="11" fill="#252525" text-anchor="middle">Counter c1</text><text x="170" y="53" font-size="10" fill="#159581" text-anchor="middle">同一把锁</text><text x="170" y="81" font-size="11" fill="#bd8737" text-anchor="middle">需要互斥执行</text><path d="M5 98 H335" fill="none" stroke="#999" stroke-width="1.4"/><text x="170" y="119" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">情况二：不同对象</text><rect x="17" y="130" width="134" height="29" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="84" y="148" font-size="11" fill="#252525" text-anchor="middle">线程 A</text><path d="M84 159 v14" fill="none" stroke="#999" stroke-width="1.4"/><rect x="17" y="173" width="134" height="29" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="84" y="192" font-size="11" fill="#252525" text-anchor="middle">Counter c1 的锁</text><rect x="189" y="130" width="134" height="29" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="256" y="148" font-size="11" fill="#252525" text-anchor="middle">线程 B</text><path d="M256 159 v14" fill="none" stroke="#999" stroke-width="1.4"/><rect x="189" y="173" width="134" height="29" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="256" y="192" font-size="11" fill="#252525" text-anchor="middle">Counter c2 的锁</text></svg><figcaption>只有竞争同一把互斥锁的线程才需要相互等待。</figcaption></figure>
+
+<p>我们可以通过下面这张表来判断两个方法是否互斥：</p>
+<table>
+<thead>
+<tr>
+  <th>线程 A 与线程 B 调用的同步方法</th>
+  <th>是否因这两次加锁而互斥</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>同一对象的同一个普通同步方法</td>
+  <td>是</td>
+</tr>
+<tr>
+  <td>同一对象的不同普通同步方法</td>
+  <td>是</td>
+</tr>
+<tr>
+  <td>不同对象的普通同步方法</td>
+  <td>否</td>
+</tr>
+<tr>
+  <td>同一 Class 对象上的两个静态同步方法</td>
+  <td>是</td>
+</tr>
+<tr>
+  <td>一个普通同步方法，一个静态同步方法</td>
+  <td>通常否</td>
+</tr>
+<tr>
+  <td>使用同一个 lock 对象的同步代码块</td>
+  <td>是</td>
+</tr>
+<tr>
+  <td>使用不同 lock 对象的同步代码块</td>
+  <td>否</td>
+</tr>
+</tbody>
+</table>
+<p>Class 对象的身份还与类加载器有关，不能笼统地认为同名类在整个 JVM 中永远只有一个 Class 对象。</p>
+<h2>3.2.4 使用 synchronized 解决计数器问题</h2>
+<p>下面的完整代码可以直接复制到 IDEA 中运行。</p>
+<pre><code class="language-java">public class Main {
+
+    private static int count = 0;
+
+    private static synchronized void increment() {
+        count++;
+    }
+
+    public static void main(String[] args)
+            throws InterruptedException {
+
+        Runnable task = () -&gt; {
+            for (int i = 0; i &lt; 100000; i++) {
+                increment();
+            }
+        };
+
+        Thread t1 = new Thread(task);
+        Thread t2 = new Thread(task);
+
+        t1.start();
+        t2.start();
+
+        t1.join();
+        t2.join();
+
+        System.out.println(count);
+    }
+}
+</code></pre>
+<p>输出：</p>
+<pre><code class="language-text">200000
+</code></pre>
+<p>这一次，两个线程使用的是同一把类对象锁，因此不会发生自增操作的丢失更新。</p>
+<h2>3.2.5 synchronized 的常见错误</h2>
+<p><strong>错误一：每次执行都创建新的锁对象。</strong></p>
+<pre><code class="language-java">public void increment() {
+    synchronized (new Object()) {
+        count++;
+    }
+}
+</code></pre>
+<p>每次调用都创建一个不同的对象，线程之间没有竞争同一把锁，因此无法保护共享变量。</p>
+<p><strong>错误二：使用实例锁保护多个实例共享的静态变量。</strong></p>
+<pre><code class="language-java">private static int count = 0;
+
+public synchronized void increment() {
+    count++;
+}
+</code></pre>
+<p>当多个 Counter 实例共同修改静态 count 时，它们使用不同的实例锁，仍然可能发生线程安全问题。</p>
+<p><strong>错误三：只保护写操作，不考虑读操作。</strong></p>
+<p>如果一个线程在同步代码块中修改变量，另一个线程却没有通过任何正确的同步机制读取它，那么不能仅凭写操作加了锁，就认为读取一定是安全的。</p>
+<hr />
+<h1>3.3 synchronized 的底层原理（Monitor）</h1>
+<p>这一节开始深入 JVM 底层。</p>
+<p>你需要先区分两个层面：Java 语言层面使用 synchronized，而 JVM 负责实现对应的监视器同步语义。</p>
+<h2>3.3.1 什么是 Monitor？</h2>
+<p>Monitor 中文称为监视器，也称为管程。</p>
+<p>每个 Java 对象在语义上都关联着一个 Monitor，线程可以获取或释放该对象的监视器锁。</p>
+<p>不过，并不是每创建一个 Java 对象，HotSpot 就立即为它分配一个完整的重量级 ObjectMonitor 结构。</p>
+<p>Monitor 主要负责协调以下内容：</p>
+<table>
+<thead>
+<tr>
+  <th>组成</th>
+  <th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Owner</td>
+  <td>记录当前持有锁的线程</td>
+</tr>
+<tr>
+  <td>重入计数</td>
+  <td>管理同一线程重复获得锁的情况</td>
+</tr>
+<tr>
+  <td>EntryList 等竞争结构</td>
+  <td>管理等待获得监视器锁的线程</td>
+</tr>
+<tr>
+  <td>WaitSet</td>
+  <td>管理调用 wait() 后等待通知的线程</td>
+</tr>
+</tbody>
+</table>
+<p>小林 coding 在 synchronized 工作原理中介绍了 Monitor、EntryList、WaitSet 等结构。这里采用简化的 HotSpot 重量级监视器模型进行讲解。</p>
+<figure><strong>Monitor 监视器内部结构</strong><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 309" role="img"><rect x="7" y="5" width="326" height="299" rx="5" fill="#f6f9fd" stroke="#3975c6"/><text x="170" y="24" font-size="13" fill="#252525" text-anchor="middle" font-weight="bold">ObjectMonitor</text><rect x="104" y="36" width="132" height="61" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="170" y="54" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">Owner</text><text x="170" y="72" font-size="11" fill="#252525" text-anchor="middle">线程 A 持有锁</text><text x="170" y="86" font-size="10" fill="#252525" text-anchor="middle">管理重入次数</text><rect x="17" y="133" width="145" height="117" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="89" y="150" font-size="11" fill="#252525" text-anchor="middle" font-weight="bold">EntryList 等</text><text x="89" y="164" font-size="10" fill="#252525" text-anchor="middle">等待获取锁</text><rect x="178" y="133" width="145" height="117" rx="5" fill="#faf0e0" stroke="#bd8737"/><text x="250" y="150" font-size="11" fill="#252525" text-anchor="middle" font-weight="bold">WaitSet</text><text x="250" y="164" font-size="10" fill="#252525" text-anchor="middle">wait() 等待集合</text><rect x="31" y="173" width="117" height="26" rx="5" fill="#dce9f8" stroke="#3975c6"/><text x="89" y="190" font-size="11" fill="#252525" text-anchor="middle">线程 B</text><rect x="31" y="206" width="117" height="26" rx="5" fill="#dce9f8" stroke="#3975c6"/><text x="89" y="223" font-size="11" fill="#252525" text-anchor="middle">线程 C</text><rect x="192" y="173" width="117" height="26" rx="5" fill="#f3e5cc" stroke="#bd8737"/><text x="250" y="190" font-size="11" fill="#252525" text-anchor="middle">线程 D</text><path d="M89 133 V112 H136 V97 m-4 5 l4 -5 l4 5" fill="none" stroke="#3975c6" stroke-width="1.4"/><path d="M204 97 V112 H250 V133 m-4 -5 l4 5 l4 -5" fill="none" stroke="#bd8737" stroke-width="1.4"/><text x="250" y="108" font-size="9" fill="#252525" text-anchor="middle">wait()</text><path d="M250 250 V271 H89 V250 m-4 5 l4 -5 l4 5" fill="none" stroke="#159581" stroke-width="1.4"/><text x="170" y="286" font-size="10" fill="#159581" text-anchor="middle">通知后重新参与锁竞争</text></svg><figcaption>简化模型，用于理解线程持有锁、竞争锁和等待通知的区别，不是完整的 HotSpot 源码数据结构。</figcaption></figure>
+
+<h2>3.3.2 Monitor 的工作流程</h2>
+<p>假设线程 A、B、C 需要获得同一把锁。</p>
+<p>线程 A 首先获得锁，成为 Owner。线程 B、C 获取锁失败，可能经过自旋等尝试，之后进入阻塞等待。</p>
+<p>当线程 A 执行完同步代码并释放锁之后，其他等待线程有机会重新竞争锁。</p>
+<p>需要注意的是，synchronized 不保证按照线程进入等待结构的先后顺序分配锁。</p>
+<h2>3.3.3 EntryList 和 WaitSet 的区别</h2>
+<p>这两个结构很容易混淆，正好可以联系第一章中的 wait() 和 notify()。</p>
+<table>
+<thead>
+<tr>
+  <th>对比项</th>
+  <th>EntryList 等竞争结构</th>
+  <th>WaitSet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>为什么等待</td>
+  <td>尚未获得监视器锁</td>
+  <td>获得锁后主动调用 wait()</td>
+</tr>
+<tr>
+  <td>等待目标</td>
+  <td>获得锁</td>
+  <td>等待通知或其他恢复条件</td>
+</tr>
+<tr>
+  <td>典型 Java 状态</td>
+  <td>BLOCKED</td>
+  <td>WAITING / TIMED_WAITING</td>
+</tr>
+<tr>
+  <td>恢复条件</td>
+  <td>竞争并成功获得锁</td>
+  <td>被通知、超时、中断等，随后重新获得锁</td>
+</tr>
+</tbody>
+</table>
+<p>线程调用 <code>notify()</code> 之后，不代表被通知的线程可以立即执行，它仍然需要重新获得同一把锁。</p>
+<p>这也是第一章学习线程通信时强调的内容。</p>
+<h2>3.3.4 synchronized 的字节码原理</h2>
+<p>同步代码块和同步方法在字节码层面采用不同的表示方式。</p>
+<h3>同步代码块：monitorenter 与 monitorexit</h3>
+<p>编写以下代码，保存为 Demo.java：</p>
+<pre><code class="language-java">public class Demo {
+
+    private final Object lock = new Object();
+
+    public void test() {
+        synchronized (lock) {
+            System.out.println(&quot;执行同步代码&quot;);
+        }
+    }
+}
+</code></pre>
+<p>在终端中执行：</p>
+<pre><code class="language-bash">javac Demo.java
+javap -c -v Demo
+</code></pre>
+<p>你会看到类似下面的字节码结构（省略具体偏移量和无关指令）：</p>
+<pre><code class="language-text">monitorenter
+
+// 执行同步代码
+
+monitorexit
+
+// 异常处理路径
+monitorexit
+athrow
+</code></pre>
+<p><code>monitorenter</code> 用于进入监视器，<code>monitorexit</code> 用于退出监视器。</p>
+<p>为什么可能出现两个 monitorexit？</p>
+<p>因为编译器需要保证正常执行和异常退出时都能够正确释放锁，而不是说每次进入同步代码块都要实际释放两次锁。</p>
+<h3>同步方法：ACC_SYNCHRONIZED</h3>
+<pre><code class="language-java">public synchronized void test() {
+    System.out.println(&quot;执行同步方法&quot;);
+}
+</code></pre>
+<p>同步方法通常不是通过方法体里的 monitorenter 和 monitorexit 指令实现的，而是通过方法的 <code>ACC_SYNCHRONIZED</code> 访问标志表示。</p>
+<p>JVM 在调用该方法时识别这个标志，并处理对应的加锁与解锁。</p>
+<div class="col2"><figure><strong>同步代码块</strong><div><div class="tile blue">monitorenter</div><div class="arrow">↓</div><div class="tile green">执行代码</div><div class="arrow">↓</div><div class="tile green">monitorexit</div></div></figure><figure><strong>同步方法</strong><div><div class="tile blue">ACC_SYNCHRONIZED</div><div class="arrow">↓</div><div class="tile green">JVM 识别标志</div><div class="arrow">↓</div><div class="tile green">自动加锁与释放</div></div></figure></div>
+
+<h2>3.3.5 synchronized 如何保证可见性？</h2>
+<p>回顾第二章的 happens-before 监视器锁规则：</p>
+<p><strong>对一把锁的释放操作，happens-before 后续对同一把锁的获取操作。</strong></p>
+<p>线程 A：</p>
+<pre><code class="language-java">synchronized (lock) {
+    count = 100;
+}
+</code></pre>
+<p>线程 B：</p>
+<pre><code class="language-java">synchronized (lock) {
+    System.out.println(count);
+}
+</code></pre>
+<p>假设线程 B 在线程 A 释放锁之后获得同一把锁，并且没有其他线程修改 count，那么 B 就能够读取到 100。</p>
+<p>因此，synchronized 不只是解决原子性问题，同时也提供内存可见性和必要的有序性保证。</p>
+<hr />
+<h1>3.4 对象头与锁升级机制（重点、难点）</h1>
+<p>这一节是 synchronized 底层原理中比较经典的面试内容。</p>
+<p>你可能会有一个疑问：Java 中几乎任何对象都可以作为锁，那么 JVM 是如何知道一个对象有没有被加锁的呢？</p>
+<p>这就需要认识 Java 对象头。</p>
+<h2>3.4.1 Java 对象的内存结构</h2>
+<p>以传统 HotSpot JVM 中的普通对象为例，一个对象的内存布局通常由三部分组成。</p>
+<figure><strong>Java 对象内存布局</strong><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 255" role="img"><rect x="7" y="5" width="326" height="242" rx="5" fill="#fafafa" stroke="#aaa"/><rect x="17" y="15" width="306" height="100" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="170" y="34" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">对象头（Object Header）</text><rect x="27" y="44" width="286" height="29" rx="5" fill="#dce9f8" stroke="#dce9f8"/><text x="35" y="62" font-size="11" fill="#252525" text-anchor="start" font-weight="bold">Mark Word</text><text x="305" y="62" font-size="10" fill="#252525" text-anchor="end">哈希码、GC 年龄、锁状态等</text><rect x="27" y="77" width="286" height="29" rx="5" fill="#dce9f8" stroke="#dce9f8"/><text x="35" y="95" font-size="11" fill="#252525" text-anchor="start" font-weight="bold">Klass Pointer</text><text x="305" y="95" font-size="10" fill="#252525" text-anchor="end">指向类元数据的相关信息</text><rect x="17" y="125" width="306" height="66" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="170" y="150" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">实例数据（Instance Data）</text><text x="170" y="173" font-size="11" fill="#252525" text-anchor="middle">对象的实例成员变量</text><rect x="17" y="201" width="306" height="35" rx="5" fill="#f3e5cc" stroke="#bd8737"/><text x="170" y="223" font-size="11" fill="#252525" text-anchor="middle">对齐填充（Padding）· 必要时存在</text></svg><figcaption>传统 HotSpot 对象布局示意。数组还涉及长度信息；具体布局受 JDK 版本、压缩指针及对象头配置等因素影响。</figcaption></figure>
+
+<table>
+<thead>
+<tr>
+  <th>组成部分</th>
+  <th>主要作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>对象头</td>
+  <td>保存对象运行时所需的元数据信息</td>
+</tr>
+<tr>
+  <td>实例数据</td>
+  <td>保存对象的实例字段</td>
+</tr>
+<tr>
+  <td>对齐填充</td>
+  <td>满足 JVM 的对象内存对齐要求</td>
+</tr>
+</tbody>
+</table>
+<p>在学习锁的时候，我们主要关注对象头中的 <strong>Mark Word</strong>。</p>
+<h2>3.4.2 什么是 Mark Word？</h2>
+<p>Mark Word 用于保存对象自身的一些运行时信息。</p>
+<p>在经典 HotSpot 实现中，这些信息包括对象的 identity hash code、GC 分代年龄、锁标志位等。</p>
+<p>Mark Word 并不是在任何时候都保持相同的数据结构。随着对象锁状态的变化，其中部分位的含义也可能发生变化。</p>
+<p>以传统 JDK 8 HotSpot 的实现为例：</p>
+<table>
+<thead>
+<tr>
+  <th>锁状态</th>
+  <th>典型 Mark Word 信息</th>
+  <th>锁标志位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>无锁</td>
+  <td>哈希码、GC 年龄等</td>
+  <td>01</td>
+</tr>
+<tr>
+  <td>偏向锁</td>
+  <td>偏向线程相关信息、epoch 等</td>
+  <td>01（偏向位为 1）</td>
+</tr>
+<tr>
+  <td>轻量级锁</td>
+  <td>指向栈中锁记录的指针</td>
+  <td>00</td>
+</tr>
+<tr>
+  <td>重量级锁</td>
+  <td>指向 ObjectMonitor 的指针</td>
+  <td>10</td>
+</tr>
+<tr>
+  <td>GC 标记状态</td>
+  <td>GC 相关用途</td>
+  <td>11</td>
+</tr>
+</tbody>
+</table>
+<p>现阶段不用死记每个字段占多少位，只需要理解：在经典实现中，JVM 可以利用对象头中的锁状态信息，选择不同的同步实现路径。</p>
+<h2>3.4.3 为什么需要锁升级？</h2>
+<p>早期的重量级监视器在发生阻塞和唤醒时，可能涉及操作系统调度，产生较大的性能开销。</p>
+<p>但是实际开发中，并不是每次使用 synchronized 都会发生激烈竞争。</p>
+<p>有些锁只有一个线程反复使用，有些锁虽然被多个线程访问，但并不会同时竞争。</p>
+<p>如果所有情况都采用代价较高的同步路径，就会产生不必要的开销。</p>
+<p>因此，HotSpot 引入了不同的锁优化机制。</p>
+<p>小林 coding 资料中介绍的经典锁升级过程为：无锁 → 偏向锁 → 轻量级锁 → 重量级锁。</p>
+<figure><strong>经典 JDK 8 锁升级模型</strong><div><div class="tile blue"><b>无锁状态</b><br>当前没有线程持有锁</div><div class="arrow">↓</div><div class="tile green"><b>偏向锁</b><br>适合单个线程反复获取同一把锁</div><div class="arrow">↓</div><div class="tile green"><b>轻量级锁</b><br>通过较轻量的方式完成加锁，避免不必要的阻塞</div><div class="arrow">↓</div><div class="tile green"><b>重量级锁</b><br>使用 ObjectMonitor 管理竞争和等待</div></div><figcaption>历史实现的简化学习模型，并非每个对象都必须依次经历这四种状态。</figcaption></figure>
+
+<p>下面我们分别理解它们。</p>
+<h2>3.4.4 偏向锁（Biased Locking）</h2>
+<p>偏向锁的设计思想是：如果一个对象长期只被同一个线程加锁，那么就没有必要每次加锁、解锁都进行较昂贵的同步操作。</p>
+<p>假设线程 A 第一次获得某个可偏向对象的锁，JVM 可以记录与线程 A 相关的偏向信息。</p>
+<p>当线程 A 之后再次获得这把锁时，如果偏向仍然有效，就可以走更简单的加锁路径。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 157" role="img"><rect x="8" y="10" width="98" height="38" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="57" y="33" font-size="12" fill="#252525" text-anchor="middle">线程 A</text><path d="M106 29 H147" fill="none" stroke="#3975c6" stroke-width="1.4"/><rect x="147" y="6" width="185" height="46" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="239" y="24" font-size="11" fill="#252525" text-anchor="middle" font-weight="bold">对象 Mark Word</text><text x="239" y="40" font-size="11" fill="#252525" text-anchor="middle">偏向线程 A</text><rect x="7" y="80" width="105" height="37" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="59" y="103" font-size="10" fill="#252525" text-anchor="middle">再次进入同步块</text><rect x="117" y="80" width="105" height="37" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="169" y="103" font-size="10" fill="#252525" text-anchor="middle">再次退出同步块</text><rect x="227" y="80" width="105" height="37" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="279" y="103" font-size="10" fill="#252525" text-anchor="middle">继续重复使用</text><text x="170" y="142" font-size="11" fill="#159581" text-anchor="middle">偏向有效时，减少重复同步操作的开销</text></svg></figure>
+
+<p>如果另一个线程 B 也要获得这把锁，JVM 就可能需要撤销或调整原有的偏向状态，再采用其他同步路径。</p>
+<p>偏向锁并不代表线程 A 一直持有这把锁，而是对象保存了可以优化后续加锁的偏向信息。</p>
+<h2>3.4.5 轻量级锁（Lightweight Locking）</h2>
+<p>在传统 JDK 8 的实现中，轻量级锁会涉及线程栈中的 Lock Record（锁记录），以及对对象 Mark Word 的 CAS 操作。</p>
+<p>CAS 可以暂时理解为：先比较某个值是否符合预期，如果符合预期，就原子地完成修改。下一章会深入学习它。</p>
+<p>经典的轻量级加锁过程可以简化为：</p>
+<figure><div><div class="tile blue">线程准备进入 synchronized</div><div class="arrow">↓</div><div class="tile green">在线程栈中建立 Lock Record</div><div class="arrow">↓</div><div class="tile green">通过 CAS 尝试更新 Mark Word</div><div class="arrow">↓</div><div class="tile green"><div class="col2"><div class="tile green">成功：获得锁并执行</div><div class="tile gold">失败：检查重入或进入竞争处理路径</div></div></div></div></figure>
+
+<p>这里还需要认识一个概念：自旋（Spin）。</p>
+<p>如果线程暂时没有获得锁，可以在短时间内循环尝试获取锁，而不是马上进入阻塞状态。</p>
+<p>假设持有锁的线程马上就要执行完毕，那么短暂自旋可能比阻塞后再唤醒更划算。</p>
+<p>但是，自旋需要消耗 CPU。如果等待时间很长，持续自旋反而会浪费资源。</p>
+<p>注意，自旋不是轻量级锁独有的行为，也不是每次加锁失败都会固定自旋多少次。具体策略取决于 JVM 实现。</p>
+<h2>3.4.6 重量级锁（Heavyweight Locking）</h2>
+<p>当竞争等因素触发监视器膨胀时，JVM 可以使用 ObjectMonitor 来管理锁。</p>
+<p>这就是前面 3.3 节所学习的 Owner、等待竞争结构和 WaitSet。</p>
+<p>在这种情况下，无法获得锁的线程可能被挂起，暂时不再消耗 CPU 进行持续竞争，之后再被唤醒并尝试获取锁。</p>
+<table>
+<thead>
+<tr>
+  <th>对比项</th>
+  <th>偏向锁（历史实现）</th>
+  <th>轻量级锁（经典实现）</th>
+  <th>重量级锁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>设计目的</td>
+  <td>优化同一线程重复加锁</td>
+  <td>降低无竞争或低竞争的加锁开销</td>
+  <td>管理复杂竞争和等待</td>
+</tr>
+<tr>
+  <td>主要机制</td>
+  <td>偏向信息</td>
+  <td>锁记录、CAS 等</td>
+  <td>ObjectMonitor</td>
+</tr>
+<tr>
+  <td>适合的典型情况</td>
+  <td>单线程反复加锁</td>
+  <td>竞争较少</td>
+  <td>竞争或等待较多</td>
+</tr>
+<tr>
+  <td>是否可能涉及线程挂起</td>
+  <td>通常不涉及</td>
+  <td>通常走快速路径</td>
+  <td>可能涉及</td>
+</tr>
+</tbody>
+</table>
+<h2>3.4.7 锁升级可以降级吗？</h2>
+<p>传统面试中，经常会说锁升级是单向的。</p>
+<p>准确来说，在经典锁竞争和膨胀过程中，不会为了每一次短暂的竞争变化而随意在各种锁状态之间来回切换。</p>
+<p>但是，当监视器空闲之后，HotSpot 存在监视器收缩（Monitor Deflation）等机制。</p>
+<p>因此，不能绝对地认为一个对象一旦使用重量级监视器，就永远不能恢复到较轻量的状态。</p>
+<h2>3.4.8 不同 JDK 版本的锁机制区别（重要补充）</h2>
+<p>这一部分需要与小林资料中的经典面试模型区分开。</p>
+<table>
+<thead>
+<tr>
+  <th>JDK 版本</th>
+  <th>主要变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>JDK 8</td>
+  <td>经典的偏向锁、轻量级锁、重量级锁模型</td>
+</tr>
+<tr>
+  <td>JDK 15</td>
+  <td>默认禁用偏向锁，并废弃相关选项</td>
+</tr>
+<tr>
+  <td>JDK 18</td>
+  <td>移除偏向锁实现，相关选项废止</td>
+</tr>
+<tr>
+  <td>JDK 23</td>
+  <td>新的 Lightweight Locking 成为 HotSpot 默认锁定模式</td>
+</tr>
+</tbody>
+</table>
+<p>这些变化可以在 JEP 374、JDK 18 和 JDK 23 的官方发布说明中找到。</p>
+<p>因此，现代 JDK 的 synchronized 并不一定按照传统 JDK 8 的四级状态模型运行。</p>
+<p>如果面试官问 synchronized 锁升级过程，你可以先介绍经典 JDK 8 实现，然后补充不同版本的变化。</p>
+<p><strong>学习建议：第一遍重点理解各种锁优化为什么存在，不需要现在就背诵 Mark Word 的完整二进制布局。</strong></p>
+<hr />
+<h1>3.5 Lock 接口与 ReentrantLock（重点）</h1>
+<p>前面学习的 synchronized 属于 Java 内置同步机制。</p>
+<p>除了 synchronized，Java 还在 <code>java.util.concurrent.locks</code> 包中提供了更加灵活的锁接口和实现类。</p>
+<h2>3.5.1 什么是 Lock？</h2>
+<p>Lock 是一个接口，用于定义显式锁的相关操作。</p>
+<p>它的主要方法如下：</p>
+<table>
+<thead>
+<tr>
+  <th>方法</th>
+  <th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>lock()</td>
+  <td>获取锁，必要时等待</td>
+</tr>
+<tr>
+  <td>unlock()</td>
+  <td>释放锁</td>
+</tr>
+<tr>
+  <td>tryLock()</td>
+  <td>尝试获取锁，立即返回结果</td>
+</tr>
+<tr>
+  <td>tryLock(time, unit)</td>
+  <td>在指定时间内尝试获得锁</td>
+</tr>
+<tr>
+  <td>lockInterruptibly()</td>
+  <td>以可响应中断的方式获取锁</td>
+</tr>
+<tr>
+  <td>newCondition()</td>
+  <td>创建与锁关联的条件等待对象</td>
+</tr>
+</tbody>
+</table>
+<p>ReentrantLock 是 Lock 接口最常用的实现类之一。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 176" role="img"><rect x="98" y="7" width="144" height="41" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="170" y="24" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">Lock 接口</text><text x="170" y="39" font-size="10" fill="#252525" text-anchor="middle">定义锁操作规范</text><path d="M170 48 V66 M85 66 H255 M85 66 V83 M255 66 V83" fill="none" stroke="#999" stroke-width="1.4"/><rect x="8" y="83" width="154" height="52" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="85" y="103" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">ReentrantLock</text><text x="85" y="120" font-size="10" fill="#252525" text-anchor="middle">独占、可重入锁</text><rect x="178" y="83" width="154" height="52" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="255" y="103" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">其他 Lock 实现</text><text x="255" y="120" font-size="10" fill="#252525" text-anchor="middle">例如读锁、写锁</text><text x="85" y="153" font-size="10" fill="#252525" text-anchor="middle">底层主要依赖 AQS</text></svg></figure>
+
+<h2>3.5.2 ReentrantLock 的基本使用</h2>
+<p>小林 coding 的资料中也采用了 <code>lock()</code> 和 <code>finally</code> 中的 <code>unlock()</code> 来演示 ReentrantLock 的标准使用方法。</p>
+<pre><code class="language-java">import java.util.concurrent.locks.ReentrantLock;
+
+class Counter {
+
+    private int count = 0;
+
+    private final ReentrantLock lock =
+            new ReentrantLock();
+
+    public void increment() {
+
+        lock.lock();
+
+        try {
+            count++;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public int getCount() {
+
+        lock.lock();
+
+        try {
+            return count;
+        } finally {
+            lock.unlock();
+        }
+    }
+}
+</code></pre>
+<p>整个过程分为三个步骤：调用 <code>lock()</code> 获得锁，在 try 中执行临界区代码，最后在 finally 中释放锁。</p>
+<h2>3.5.3 为什么必须在 finally 中释放锁？</h2>
+<p>假设你这样编写：</p>
+<pre><code class="language-java">lock.lock();
+
+int result = 10 / 0;
+
+lock.unlock();
+</code></pre>
+<p>如果代码执行过程中抛出异常，那么后面的 <code>unlock()</code> 就不会被执行。</p>
+<p>这可能导致其他等待这把锁的线程一直无法继续执行。</p>
+<p>因此标准写法是：</p>
+<pre><code class="language-java">lock.lock();
+
+try {
+    // 需要同步的代码
+} finally {
+    lock.unlock();
+}
+</code></pre>
+<p>即使临界区出现异常，finally 中的释放操作通常也会执行。</p>
+<p>注意，获取锁的操作应该放在 try 之前，避免获取锁失败时还执行 unlock。</p>
+<h2>3.5.4 tryLock()：尝试获取锁</h2>
+<p>synchronized 在遇到其他线程持有锁时，不能直接通过语法判断是否获取失败并立即执行其他逻辑。</p>
+<p>而 ReentrantLock 可以使用 tryLock：</p>
+<pre><code class="language-java">if (lock.tryLock()) {
+
+    try {
+        System.out.println(&quot;获得锁，执行任务&quot;);
+    } finally {
+        lock.unlock();
+    }
+
+} else {
+    System.out.println(&quot;没有获得锁，执行其他任务&quot;);
+}
+</code></pre>
+<p>这个方法不会一直等待锁，而是立即返回 true 或 false。</p>
+<figure><div><div class="tile blue">lock.tryLock()</div><div class="arrow">↓</div><div class="tile green">是否获得锁？</div><div class="arrow">↓</div><div class="tile green"><div class="col2"><div class="tile green">true<br>执行临界区<br>↓<br>finally 释放锁</div><div class="tile ">false<br>执行其他逻辑<br>不需要 unlock()</div></div></div></div></figure>
+
+<p>如果希望等待一段时间，可以使用带超时参数的版本：</p>
+<pre><code class="language-java">import java.util.concurrent.TimeUnit;
+</code></pre>
+<pre><code class="language-java">public void doTask() throws InterruptedException {
+
+    if (lock.tryLock(2, TimeUnit.SECONDS)) {
+        try {
+            System.out.println(&quot;获得锁&quot;);
+        } finally {
+            lock.unlock();
+        }
+    } else {
+        System.out.println(&quot;获取锁超时&quot;);
+    }
+}
+</code></pre>
+<p>这里表示最多等待约 2 秒来尝试获取锁；它也可以响应线程中断。</p>
+<h2>3.5.5 lockInterruptibly()：可中断地获取锁</h2>
+<p>还记得第一章学习的 interrupt() 吗？</p>
+<p>普通的 synchronized 锁竞争过程，不会因为调用 interrupt() 就直接放弃获取监视器锁。</p>
+<p>而 ReentrantLock 提供了 <code>lockInterruptibly()</code>：</p>
+<pre><code class="language-java">public void doTask() throws InterruptedException {
+
+    lock.lockInterruptibly();
+
+    try {
+        System.out.println(&quot;获得锁&quot;);
+    } finally {
+        lock.unlock();
+    }
+}
+</code></pre>
+<p>如果线程正在等待获得锁，此时收到中断请求，就可以抛出 InterruptedException，从等待过程中退出。</p>
+<p>需要注意：ReentrantLock 的普通 <code>lock()</code> 并不提供相同的可中断等待语义，需要明确使用 <code>lockInterruptibly()</code> 或适当的限时获取方法。</p>
+<h2>3.5.6 Condition：更加灵活的线程通信</h2>
+<p>第一章中，我们学习了 synchronized 配合 wait()、notify()、notifyAll() 实现线程通信。</p>
+<p>ReentrantLock 则可以配合 Condition 实现类似的功能。</p>
+<pre><code class="language-java">import java.util.concurrent.locks.Condition;
+import java.util.concurrent.locks.ReentrantLock;
+</code></pre>
+<pre><code class="language-java">ReentrantLock lock = new ReentrantLock();
+
+Condition condition = lock.newCondition();
+</code></pre>
+<table>
+<thead>
+<tr>
+  <th>Object 监视器方法</th>
+  <th>Condition 对应方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>wait()</td>
+  <td>await()</td>
+</tr>
+<tr>
+  <td>notify()</td>
+  <td>signal()</td>
+</tr>
+<tr>
+  <td>notifyAll()</td>
+  <td>signalAll()</td>
+</tr>
+</tbody>
+</table>
+<p>Condition 的一个优势是，同一把 ReentrantLock 可以创建多个 Condition 对象，从而让等待不同条件的线程分别进入不同的等待集合。</p>
+<p>比如生产者消费者模式中，可以分别创建一个等待队列非空的条件和一个等待队列非满的条件。</p>
+<p>调用 await()、signal() 等方法时，需要遵守对应锁的持有规则。await() 通常会释放关联的锁，并在返回前重新获得锁；等待条件仍然应当使用 while 循环检查。</p>
+<p>具体实战我们放到后面的生产者消费者章节学习。</p>
+<h2>3.5.7 ReentrantLock 的底层原理</h2>
+<p>ReentrantLock 的底层主要依赖 AQS（AbstractQueuedSynchronizer，抽象队列同步器）。</p>
+<p>你现在只需要先认识三个核心概念：</p>
+<table>
+<thead>
+<tr>
+  <th>概念</th>
+  <th>基本作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>state</td>
+  <td>记录同步状态，在 ReentrantLock 中表示持有次数</td>
+</tr>
+<tr>
+  <td>Owner Thread</td>
+  <td>记录当前独占锁的持有线程</td>
+</tr>
+<tr>
+  <td>等待队列</td>
+  <td>管理获取锁失败的等待线程</td>
+</tr>
+</tbody>
+</table>
+<p>第一次获取锁成功时，持有次数从 0 变为 1；同一个线程再次获取锁时，持有次数增加；释放锁时，持有次数减少，直到为 0，锁才真正释放。</p>
+<p>下一章 CAS 与 AQS，我们会重点研究这个过程如何实现。</p>
+<hr />
+<h1>3.6 synchronized 与 ReentrantLock 的区别（面试重点）</h1>
+<p>这是 Java 并发面试中非常经典的一道题，小林 coding 的资料中也专门进行了比较。</p>
+<h2>3.6.1 两者的共同点</h2>
+<p>两者都是可重入的独占锁，都能够在正确使用的前提下保证临界区的原子性、可见性以及必要的有序性。</p>
+<h2>3.6.2 两者的主要区别</h2>
+<table>
+<thead>
+<tr>
+  <th>对比项</th>
+  <th>synchronized</th>
+  <th>ReentrantLock</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>类型</td>
+  <td>Java 关键字</td>
+  <td>JUC 中的类</td>
+</tr>
+<tr>
+  <td>底层实现</td>
+  <td>JVM 监视器机制</td>
+  <td>AQS 等 Java 并发机制</td>
+</tr>
+<tr>
+  <td>加锁方式</td>
+  <td>自动获取</td>
+  <td>显式调用 lock 等方法</td>
+</tr>
+<tr>
+  <td>解锁方式</td>
+  <td>自动释放</td>
+  <td>显式调用 unlock</td>
+</tr>
+<tr>
+  <td>可重入</td>
+  <td>支持</td>
+  <td>支持</td>
+</tr>
+<tr>
+  <td>公平性</td>
+  <td>不保证公平</td>
+  <td>可选择公平或非公平</td>
+</tr>
+<tr>
+  <td>锁等待中断</td>
+  <td>不支持直接中断锁竞争</td>
+  <td>支持 lockInterruptibly</td>
+</tr>
+<tr>
+  <td>超时获取</td>
+  <td>不支持</td>
+  <td>支持 tryLock</td>
+</tr>
+<tr>
+  <td>条件等待</td>
+  <td>对象关联的一个 WaitSet</td>
+  <td>支持多个 Condition</td>
+</tr>
+<tr>
+  <td>使用复杂度</td>
+  <td>较低</td>
+  <td>较高</td>
+</tr>
+<tr>
+  <td>性能</td>
+  <td>取决于场景和 JVM</td>
+  <td>取决于场景和 JVM</td>
+</tr>
+</tbody>
+</table>
+<h2>3.6.3 实际开发中应该选择哪一种？</h2>
+<figure><div><div class="tile blue">是否需要限时获取、可中断等待、公平策略或多个 Condition？</div><div class="arrow">↓</div><div class="tile green"><div class="col2"><div class="tile blue">不需要<br><b>synchronized</b><br>简单、自动释放锁</div><div class="tile green">需要<br><b>ReentrantLock</b><br>提供更灵活的控制</div></div></div></div></figure>
+
+<p>对于简单的临界区保护，可以优先考虑 synchronized，因为它的语法简单，并且能够自动释放锁。</p>
+<p>如果需要更复杂的锁等待和线程协调能力，再考虑 ReentrantLock。</p>
+<p>不能简单地说 ReentrantLock 一定比 synchronized 快。现代 JVM 已经对 synchronized 进行了大量优化，具体性能需要结合实际业务场景判断。</p>
+<hr />
+<h1>3.7 乐观锁与悲观锁</h1>
+<p>前面学习的 synchronized 和 ReentrantLock 都属于典型的悲观锁。</p>
+<p>这里开始学习锁的分类。需要注意的是，锁的不同分类是从不同角度进行划分的，并不是互相排斥的关系。</p>
+<h2>3.7.1 悲观锁（Pessimistic Lock）</h2>
+<p>悲观锁认为，共享资源在被访问时可能发生竞争，因此在操作之前先获取锁，确保操作过程不会被其他竞争同一把锁的线程干扰。</p>
+<p>基本流程：</p>
+<p>获取锁 → 操作共享数据 → 释放锁。</p>
+<p>例如：</p>
+<pre><code class="language-java">synchronized (lock) {
+    count++;
+}
+</code></pre>
+<p>这种方式在访问资源之前，就已经进行了并发保护。</p>
+<h2>3.7.2 乐观锁（Optimistic Lock）</h2>
+<p>乐观锁认为，多个线程访问数据时不一定会发生冲突，因此通常先尝试操作，在提交修改时检查是否存在冲突。</p>
+<p>如果发现冲突，就根据业务需求重新尝试或者返回失败。</p>
+<p>乐观锁是一种并发控制思想，不一定真的存在一把需要持有的互斥锁。</p>
+<p>Java 中常见的实现手段是 CAS，数据库中则经常使用版本号机制。</p>
+<p>小林 coding 的资料也从访问前加锁和更新时检查冲突的角度，对悲观锁与乐观锁进行了区分。</p>
+<div class="card" data-steps="[[&quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;100&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;准备更新&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;准备更新&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;两个线程准备更新数据&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;100&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;预期值 100&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;准备更新&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;A 读取旧值 100&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;100&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;预期值 100&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;预期值 100&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;B 也读取旧值 100&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;110&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;更新成功&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;预期值仍为 100&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;A 通过 CAS 将 100 改为 110&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;110&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;完成&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;CAS 失败&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;B 尝试更新，发现当前值已经不是 100&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;120&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;完成&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;重试成功&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;B 重新读取 110，再通过 CAS 更新&lt;/strong&gt;&lt;/p&gt;&quot;], [&quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;100&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;准备获取锁&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;准备获取锁&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;两个线程准备更新数据&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;100&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;持有锁&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;等待锁&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;A 获取锁&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;100&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;读取 100&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;等待锁&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;A 读取数据 100&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;110&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;完成&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;等待获取锁&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;A 更新为 110 并释放锁&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;110&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;完成&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;持有锁&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;B 获取锁并读取 110&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;共享变量&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;120&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;线程 A&lt;/strong&gt;&lt;p&gt;完成&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;线程 B&lt;/strong&gt;&lt;p&gt;完成&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;B 更新为 120 并释放锁&lt;/strong&gt;&lt;/p&gt;&quot;]]"><strong>乐观锁与悲观锁执行过程</strong> <span class="stepindex"></span><select><option value="0">乐观锁（CAS）</option><option value="1">悲观锁</option></select><div class="stepbody"></div><div class="controls"><button data-prev>上一步</button><button data-reset>重置</button><button data-next class="primary">下一步</button></div><div class="caption">两种方式最终都正确完成了两次加 10 的操作，但处理竞争的方式不同。</div></div>
+
+<h2>3.7.3 Java 中乐观锁的简单实现</h2>
+<pre><code class="language-java">import java.util.concurrent.atomic.AtomicInteger;
+
+AtomicInteger count = new AtomicInteger(0);
+
+count.incrementAndGet();
+</code></pre>
+<p>AtomicInteger 可以通过原子读改写机制安全地完成自增。在经典 CAS 实现思路中，如果发现数据已经被其他线程修改，就可以重新读取数据并重试。</p>
+<p>具体的 CAS 原理和 ABA 问题，我们会在第四章详细学习。</p>
+<h2>3.7.4 两者的区别</h2>
+<table>
+<thead>
+<tr>
+  <th>对比项</th>
+  <th>悲观锁</th>
+  <th>乐观锁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>核心思想</td>
+  <td>先获取锁，再操作</td>
+  <td>更新时检查冲突</td>
+</tr>
+<tr>
+  <td>竞争处理</td>
+  <td>等待获取锁</td>
+  <td>检查失败、重试或放弃</td>
+</tr>
+<tr>
+  <td>是否可能阻塞线程</td>
+  <td>是</td>
+  <td>CAS 方式通常不因互斥锁而阻塞</td>
+</tr>
+<tr>
+  <td>主要开销</td>
+  <td>锁竞争、调度等</td>
+  <td>冲突检查、重试等</td>
+</tr>
+<tr>
+  <td>典型场景</td>
+  <td>较复杂的共享资源修改</td>
+  <td>冲突较少的原子更新</td>
+</tr>
+<tr>
+  <td>典型实现</td>
+  <td>synchronized、ReentrantLock</td>
+  <td>CAS、版本号机制</td>
+</tr>
+</tbody>
+</table>
+<p>没有哪种方式在所有场景下都是最好的。</p>
+<p>当竞争非常激烈时，频繁的 CAS 重试也可能造成 CPU 资源浪费。</p>
+<hr />
+<h1>3.8 公平锁与非公平锁</h1>
+<p>这一分类主要关注的是：<strong>多个线程竞争同一把锁时，按照什么规则决定谁先获得锁？</strong></p>
+<h2>3.8.1 公平锁（Fair Lock）</h2>
+<p>公平锁倾向于按照线程等待锁的先后顺序来分配锁，减少长时间等待的线程被后来者反复超越的情况。</p>
+<p>可以理解为在银行柜台排队，先等待的人优先得到服务。</p>
+<h2>3.8.2 非公平锁（Non-fair Lock）</h2>
+<p>非公平锁不保证等待时间最长的线程优先获得锁。</p>
+<p>当锁刚刚释放时，新到达的线程有可能抢在已经等待的线程之前获得锁。</p>
+<figure><strong>公平锁与非公平锁对比</strong><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 240" role="img"><text x="170" y="15" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">公平锁：C 新到达，A 和 B 已在等待</text><rect x="4" y="28" width="67" height="33" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="37.5" y="48" font-size="11" fill="#252525" text-anchor="middle">线程 C</text><rect x="84" y="28" width="67" height="33" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="117.5" y="48" font-size="11" fill="#252525" text-anchor="middle">线程 B</text><rect x="164" y="28" width="67" height="33" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="197.5" y="48" font-size="11" fill="#252525" text-anchor="middle">线程 A</text><path d="M232 44 H257 l-5 -4 m5 4 l-5 4" fill="none" stroke="#159581" stroke-width="1.4"/><rect x="260" y="22" width="76" height="45" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="298" y="41" font-size="11" fill="#252525" text-anchor="middle">锁</text><text x="298" y="56" font-size="10" fill="#159581" text-anchor="middle">A 优先</text><text x="170" y="82" font-size="10" fill="#252525" text-anchor="middle">倾向于让已等待较久的线程先获得锁</text><path d="M5 97 H335" fill="none" stroke="#999" stroke-width="1.4"/><text x="170" y="117" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">非公平锁：C 可能直接竞争成功</text><rect x="27" y="165" width="80" height="33" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="67" y="185" font-size="11" fill="#252525" text-anchor="middle">线程 B</text><rect x="120" y="165" width="80" height="33" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="160" y="185" font-size="11" fill="#252525" text-anchor="middle">线程 A</text><rect x="120" y="126" width="80" height="32" rx="5" fill="#f3e5cc" stroke="#bd8737"/><text x="160" y="146" font-size="11" fill="#252525" text-anchor="middle">线程 C</text><path d="M200 142 H295 V164 m-4 -5 l4 5 l4 -5" fill="none" stroke="#bd8737" stroke-width="1.4"/><rect x="254" y="165" width="82" height="49" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="295" y="184" font-size="11" fill="#252525" text-anchor="middle">锁</text><text x="295" y="201" font-size="10" fill="#159581" text-anchor="middle">C 可能获得</text><path d="M200 181 H246" fill="none" stroke="#999" stroke-width="1.4" stroke-dasharray="4 3"/><text x="170" y="231" font-size="10" fill="#252525" text-anchor="middle">不保证严格按照等待顺序分配</text></svg></figure>
+
+<h2>3.8.3 ReentrantLock 如何设置公平锁？</h2>
+<pre><code class="language-java">// 非公平锁（默认）
+ReentrantLock lock1 = new ReentrantLock();
+
+// 非公平锁
+ReentrantLock lock2 = new ReentrantLock(false);
+
+// 公平锁
+ReentrantLock lock3 = new ReentrantLock(true);
+</code></pre>
+<p>synchronized 不提供公平策略的设置接口，而 ReentrantLock 可以通过构造方法选择是否采用公平策略。</p>
+<h2>3.8.4 为什么默认使用非公平锁？</h2>
+<p>非公平锁允许某些线程在锁空闲时直接获得锁，可以减少部分线程调度和唤醒相关的开销，因此通常具有较好的吞吐量。</p>
+<p>但它也可能出现线程饥饿（Starvation），即某些线程长期无法获得执行所需的资源。</p>
+<table>
+<thead>
+<tr>
+  <th>对比项</th>
+  <th>公平锁</th>
+  <th>非公平锁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>获取顺序</td>
+  <td>倾向于等待时间较长的线程</td>
+  <td>不保证等待顺序</td>
+</tr>
+<tr>
+  <td>吞吐量</td>
+  <td>通常相对较低</td>
+  <td>通常相对较高</td>
+</tr>
+<tr>
+  <td>饥饿风险</td>
+  <td>较低</td>
+  <td>较高</td>
+</tr>
+<tr>
+  <td>ReentrantLock 默认选择</td>
+  <td>否</td>
+  <td>是</td>
+</tr>
+</tbody>
+</table>
+<p>还有一个容易忽略的细节：即使创建的是公平 ReentrantLock，无参数的 <code>tryLock()</code> 也可以在锁可用时直接获取锁，不遵循公平等待策略。公平性也不等于操作系统一定按照固定顺序调度线程。</p>
+<hr />
+<h1>3.9 可重入锁与不可重入锁（重点）</h1>
+<h2>3.9.1 什么是可重入锁？</h2>
+<p>可重入锁（Reentrant Lock）是指同一个线程在已经持有某把锁的情况下，可以再次获取同一把锁，而不需要等待自己释放这把锁。</p>
+<p>synchronized 和 ReentrantLock 都支持可重入性。</p>
+<p>小林 coding 的资料中也通过线程持有者与重入计数的方式来解释这一特性。</p>
+<h2>3.9.2 synchronized 的可重入性</h2>
+<pre><code class="language-java">public class Main {
+
+    public synchronized void methodA() {
+
+        System.out.println(&quot;执行 methodA&quot;);
+
+        methodB();
+    }
+
+    public synchronized void methodB() {
+
+        System.out.println(&quot;执行 methodB&quot;);
+    }
+
+    public static void main(String[] args) {
+
+        Main obj = new Main();
+
+        obj.methodA();
+    }
+}
+</code></pre>
+<p>输出：</p>
+<pre><code class="language-text">执行 methodA
+执行 methodB
+</code></pre>
+<p>这里两个方法都是普通同步方法，所以它们锁住的都是当前对象 this。</p>
+<p>当线程进入 methodA 时，已经获得 this 的锁。</p>
+<p>而在 methodA 内部调用 methodB 时，还需要再次获得 this 的锁。</p>
+<p>由于 synchronized 是可重入锁，同一个线程可以再次获取这把锁，因此程序能够正常执行。</p>
+<h2>3.9.3 可重入锁的实现思想</h2>
+<p>可重入锁通常需要记录两个信息：</p>
+<ul>
+<li>当前锁的持有线程。</li>
+<li>当前线程对锁的持有次数。</li>
+</ul>
+<div class="card" data-steps="[[&quot;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;span class=\&quot;caption\&quot;&gt;锁的持有次数&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;0&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;tile \&quot;&gt;&lt;span class=\&quot;caption\&quot;&gt;Owner&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;无&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;tile \&quot;&gt;&lt;b&gt;methodA()&lt;/b&gt; · 未持有&lt;div class=\&quot;tile \&quot;&gt;&lt;b&gt;methodB()&lt;/b&gt; · 未执行或已退出&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;初始状态：锁未被持有&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;span class=\&quot;caption\&quot;&gt;锁的持有次数&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;1&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;tile \&quot;&gt;&lt;span class=\&quot;caption\&quot;&gt;Owner&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;线程 A&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;b&gt;methodA()&lt;/b&gt; · 已进入&lt;div class=\&quot;tile \&quot;&gt;&lt;b&gt;methodB()&lt;/b&gt; · 未执行或已退出&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;进入 methodA，首次获得 this 锁&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;span class=\&quot;caption\&quot;&gt;锁的持有次数&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;2&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;tile \&quot;&gt;&lt;span class=\&quot;caption\&quot;&gt;Owner&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;线程 A&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;b&gt;methodA()&lt;/b&gt; · 已进入&lt;div class=\&quot;tile green\&quot;&gt;&lt;b&gt;methodB()&lt;/b&gt; · 重入成功&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;调用 methodB，再次获得同一把锁&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;span class=\&quot;caption\&quot;&gt;锁的持有次数&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;1&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;tile \&quot;&gt;&lt;span class=\&quot;caption\&quot;&gt;Owner&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;线程 A&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;b&gt;methodA()&lt;/b&gt; · 已进入&lt;div class=\&quot;tile \&quot;&gt;&lt;b&gt;methodB()&lt;/b&gt; · 未执行或已退出&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;退出 methodB，持有次数减 1&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;span class=\&quot;caption\&quot;&gt;锁的持有次数&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;0&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;tile \&quot;&gt;&lt;span class=\&quot;caption\&quot;&gt;Owner&lt;/span&gt;&lt;div class=\&quot;big\&quot;&gt;无&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;tile \&quot;&gt;&lt;b&gt;methodA()&lt;/b&gt; · 未持有&lt;div class=\&quot;tile \&quot;&gt;&lt;b&gt;methodB()&lt;/b&gt; · 未执行或已退出&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;退出 methodA，持有次数归零&lt;/strong&gt;&lt;/p&gt;&quot;]]"><strong>可重入锁的执行过程</strong> <span class="stepindex"></span><div class="stepbody"></div><div class="controls"><button data-prev>上一步</button><button data-reset>重置</button><button data-next class="primary">下一步</button></div><div class="caption">持有次数为 0 时，其他线程才有机会获得锁。这里展示的是概念上的持有次数。</div></div>
+
+<p>ReentrantLock 也支持这样的机制，而且可以使用 <code>getHoldCount()</code> 获取当前线程持有锁的次数。</p>
+<pre><code class="language-java">ReentrantLock lock = new ReentrantLock();
+
+lock.lock();
+
+try {
+    System.out.println(lock.getHoldCount()); // 1
+
+    lock.lock();
+
+    try {
+        System.out.println(lock.getHoldCount()); // 2
+    } finally {
+        lock.unlock();
+    }
+
+    System.out.println(lock.getHoldCount()); // 1
+
+} finally {
+    lock.unlock();
+}
+
+System.out.println(lock.getHoldCount()); // 0
+</code></pre>
+<p>记住：加锁几次，就需要对应地解锁几次。</p>
+<h2>3.9.4 不可重入锁</h2>
+<p>不可重入锁不允许同一个线程在持有锁之后，再次成功获取同一把锁。</p>
+<p>如果这种锁在再次获取失败时选择阻塞，那么线程就可能等待自己释放锁，从而形成自我死锁。</p>
+<p>例如，Java 的 StampedLock 不支持可重入性，使用时需要特别注意嵌套获取锁的情况。</p>
+<p>可重入性的主要意义，是让同步方法之间的嵌套调用更加方便，并避免某些由重复获取同一把锁造成的死锁，但它并不能避免所有死锁问题。</p>
+<hr />
+<h1>3.10 共享锁与独占锁</h1>
+<p>这一分类主要关注的是：<strong>同一时刻能够有多少个线程获得锁？</strong></p>
+<h2>3.10.1 独占锁（Exclusive Lock）</h2>
+<p>独占锁也称为排他锁。</p>
+<p>同一时刻只能有一个线程持有这把锁，其他线程必须等待或获取失败。</p>
+<p>synchronized 和 ReentrantLock 都属于独占锁。</p>
+<h2>3.10.2 共享锁（Shared Lock）</h2>
+<p>共享锁允许多个线程在满足一定条件的情况下同时获得共享访问权限。</p>
+<p>典型例子就是读写锁中的读锁。</p>
+<p>假设一个系统中的数据需要被频繁读取，但很少被修改。</p>
+<p>多个线程同时读取数据，通常不会发生相互覆盖的问题。如果每一次读取也必须竞争独占锁，那么可能会降低读取效率。</p>
+<p>因此，可以考虑使用读写锁。</p>
+<figure><strong>独占访问与共享读取</strong><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 269" role="img"><text x="170" y="15" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">独占锁：只有一个线程持有</text><rect x="10" y="28" width="100" height="38" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="60" y="44" font-size="11" fill="#252525" text-anchor="middle">线程 A</text><text x="60" y="58" font-size="10" fill="#252525" text-anchor="middle">持有锁</text><rect x="120" y="28" width="100" height="38" rx="5" fill="#eeeeee" stroke="#999999"/><text x="170" y="44" font-size="11" fill="#252525" text-anchor="middle">线程 B</text><text x="170" y="58" font-size="10" fill="#252525" text-anchor="middle">等待</text><rect x="230" y="28" width="100" height="38" rx="5" fill="#eeeeee" stroke="#999999"/><text x="280" y="44" font-size="11" fill="#252525" text-anchor="middle">线程 C</text><text x="280" y="58" font-size="10" fill="#252525" text-anchor="middle">等待</text><path d="M60 66 V78 H170 V88" fill="none" stroke="#3975c6" stroke-width="1.4"/><rect x="77" y="88" width="186" height="35" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="170" y="110" font-size="12" fill="#252525" text-anchor="middle">共享资源</text><path d="M5 138 H335" fill="none" stroke="#999" stroke-width="1.4"/><text x="170" y="158" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">共享读锁：多个线程可以同时读取</text><rect x="10" y="171" width="100" height="38" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="60" y="187" font-size="11" fill="#252525" text-anchor="middle">线程 A</text><text x="60" y="201" font-size="10" fill="#252525" text-anchor="middle">持有读锁</text><path d="M60 209 V222 H170 V231" fill="none" stroke="#159581" stroke-width="1.4"/><rect x="120" y="171" width="100" height="38" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="170" y="187" font-size="11" fill="#252525" text-anchor="middle">线程 B</text><text x="170" y="201" font-size="10" fill="#252525" text-anchor="middle">持有读锁</text><path d="M170 209 V222 H170 V231" fill="none" stroke="#159581" stroke-width="1.4"/><rect x="230" y="171" width="100" height="38" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="280" y="187" font-size="11" fill="#252525" text-anchor="middle">线程 C</text><text x="280" y="201" font-size="10" fill="#252525" text-anchor="middle">持有读锁</text><path d="M280 209 V222 H170 V231" fill="none" stroke="#159581" stroke-width="1.4"/><rect x="77" y="231" width="186" height="34" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="170" y="252" font-size="12" fill="#252525" text-anchor="middle">共享资源</text></svg></figure>
+
+<h2>3.10.3 读写锁（ReadWriteLock）</h2>
+<p>Java 提供了 ReadWriteLock 接口，以及它的常用实现 ReentrantReadWriteLock。</p>
+<p>它内部提供两种锁：</p>
+<table>
+<thead>
+<tr>
+  <th>锁</th>
+  <th>特性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>ReadLock（读锁）</td>
+  <td>共享锁，允许多个线程同时读取</td>
+</tr>
+<tr>
+  <td>WriteLock（写锁）</td>
+  <td>独占锁，写入时排斥其他线程的读写访问</td>
+</tr>
+</tbody>
+</table>
+<p>不同线程之间的锁兼容关系如下：</p>
+<table>
+<thead>
+<tr>
+  <th>已有线程持有</th>
+  <th>其他线程申请读锁</th>
+  <th>其他线程申请写锁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>读锁</td>
+  <td>✓ 兼容</td>
+  <td>✗ 不兼容</td>
+</tr>
+<tr>
+  <td>写锁</td>
+  <td>✗ 不兼容</td>
+  <td>✗ 不兼容</td>
+</tr>
+</tbody>
+</table>
+<p>表示锁的兼容性；实际获取还受到公平策略及等待队列等因素影响。</p>
+<p>记住三个基本规则：读读共享、读写互斥、写写互斥。</p>
+<h2>3.10.4 ReentrantReadWriteLock 的使用</h2>
+<pre><code class="language-java">import java.util.concurrent.locks.ReentrantReadWriteLock;
+
+class DataStore {
+
+    private int data = 0;
+
+    private final ReentrantReadWriteLock rwLock =
+            new ReentrantReadWriteLock();
+
+    public int read() {
+
+        rwLock.readLock().lock();
+
+        try {
+            return data;
+        } finally {
+            rwLock.readLock().unlock();
+        }
+    }
+
+    public void write(int value) {
+
+        rwLock.writeLock().lock();
+
+        try {
+            data = value;
+        } finally {
+            rwLock.writeLock().unlock();
+        }
+    }
+}
+</code></pre>
+<p>读取数据时使用读锁，修改数据时使用写锁。</p>
+<p>读写锁比较适合读多写少、读取临界区具有一定执行成本的场景，例如某些共享缓存。</p>
+<p>不过，读写锁自身也有管理开销，不是所有读多写少的场景都一定比普通互斥锁更快。</p>
+<p>关于读写锁的锁降级、锁升级限制和具体应用，我们在第五章继续学习。</p>
+<h2>3.10.5 常见锁的分类总结</h2>
+<figure><strong>Java 锁的分类维度</strong><div class="tile"><div class="caption">对冲突的处理方式</div><div class="col2"><div class="tile "><b>悲观锁</b></div><div class="tile "><b>乐观锁</b></div></div></div><div class="tile"><div class="caption">获取锁的顺序</div><div class="col2"><div class="tile "><b>公平锁</b></div><div class="tile "><b>非公平锁</b></div></div></div><div class="tile"><div class="caption">是否允许重复获取</div><div class="col2"><div class="tile "><b>可重入锁</b></div><div class="tile "><b>不可重入锁</b></div></div></div><div class="tile"><div class="caption">是否允许多个线程持有</div><div class="col2"><div class="tile "><b>独占锁</b></div><div class="tile "><b>共享锁</b></div></div></div></figure>
+
+<table>
+<thead>
+<tr>
+  <th>锁</th>
+  <th>悲观 / 乐观</th>
+  <th>公平 / 非公平</th>
+  <th>可重入</th>
+  <th>独占 / 共享</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>synchronized</td>
+  <td>悲观</td>
+  <td>不保证公平</td>
+  <td>是</td>
+  <td>独占</td>
+</tr>
+<tr>
+  <td>ReentrantLock</td>
+  <td>悲观</td>
+  <td>可选</td>
+  <td>是</td>
+  <td>独占</td>
+</tr>
+<tr>
+  <td>ReentrantReadWriteLock 读锁</td>
+  <td>悲观</td>
+  <td>可选</td>
+  <td>是</td>
+  <td>共享</td>
+</tr>
+<tr>
+  <td>ReentrantReadWriteLock 写锁</td>
+  <td>悲观</td>
+  <td>可选</td>
+  <td>是</td>
+  <td>独占</td>
+</tr>
+<tr>
+  <td>CAS 原子更新</td>
+  <td>乐观思想</td>
+  <td>不适用</td>
+  <td>不适用</td>
+  <td>不适用</td>
+</tr>
+</tbody>
+</table>
+<p>现在如果别人问你 synchronized 属于什么类型的锁，你就可以回答：它是一种不保证公平的、可重入的、独占式悲观锁。</p>
+<hr />
+<h1>3.11 死锁及其解决方法（重点）</h1>
+<p>前面学习了如何使用锁来解决线程安全问题，但是如果锁使用不当，也可能引入新的问题。</p>
+<p>其中最典型的就是死锁。</p>
+<h2>3.11.1 什么是死锁？</h2>
+<p>死锁（Deadlock）是指两个或多个线程相互等待对方持有的资源，导致这些线程都无法继续执行的情况。</p>
+<p>假设现在有两把锁：锁 A 和锁 B。</p>
+<p>线程 1 已经获得锁 A，接下来需要获得锁 B；线程 2 已经获得锁 B，接下来需要获得锁 A。</p>
+<p>两个线程都不愿意释放已经持有的锁，同时都在等待对方释放锁。</p>
+<div class="card" data-steps="[[&quot;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;b&gt;线程 1&lt;/b&gt;&lt;p&gt;准备获取锁 A&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;b&gt;线程 2&lt;/b&gt;&lt;p&gt;准备获取锁 B&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;svg xmlns=\&quot;http://www.w3.org/2000/svg\&quot; viewBox=\&quot;0 0 340 128\&quot; role=\&quot;img\&quot;&gt;&lt;rect x=\&quot;13\&quot; y=\&quot;66\&quot; width=\&quot;142\&quot; height=\&quot;53\&quot; rx=\&quot;5\&quot; fill=\&quot;#e1f3ef\&quot; stroke=\&quot;#159581\&quot;/&gt;&lt;text x=\&quot;84\&quot; y=\&quot;87\&quot; font-size=\&quot;12\&quot; fill=\&quot;#252525\&quot; text-anchor=\&quot;middle\&quot; font-weight=\&quot;bold\&quot;&gt;锁 A&lt;/text&gt;&lt;text x=\&quot;84\&quot; y=\&quot;105\&quot; font-size=\&quot;11\&quot; fill=\&quot;#252525\&quot; text-anchor=\&quot;middle\&quot;&gt;空闲&lt;/text&gt;&lt;rect x=\&quot;185\&quot; y=\&quot;66\&quot; width=\&quot;142\&quot; height=\&quot;53\&quot; rx=\&quot;5\&quot; fill=\&quot;#e1f3ef\&quot; stroke=\&quot;#159581\&quot;/&gt;&lt;text x=\&quot;256\&quot; y=\&quot;87\&quot; font-size=\&quot;12\&quot; fill=\&quot;#252525\&quot; text-anchor=\&quot;middle\&quot; font-weight=\&quot;bold\&quot;&gt;锁 B&lt;/text&gt;&lt;text x=\&quot;256\&quot; y=\&quot;105\&quot; font-size=\&quot;11\&quot; fill=\&quot;#252525\&quot; text-anchor=\&quot;middle\&quot;&gt;空闲&lt;/text&gt;&lt;/svg&gt;&lt;div class=\&quot;caption\&quot;&gt;绿色实线：已持有　红色虚线：等待获取&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;初始状态&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;b&gt;线程 1&lt;/b&gt;&lt;p&gt;持有锁 A&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;b&gt;线程 2&lt;/b&gt;&lt;p&gt;准备获取锁 B&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;svg xmlns=\&quot;http://www.w3.org/2000/svg\&quot; viewBox=\&quot;0 0 340 128\&quot; role=\&quot;img\&quot;&gt;&lt;rect x=\&quot;13\&quot; y=\&quot;66\&quot; width=\&quot;142\&quot; height=\&quot;53\&quot; rx=\&quot;5\&quot; fill=\&quot;#e1f3ef\&quot; stroke=\&quot;#159581\&quot;/&gt;&lt;text x=\&quot;84\&quot; y=\&quot;87\&quot; font-size=\&quot;12\&quot; fill=\&quot;#252525\&quot; text-anchor=\&quot;middle\&quot; font-weight=\&quot;bold\&quot;&gt;锁 A&lt;/text&gt;&lt;text x=\&quot;84\&quot; y=\&quot;105\&quot; font-size=\&quot;11\&quot; fill=\&quot;#252525\&quot; text-anchor=\&quot;middle\&quot;&gt;线程 1&lt;/text&gt;&lt;rect x=\&quot;185\&quot; y=\&quot;66\&quot; width=\&quot;142\&quot; height=\&quot;53\&quot; rx=\&quot;5\&quot; fill=\&quot;#e1f3ef\&quot; stroke=\&quot;#159581\&quot;/&gt;&lt;text x=\&quot;256\&quot; y=\&quot;87\&quot; font-size=\&quot;12\&quot; fill=\&quot;#252525\&quot; text-anchor=\&quot;middle\&quot; font-weight=\&quot;bold\&quot;&gt;锁 B&lt;/text&gt;&lt;text x=\&quot;256\&quot; y=\&quot;105\&quot; font-size=\&quot;11\&quot; fill=\&quot;#252525\&quot; text-anchor=\&quot;middle\&quot;&gt;空闲&lt;/text&gt;&lt;path d=\&quot;M84 4 V66\&quot; fill=\&quot;none\&quot; stroke=\&quot;#159581\&quot; stroke-width=\&quot;1.4\&quot;/&gt;&lt;/svg&gt;&lt;div class=\&quot;caption\&quot;&gt;绿色实线：已持有　红色虚线：等待获取&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;线程 1 获得锁 A&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;b&gt;线程 1&lt;/b&gt;&lt;p&gt;持有锁 A&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;b&gt;线程 2&lt;/b&gt;&lt;p&gt;持有锁 B&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;svg xmlns=\&quot;http://www.w3.org/2000/svg\&quot; viewBox=\&quot;0 0 340 128\&quot; role=\&quot;img\&quot;&gt;&lt;rect x=\&quot;13\&quot; y=\&quot;66\&quot; width=\&quot;142\&quot; height=\&quot;53\&quot; rx=\&quot;5\&quot; fill=\&quot;#e1f3ef\&quot; stroke=\&quot;#159581\&quot;/&gt;&lt;text x=\&quot;84\&quot; y=\&quot;87\&quot; font-size=\&quot;12\&quot; fill=\&quot;#252525\&quot; text-anchor=\&quot;middle\&quot; font-weight=\&quot;bold\&quot;&gt;锁 A&lt;/text&gt;&lt;text x=\&quot;84\&quot; y=\&quot;105\&quot; font-size=\&quot;11\&quot; fill=\&quot;#252525\&quot; text-anchor=\&quot;middle\&quot;&gt;线程 1&lt;/text&gt;&lt;rect x=\&quot;185\&quot; y=\&quot;66\&quot; width=\&quot;142\&quot; height=\&quot;53\&quot; rx=\&quot;5\&quot; fill=\&quot;#e1f3ef\&quot; stroke=\&quot;#159581\&quot;/&gt;&lt;text x=\&quot;256\&quot; y=\&quot;87\&quot; font-size=\&quot;12\&quot; fill=\&quot;#252525\&quot; text-anchor=\&quot;middle\&quot; font-weight=\&quot;bold\&quot;&gt;锁 B&lt;/text&gt;&lt;text x=\&quot;256\&quot; y=\&quot;105\&quot; font-size=\&quot;11\&quot; fill=\&quot;#252525\&quot; text-anchor=\&quot;middle\&quot;&gt;线程 2&lt;/text&gt;&lt;path d=\&quot;M84 4 V66\&quot; fill=\&quot;none\&quot; stroke=\&quot;#159581\&quot; stroke-width=\&quot;1.4\&quot;/&gt;&lt;path d=\&quot;M256 4 V66\&quot; fill=\&quot;none\&quot; stroke=\&quot;#159581\&quot; stroke-width=\&quot;1.4\&quot;/&gt;&lt;/svg&gt;&lt;div class=\&quot;caption\&quot;&gt;绿色实线：已持有　红色虚线：等待获取&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;线程 2 获得锁 B&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;b&gt;线程 1&lt;/b&gt;&lt;p&gt;持有 A，等待 B&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;b&gt;线程 2&lt;/b&gt;&lt;p&gt;持有锁 B&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;svg xmlns=\&quot;http://www.w3.org/2000/svg\&quot; viewBox=\&quot;0 0 340 128\&quot; role=\&quot;img\&quot;&gt;&lt;rect x=\&quot;13\&quot; y=\&quot;66\&quot; width=\&quot;142\&quot; height=\&quot;53\&quot; rx=\&quot;5\&quot; fill=\&quot;#e1f3ef\&quot; stroke=\&quot;#159581\&quot;/&gt;&lt;text x=\&quot;84\&quot; y=\&quot;87\&quot; font-size=\&quot;12\&quot; fill=\&quot;#252525\&quot; text-anchor=\&quot;middle\&quot; font-weight=\&quot;bold\&quot;&gt;锁 A&lt;/text&gt;&lt;text x=\&quot;84\&quot; y=\&quot;105\&quot; font-size=\&quot;11\&quot; fill=\&quot;#252525\&quot; text-anchor=\&quot;middle\&quot;&gt;线程 1&lt;/text&gt;&lt;rect x=\&quot;185\&quot; y=\&quot;66\&quot; width=\&quot;142\&quot; height=\&quot;53\&quot; rx=\&quot;5\&quot; fill=\&quot;#e1f3ef\&quot; stroke=\&quot;#159581\&quot;/&gt;&lt;text x=\&quot;256\&quot; y=\&quot;87\&quot; font-size=\&quot;12\&quot; fill=\&quot;#252525\&quot; text-anchor=\&quot;middle\&quot; font-weight=\&quot;bold\&quot;&gt;锁 B&lt;/text&gt;&lt;text x=\&quot;256\&quot; y=\&quot;105\&quot; font-size=\&quot;11\&quot; fill=\&quot;#252525\&quot; text-anchor=\&quot;middle\&quot;&gt;线程 2&lt;/text&gt;&lt;path d=\&quot;M84 4 V66\&quot; fill=\&quot;none\&quot; stroke=\&quot;#159581\&quot; stroke-width=\&quot;1.4\&quot;/&gt;&lt;path d=\&quot;M256 4 V66\&quot; fill=\&quot;none\&quot; stroke=\&quot;#159581\&quot; stroke-width=\&quot;1.4\&quot;/&gt;&lt;path d=\&quot;M84 4 L256 66\&quot; fill=\&quot;none\&quot; stroke=\&quot;#c95454\&quot; stroke-width=\&quot;1.4\&quot; stroke-dasharray=\&quot;5 3\&quot;/&gt;&lt;/svg&gt;&lt;div class=\&quot;caption\&quot;&gt;绿色实线：已持有　红色虚线：等待获取&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;线程 1 尝试获取锁 B&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile red\&quot;&gt;&lt;b&gt;线程 1&lt;/b&gt;&lt;p&gt;持有 A，等待 B&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile red\&quot;&gt;&lt;b&gt;线程 2&lt;/b&gt;&lt;p&gt;持有 B，等待 A&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;svg xmlns=\&quot;http://www.w3.org/2000/svg\&quot; viewBox=\&quot;0 0 340 128\&quot; role=\&quot;img\&quot;&gt;&lt;rect x=\&quot;13\&quot; y=\&quot;66\&quot; width=\&quot;142\&quot; height=\&quot;53\&quot; rx=\&quot;5\&quot; fill=\&quot;#e1f3ef\&quot; stroke=\&quot;#159581\&quot;/&gt;&lt;text x=\&quot;84\&quot; y=\&quot;87\&quot; font-size=\&quot;12\&quot; fill=\&quot;#252525\&quot; text-anchor=\&quot;middle\&quot; font-weight=\&quot;bold\&quot;&gt;锁 A&lt;/text&gt;&lt;text x=\&quot;84\&quot; y=\&quot;105\&quot; font-size=\&quot;11\&quot; fill=\&quot;#252525\&quot; text-anchor=\&quot;middle\&quot;&gt;线程 1&lt;/text&gt;&lt;rect x=\&quot;185\&quot; y=\&quot;66\&quot; width=\&quot;142\&quot; height=\&quot;53\&quot; rx=\&quot;5\&quot; fill=\&quot;#e1f3ef\&quot; stroke=\&quot;#159581\&quot;/&gt;&lt;text x=\&quot;256\&quot; y=\&quot;87\&quot; font-size=\&quot;12\&quot; fill=\&quot;#252525\&quot; text-anchor=\&quot;middle\&quot; font-weight=\&quot;bold\&quot;&gt;锁 B&lt;/text&gt;&lt;text x=\&quot;256\&quot; y=\&quot;105\&quot; font-size=\&quot;11\&quot; fill=\&quot;#252525\&quot; text-anchor=\&quot;middle\&quot;&gt;线程 2&lt;/text&gt;&lt;path d=\&quot;M84 4 V66\&quot; fill=\&quot;none\&quot; stroke=\&quot;#159581\&quot; stroke-width=\&quot;1.4\&quot;/&gt;&lt;path d=\&quot;M256 4 V66\&quot; fill=\&quot;none\&quot; stroke=\&quot;#159581\&quot; stroke-width=\&quot;1.4\&quot;/&gt;&lt;path d=\&quot;M84 4 L256 66\&quot; fill=\&quot;none\&quot; stroke=\&quot;#c95454\&quot; stroke-width=\&quot;1.4\&quot; stroke-dasharray=\&quot;5 3\&quot;/&gt;&lt;path d=\&quot;M256 4 L84 66\&quot; fill=\&quot;none\&quot; stroke=\&quot;#c95454\&quot; stroke-width=\&quot;1.4\&quot; stroke-dasharray=\&quot;5 3\&quot;/&gt;&lt;/svg&gt;&lt;div class=\&quot;caption\&quot;&gt;绿色实线：已持有　红色虚线：等待获取&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;线程 2 尝试获取锁 A，形成死锁&lt;/strong&gt;&lt;/p&gt;&quot;]]"><strong>死锁形成过程</strong> <span class="stepindex"></span><div class="stepbody"></div><div class="controls"><button data-prev>上一步</button><button data-reset>重置</button><button data-next class="primary">下一步</button></div><div class="caption"></div></div>
+
+<p>这就是一个典型的死锁场景。</p>
+<h2>3.11.2 死锁产生的四个必要条件</h2>
+<p>经典资源死锁需要同时满足以下四个必要条件。</p>
+<table>
+<thead>
+<tr>
+  <th>条件</th>
+  <th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>互斥条件</td>
+  <td>某些资源同一时刻只能被一个线程占用</td>
+</tr>
+<tr>
+  <td>请求并保持条件</td>
+  <td>线程已经持有资源，同时继续请求其他资源</td>
+</tr>
+<tr>
+  <td>不可剥夺条件</td>
+  <td>已经获得的资源不能被其他线程任意强制夺走</td>
+</tr>
+<tr>
+  <td>循环等待条件</td>
+  <td>多个线程之间形成首尾相接的资源等待关系</td>
+</tr>
+</tbody>
+</table>
+<figure><strong>死锁的循环等待关系</strong><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 246" role="img"><rect x="110" y="6" width="120" height="39" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="170" y="30" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">线程 1</text><rect x="228" y="102" width="108" height="39" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="282" y="126" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">锁 B</text><rect x="110" y="200" width="120" height="39" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="170" y="224" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">线程 2</text><rect x="4" y="102" width="108" height="39" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="58" y="126" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">锁 A</text><path d="M230 26 H282 V102 m-4 -5 l4 5 l4 -5" fill="none" stroke="#c95454" stroke-width="1.4"/><text x="278" y="70" font-size="10" fill="#c95454" text-anchor="end">请求</text><path d="M282 141 V220 H230 m5 -4 l-5 4 l5 4" fill="none" stroke="#159581" stroke-width="1.4"/><text x="274" y="180" font-size="10" fill="#159581" text-anchor="end">分配给</text><path d="M110 220 H58 V141 m-4 5 l4 -5 l4 5" fill="none" stroke="#c95454" stroke-width="1.4"/><text x="64" y="180" font-size="10" fill="#c95454" text-anchor="start">请求</text><path d="M58 102 V26 H110 m-5 -4 l5 4 l-5 4" fill="none" stroke="#159581" stroke-width="1.4"/><text x="65" y="70" font-size="10" fill="#159581" text-anchor="start">分配给</text><text x="170" y="118" font-size="13" fill="#c95454" text-anchor="middle" font-weight="bold">循环等待</text><text x="170" y="134" font-size="10" fill="#252525" text-anchor="middle">无法继续推进</text></svg></figure>
+
+<p>要预防这种资源死锁，只需要破坏其中一个必要条件即可。</p>
+<h2>3.11.3 使用 Java 代码模拟死锁</h2>
+<p>下面编写一个故意产生死锁的程序。</p>
+<p>注意：程序一旦发生死锁，就可能一直无法结束，需要在 IDEA 中手动停止。</p>
+<pre><code class="language-java">public class Main {
+
+    private static final Object lockA = new Object();
+
+    private static final Object lockB = new Object();
+
+    public static void main(String[] args) {
+
+        Thread t1 = new Thread(() -&gt; {
+
+            synchronized (lockA) {
+
+                System.out.println(&quot;线程1获得锁A&quot;);
+
+                pause();
+
+                synchronized (lockB) {
+                    System.out.println(&quot;线程1获得锁B&quot;);
+                }
+            }
+
+        }, &quot;线程1&quot;);
+
+        Thread t2 = new Thread(() -&gt; {
+
+            synchronized (lockB) {
+
+                System.out.println(&quot;线程2获得锁B&quot;);
+
+                pause();
+
+                synchronized (lockA) {
+                    System.out.println(&quot;线程2获得锁A&quot;);
+                }
+            }
+
+        }, &quot;线程2&quot;);
+
+        t1.start();
+        t2.start();
+    }
+
+    private static void pause() {
+        try {
+            Thread.sleep(500);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+}
+</code></pre>
+<p>一种典型的运行结果：</p>
+<pre><code class="language-text">线程1获得锁A
+线程2获得锁B
+</code></pre>
+<p>随后程序可能一直停在这里，没有继续输出。</p>
+<p>这是因为两个线程分别持有一把锁，又在等待另一把锁。</p>
+<p>这里故意使用 sleep()，是为了提高两个线程分别获得第一把锁后发生竞争的概率，但由于线程调度的不确定性，并不能保证每次运行都发生死锁。</p>
+<p>另外，sleep() 不会释放已经持有的监视器锁。这也正好复习了第一章中的知识。</p>
+<h2>3.11.4 如何避免死锁？</h2>
+<h3>方式一：统一加锁顺序（最常用）</h3>
+<p>小林 coding 的资料中重点介绍了资源有序分配法，即让所有线程按照相同的顺序获取资源，以破坏循环等待条件。</p>
+<p>例如，规定所有线程必须先获得锁 A，再获得锁 B。</p>
+<p>原来的写法：</p>
+<pre><code class="language-java">// 线程1
+synchronized (lockA) {
+    synchronized (lockB) {
+        // 执行任务
+    }
+}
+
+// 线程2
+synchronized (lockB) {
+    synchronized (lockA) {
+        // 执行任务
+    }
+}
+</code></pre>
+<p>修改为：</p>
+<pre><code class="language-java">// 线程1
+synchronized (lockA) {
+    synchronized (lockB) {
+        // 执行任务
+    }
+}
+
+// 线程2
+synchronized (lockA) {
+    synchronized (lockB) {
+        // 执行任务
+    }
+}
+</code></pre>
+<figure><strong>统一加锁顺序前后对比</strong><div class="tile"><strong class="bad">修改前：加锁顺序不同</strong><div class="col2"><div class="tile "><b>线程 1</b><div class="tile ">锁 A</div><div class="arrow">↓</div><div class="tile red">锁 B</div></div><div class="tile "><b>线程 2</b><div class="tile ">锁 B</div><div class="arrow">↓</div><div class="tile red">锁 A</div></div></div><div class="caption">两个线程可能分别持有对方需要的锁，形成循环等待。</div></div><div class="tile"><strong class="good">修改后：加锁顺序相同</strong><div class="col2"><div class="tile "><b>线程 1</b><div class="tile ">锁 A</div><div class="arrow">↓</div><div class="tile green">锁 B</div></div><div class="tile "><b>线程 2</b><div class="tile ">锁 A</div><div class="arrow">↓</div><div class="tile green">锁 B</div></div></div><div class="caption">没有获得锁 A 的线程，不会先占有锁 B，从而避免这两把锁之间的循环等待。</div></div></figure>
+
+<p>如果所有涉及这些资源的代码都遵守统一的加锁顺序，就可以避免由这些锁的获取顺序引发的循环等待。</p>
+<h3>方式二：使用 tryLock() 进行限时获取</h3>
+<p>ReentrantLock 支持在规定时间内尝试获取锁。</p>
+<p>当线程无法在指定时间内获取第二把锁时，可以释放第一把锁，避免一直持有资源并等待。</p>
+<pre><code class="language-java">import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantLock;
+
+class SafeTask {
+
+    private final ReentrantLock lockA =
+            new ReentrantLock();
+
+    private final ReentrantLock lockB =
+            new ReentrantLock();
+
+    public boolean doTask()
+            throws InterruptedException {
+
+        if (!lockA.tryLock(1, TimeUnit.SECONDS)) {
+            return false;
+        }
+
+        try {
+
+            if (!lockB.tryLock(1, TimeUnit.SECONDS)) {
+                return false;
+            }
+
+            try {
+                System.out.println(&quot;成功获得两把锁&quot;);
+                return true;
+            } finally {
+                lockB.unlock();
+            }
+
+        } finally {
+            lockA.unlock();
+        }
+    }
+}
+</code></pre>
+<p>如果 lockB 获取失败，外层 finally 仍然会释放 lockA。</p>
+<p>采用这种方式时，还需要合理处理失败、重试以及可能的活锁问题，不能简单地无限重试。</p>
+<h3>方式三：使用可中断的锁等待</h3>
+<p>使用 ReentrantLock 的 <code>lockInterruptibly()</code>，允许线程在等待锁的过程中响应外部中断，再通过清理逻辑释放已经获得的其他资源。</p>
+<p>它为死锁恢复提供了一种可能的手段，但并不是只要使用 ReentrantLock 就不会发生死锁。</p>
+<h3>方式四：减少不必要的嵌套加锁</h3>
+<p>例如缩小锁保护范围，减少持有锁期间的网络请求、数据库访问和其他耗时操作，避免不必要地同时持有多把锁。</p>
+<p>当然，缩小加锁范围也必须保证业务逻辑的完整性，不能为了性能破坏线程安全。</p>
+<h2>3.11.5 实际开发中如何排查死锁？</h2>
+<p>Java 提供了一些常用的 JVM 诊断工具。</p>
+<table>
+<thead>
+<tr>
+  <th>工具</th>
+  <th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>jps</td>
+  <td>查看 Java 进程及其进程 ID</td>
+</tr>
+<tr>
+  <td>jstack</td>
+  <td>查看 Java 线程堆栈信息</td>
+</tr>
+<tr>
+  <td>jcmd</td>
+  <td>执行 JVM 诊断命令</td>
+</tr>
+<tr>
+  <td>ThreadMXBean</td>
+  <td>通过 Java API 检测部分死锁情况</td>
+</tr>
+<tr>
+  <td>VisualVM</td>
+  <td>可视化观察线程及 JVM 运行状态</td>
+</tr>
+</tbody>
+</table>
+<p>例如，运行刚才的死锁程序，然后打开终端。</p>
+<p>第一步：查找 Java 进程。</p>
+<pre><code class="language-bash">jps -l
+</code></pre>
+<p>示例输出：</p>
+<pre><code class="language-text">12345 Main
+</code></pre>
+<p>第二步：查看该进程的线程堆栈。</p>
+<pre><code class="language-bash">jstack 12345
+</code></pre>
+<p>或者：</p>
+<pre><code class="language-bash">jcmd 12345 Thread.print
+</code></pre>
+<p>如果检测到 Java 层面的死锁，线程堆栈中可能出现类似内容：</p>
+<pre><code class="language-text">Found one Java-level deadlock:
+
+&quot;线程1&quot;:
+  waiting to lock object B
+  which is held by &quot;线程2&quot;
+
+&quot;线程2&quot;:
+  waiting to lock object A
+  which is held by &quot;线程1&quot;
+</code></pre>
+<p>上面是简化后的示例输出，不是实际的完整 jstack 日志。12345 也是示例进程 ID，需要替换为你自己电脑上的实际进程 ID。</p>
+<h2>3.11.6 死锁、活锁、饥饿的区别</h2>
+<table>
+<thead>
+<tr>
+  <th>概念</th>
+  <th>含义</th>
+  <th>通俗理解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>死锁（Deadlock）</td>
+  <td>线程相互等待，无法继续</td>
+  <td>两个人互相堵住道路，谁也不动</td>
+</tr>
+<tr>
+  <td>活锁（Livelock）</td>
+  <td>线程不断执行操作，但任务没有实质进展</td>
+  <td>两个人不断向同一个方向让路</td>
+</tr>
+<tr>
+  <td>饥饿（Starvation）</td>
+  <td>某个线程长期无法获得所需资源</td>
+  <td>排队时一直有人插队</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1>第三章综合实战：解决多线程卖票问题</h1>
+<p>第一章最后，我们编写了一个没有加锁的卖票程序，出现了超卖的情况。</p>
+<p>现在学习完锁机制之后，我们终于可以系统地解决这个问题了。</p>
+<h2>方案一：使用 synchronized</h2>
+<pre><code class="language-java">class TicketTask implements Runnable {
+
+    private int tickets = 100;
+
+    private final Object lock = new Object();
+
+    @Override
+    public void run() {
+
+        while (true) {
+
+            synchronized (lock) {
+
+                if (tickets &lt;= 0) {
+                    break;
+                }
+
+                System.out.println(
+                    Thread.currentThread().getName()
+                    + &quot; 卖出第 &quot; + tickets-- + &quot; 张票&quot;
+                );
+            }
+        }
+    }
+}
+
+public class Main {
+
+    public static void main(String[] args)
+            throws InterruptedException {
+
+        TicketTask task = new TicketTask();
+
+        Thread t1 = new Thread(task, &quot;窗口1&quot;);
+        Thread t2 = new Thread(task, &quot;窗口2&quot;);
+        Thread t3 = new Thread(task, &quot;窗口3&quot;);
+
+        t1.start();
+        t2.start();
+        t3.start();
+
+        t1.join();
+        t2.join();
+        t3.join();
+
+        System.out.println(&quot;售票结束&quot;);
+    }
+}
+</code></pre>
+<h2>方案二：使用 ReentrantLock</h2>
+<p>保留上面 Main 类中的代码，只需要将 TicketTask 类替换为下面的实现。</p>
+<pre><code class="language-java">import java.util.concurrent.locks.ReentrantLock;
+
+class TicketTask implements Runnable {
+
+    private int tickets = 100;
+
+    private final ReentrantLock lock =
+            new ReentrantLock();
+
+    @Override
+    public void run() {
+
+        while (true) {
+
+            lock.lock();
+
+            try {
+
+                if (tickets &lt;= 0) {
+                    break;
+                }
+
+                System.out.println(
+                    Thread.currentThread().getName()
+                    + &quot; 卖出第 &quot; + tickets-- + &quot; 张票&quot;
+                );
+
+            } finally {
+                lock.unlock();
+            }
+        }
+    }
+}
+</code></pre>
+<p>注意这里即使执行了 break，finally 仍然会执行，从而正确释放锁。</p>
+<p>一种可能的输出结果：</p>
+<pre><code class="language-text">窗口1 卖出第 100 张票
+窗口2 卖出第 99 张票
+窗口1 卖出第 98 张票
+窗口3 卖出第 97 张票
+...
+窗口2 卖出第 2 张票
+窗口3 卖出第 1 张票
+售票结束
+</code></pre>
+<p>这两个方案都能够避免第一章中的超卖问题。</p>
+<h2>为什么要把检查余票和扣减余票放在同一个锁里面？</h2>
+<p>这是这个案例最重要的知识点。</p>
+<p>错误的写法：</p>
+<pre><code class="language-java">if (tickets &gt; 0) {
+    synchronized (lock) {
+        tickets--;
+    }
+}
+</code></pre>
+<p>即使扣减操作加了锁，也可能发生超卖，因为多个线程可以同时通过锁外面的条件检查。</p>
+<p>正确的写法：</p>
+<pre><code class="language-java">synchronized (lock) {
+
+    if (tickets &gt; 0) {
+        tickets--;
+    }
+}
+</code></pre>
+<p>检查余票和扣减余票必须作为一个整体受到保护。</p>
+<figure><strong>只保护扣减与保护完整临界区</strong><div class="col2"><div class="tile "><b class="bad">错误写法</b><div class="tile ">检查余票</div><div class="caption">未受锁保护</div><div class="tile gold">🔒 扣减余票</div><p class="bad">可能超卖</p></div><div class="tile "><b class="good">正确写法</b><div class="tile green">🔒<div class="tile ">检查余票</div><div class="arrow">↓</div><div class="tile ">扣减余票</div></div><p class="good">完整操作受到保护</p></div></div></figure>
+
+<p><strong>锁不仅要锁对对象，还要锁对操作范围。</strong></p>
+<p>另外，这个案例只适用于多个线程共享同一个 JVM 中的售票任务对象。如果实际电商系统部署在多台服务器上，就还需要考虑数据库并发控制、分布式锁等机制，不能只依靠 synchronized 或 ReentrantLock。</p>
+<hr />
+<h1>第三章知识总结</h1>
+<h2>核心知识对照表</h2>
+<table>
+<thead>
+<tr>
+  <th>知识点</th>
+  <th>必须掌握的内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>锁</td>
+  <td>通过同步机制协调共享资源访问</td>
+</tr>
+<tr>
+  <td>临界区</td>
+  <td>需要进行并发保护的代码</td>
+</tr>
+<tr>
+  <td>synchronized</td>
+  <td>Java 内置监视器同步机制</td>
+</tr>
+<tr>
+  <td>对象锁</td>
+  <td>普通同步方法锁住 this</td>
+</tr>
+<tr>
+  <td>类对象锁</td>
+  <td>静态同步方法锁住对应 Class 对象</td>
+</tr>
+<tr>
+  <td>Monitor</td>
+  <td>管理锁持有者、锁竞争和等待通知</td>
+</tr>
+<tr>
+  <td>Mark Word</td>
+  <td>保存对象运行时状态相关信息</td>
+</tr>
+<tr>
+  <td>锁升级</td>
+  <td>经典 HotSpot 中的不同锁优化路径</td>
+</tr>
+<tr>
+  <td>ReentrantLock</td>
+  <td>更灵活的显式可重入独占锁</td>
+</tr>
+<tr>
+  <td>乐观锁与悲观锁</td>
+  <td>对竞争冲突采用不同的处理方式</td>
+</tr>
+<tr>
+  <td>公平锁与非公平锁</td>
+  <td>不同的锁获取策略</td>
+</tr>
+<tr>
+  <td>可重入锁</td>
+  <td>同一线程可以重复获取同一把锁</td>
+</tr>
+<tr>
+  <td>共享锁与独占锁</td>
+  <td>多个线程能否同时持有锁</td>
+</tr>
+<tr>
+  <td>死锁</td>
+  <td>线程之间形成无法推进的资源等待关系</td>
+</tr>
+</tbody>
+</table>
+<h2>本章各个知识点之间的联系</h2>
+<figure><div><div class="tile blue"><b>线程安全问题</b><br>原子性、可见性、有序性</div><div class="arrow">↓</div><div class="tile green">通过锁保护临界区</div><div class="arrow">↓</div><div class="tile green"><div class="col2"><div class="tile blue"><b>synchronized</b><br>JVM 内置锁<br>↓<br><b>Monitor</b><br>对象头、锁优化</div><div class="tile green"><b>ReentrantLock</b><br>JUC 显式锁<br>↓<br><b>AQS</b><br>state、CAS、等待队列</div></div></div><div class="arrow">↓</div><div class="tile green"><b>锁的不同分类</b><br>悲观、乐观、公平、可重入、独占、共享</div><div class="arrow">↓</div><div class="tile green"><b>实际应用与风险</b><br>保护完整临界区、避免死锁、合理控制锁粒度</div></div></figure>
+
+<h1>第三章学习检查清单</h1>
+<div class="card" data-checklist><strong>第三章掌握情况</strong> <span data-total></span><div class="bartrack"><div class="barfill" data-progress></div></div><label class="check"><input type="checkbox"> 理解锁和临界区的概念</label><label class="check"><input type="checkbox"> 掌握 synchronized 的三种使用方式</label><label class="check"><input type="checkbox"> 能够判断两个 synchronized 方法是否竞争同一把锁</label><label class="check"><input type="checkbox"> 理解 Monitor、Owner、EntryList 和 WaitSet</label><label class="check"><input type="checkbox"> 理解 monitorenter、monitorexit 和 ACC_SYNCHRONIZED</label><label class="check"><input type="checkbox"> 理解对象头与 Mark Word 的关系</label><label class="check"><input type="checkbox"> 理解经典 JDK 8 锁升级机制及版本差异</label><label class="check"><input type="checkbox"> 掌握 ReentrantLock 的标准使用方式</label><label class="check"><input type="checkbox"> 理解 tryLock、lockInterruptibly 和 Condition</label><label class="check"><input type="checkbox"> 能够比较 synchronized 与 ReentrantLock</label><label class="check"><input type="checkbox"> 理解乐观锁与悲观锁</label><label class="check"><input type="checkbox"> 理解公平锁与非公平锁</label><label class="check"><input type="checkbox"> 理解可重入锁及持有次数</label><label class="check"><input type="checkbox"> 理解读写锁的兼容关系</label><label class="check"><input type="checkbox"> 掌握死锁的四个必要条件及避免方法</label><label class="check"><input type="checkbox"> 能够使用两种锁解决多线程卖票问题</label></div>
+
+<h1>第三章课后测试</h1>
+<p>下面是结合小林 coding 中的锁机制相关面试题，以及本章知识设计的十道测试题。</p>
+<div class="card" data-quiz><strong>Java 锁机制 · 10 道测试题</strong> <span class="quizprogress"></span><div class="question" data-answer="1"><strong>1. 普通 synchronized 实例方法锁住的是什么？</strong><label class="option"><input type="radio" name="q0" value="0"> A. 当前方法</label><label class="option"><input type="radio" name="q0" value="1"> B. 当前对象 this</label><label class="option"><input type="radio" name="q0" value="2"> C. 当前线程</label><label class="option"><input type="radio" name="q0" value="3"> D. 所有实例对象</label><div class="result">正确答案：B<br>普通同步方法获取的是当前实例对象的监视器锁。</div></div><div class="question" data-answer="1"><strong>2. 两个不同的 Counter 实例分别调用各自的普通同步方法，会因为这两次加锁互斥吗？</strong><label class="option"><input type="radio" name="q1" value="0"> A. 一定会</label><label class="option"><input type="radio" name="q1" value="1"> B. 不会，因为它们使用不同实例锁</label><label class="option"><input type="radio" name="q1" value="2"> C. 只有单核 CPU 才会</label><label class="option"><input type="radio" name="q1" value="3"> D. 取决于方法名称</label><div class="result">正确答案：B<br>synchronized 是否互斥，关键是两个线程竞争的是否为同一把锁。</div></div><div class="question" data-answer="0"><strong>3. 线程调用 Object.wait() 后，会进入哪个监视器等待集合？</strong><label class="option"><input type="radio" name="q2" value="0"> A. WaitSet</label><label class="option"><input type="radio" name="q2" value="1"> B. 线程池任务队列</label><label class="option"><input type="radio" name="q2" value="2"> C. 堆内存中的对象列表</label><label class="option"><input type="radio" name="q2" value="3"> D. AQS 的同步队列</label><div class="result">正确答案：A<br>WaitSet 用于管理调用 wait() 后等待通知等恢复条件的线程。</div></div><div class="question" data-answer="2"><strong>4. 经典 HotSpot 锁升级模型中的偏向锁主要优化什么场景？</strong><label class="option"><input type="radio" name="q3" value="0"> A. 大量线程激烈竞争</label><label class="option"><input type="radio" name="q3" value="1"> B. 多个线程同时写入</label><label class="option"><input type="radio" name="q3" value="2"> C. 同一个线程反复获得同一把锁</label><label class="option"><input type="radio" name="q3" value="3"> D. 线程池销毁</label><div class="result">正确答案：C<br>偏向锁是一种历史优化机制，JDK 15 默认禁用，JDK 18 移除了其实现。</div></div><div class="question" data-answer="1"><strong>5. ReentrantLock 应该在哪里释放锁？</strong><label class="option"><input type="radio" name="q4" value="0"> A. try 中获取锁之前</label><label class="option"><input type="radio" name="q4" value="1"> B. finally 代码块中</label><label class="option"><input type="radio" name="q4" value="2"> C. 随便放在哪里</label><label class="option"><input type="radio" name="q4" value="3"> D. 永远不需要释放</label><div class="result">正确答案：B<br>成功获取锁后，将 unlock() 放入 finally，确保异常退出时仍能释放。</div></div><div class="question" data-answer="1"><strong>6. ReentrantLock 默认采用什么锁策略？</strong><label class="option"><input type="radio" name="q5" value="0"> A. 公平锁</label><label class="option"><input type="radio" name="q5" value="1"> B. 非公平锁</label><label class="option"><input type="radio" name="q5" value="2"> C. 共享读锁</label><label class="option"><input type="radio" name="q5" value="3"> D. 不可重入锁</label><div class="result">正确答案：B<br>无参数构造方法等价于 new ReentrantLock(false)。</div></div><div class="question" data-answer="2"><strong>7. 以下哪个属于典型的乐观并发控制思想？</strong><label class="option"><input type="radio" name="q6" value="0"> A. synchronized</label><label class="option"><input type="radio" name="q6" value="1"> B. ReentrantLock.lock()</label><label class="option"><input type="radio" name="q6" value="2"> C. CAS 比较并交换</label><label class="option"><input type="radio" name="q6" value="3"> D. 先获取独占锁再修改</label><div class="result">正确答案：C<br>CAS 可以在更新时检查冲突，而不是预先持有互斥锁。</div></div><div class="question" data-answer="1"><strong>8. 一个线程对 ReentrantLock 连续成功加锁两次，然后解锁一次，此时锁是否完全释放？</strong><label class="option"><input type="radio" name="q7" value="0"> A. 已经释放</label><label class="option"><input type="radio" name="q7" value="1"> B. 没有，持有次数仍为 1</label><label class="option"><input type="radio" name="q7" value="2"> C. 一定抛出异常</label><label class="option"><input type="radio" name="q7" value="3"> D. 由公平策略决定</label><div class="result">正确答案：B<br>可重入锁需要将所有对应的持有次数释放，计数归零才完全解锁。</div></div><div class="question" data-answer="0"><strong>9. 不同线程之间，读写锁允许以下哪种组合同时持有？</strong><label class="option"><input type="radio" name="q8" value="0"> A. 读锁与读锁</label><label class="option"><input type="radio" name="q8" value="1"> B. 读锁与写锁</label><label class="option"><input type="radio" name="q8" value="2"> C. 写锁与写锁</label><label class="option"><input type="radio" name="q8" value="3"> D. 三种组合都可以</label><div class="result">正确答案：A<br>读写锁遵循读读共享、读写互斥、写写互斥的基本规则。</div></div><div class="question" data-answer="3"><strong>10. 统一多个线程的加锁顺序，主要破坏死锁的哪个必要条件？</strong><label class="option"><input type="radio" name="q9" value="0"> A. 互斥条件</label><label class="option"><input type="radio" name="q9" value="1"> B. 请求并保持条件</label><label class="option"><input type="radio" name="q9" value="2"> C. 不可剥夺条件</label><label class="option"><input type="radio" name="q9" value="3"> D. 循环等待条件</label><div class="result">正确答案：D<br>所有线程遵守统一资源获取顺序，可以避免对应资源形成循环等待。</div></div><p class="score"></p><div class="controls"><button class="primary" data-grade>提交答案，查看解析</button><button data-reset>重新测试</button></div></div>
+
+<hr />
+<h1>下一章：CAS 与 AQS</h1>
+<p>到这里，我们已经完成了整个 Java 并发编程学习路线的前三章。</p>
+<div class="card"><p>✓　第一章：多线程基础　<span class="caption">已讲解</span></p><p>✓　第二章：并发安全与 JMM　<span class="caption">已讲解</span></p><p>✓　第三章：Java 锁机制　<span class="caption">已讲解</span></p><p>→　第四章：CAS 与 AQS　<span class="caption">下一章</span></p><p>○　第五章：JUC 并发工具　<span class="caption"></span></p><p>○　第六章：线程池　<span class="caption"></span></p><p>○　第七章：异步编程与实战　<span class="caption"></span></p><div class="bartrack"><div class="barfill" style="width:42.86%"></div></div><div class="caption">课程讲解进度：3/7 章（约 43%）</div></div>
+
+<p>第四章主要解决以下问题：CAS 如何在不预先获得互斥锁的情况下完成原子更新？什么是 ABA 问题？AQS 如何通过同步状态和等待队列实现 ReentrantLock 等并发工具？</p>
+<p><strong>第三章学习建议：</strong> 优先掌握 synchronized 锁对象的判断、Monitor 的基本原理、ReentrantLock 的标准写法以及死锁。经典锁升级机制理解整体思想即可，下一章学习 CAS 之后，再回过头看轻量级锁的实现会更加容易。</p>
+<hr />
+<h2>参考资料与版本补充</h2>
+<p>主要参考：你上传的《300道+Java面试题（Java基础+集合+并发+JVM+Spring）-小林coding-v2.0.pdf》Java 并发篇，重点为 synchronized 与 ReentrantLock 的区别、锁升级、常用锁的分类、重入性、避免死锁等题目。教学顺序、示例代码和图表为本章讲解所重新组织。</p>
+<p>版本和 API 补充：<a href="https://openjdk.org/jeps/374">JEP 374</a>、<a href="https://www.oracle.com/java/technologies/javase/18all-relnotes.html">JDK 18 发布说明</a>、<a href="https://www.oracle.com/java/technologies/javase/23-relnote-issues.html">JDK 23 发布说明</a>、<a href="https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html">ReentrantLock API</a>。</p>
+</main><script>document.querySelectorAll('[data-checklist]').forEach(el=>{let update=()=>{let all=el.querySelectorAll('input[type=checkbox]'),n=[...all].filter(x=>x.checked).length;el.querySelectorAll('[data-total]').forEach(x=>x.textContent=n+'/'+all.length);el.querySelectorAll('[data-progress]').forEach(x=>x.style.width=100*n/all.length+'%');el.querySelectorAll('[data-group]').forEach(g=>{let a=g.querySelectorAll('input[type=checkbox]'),v=[...a].filter(x=>x.checked).length;let t=g.querySelector('[data-gcount]');if(t)t.textContent=v+'/'+a.length})};el.addEventListener('change',update);update()});document.querySelectorAll('[data-steps]').forEach(el=>{let sets=JSON.parse(el.dataset.steps),idx=0,mode=0;let draw=()=>{let frames=sets[mode],f=frames[idx];el.querySelector('.stepindex').textContent=(idx+1)+'/'+frames.length;el.querySelector('.stepbody').innerHTML=f;el.querySelector('[data-prev]').disabled=idx===0;el.querySelector('[data-next]').disabled=idx===frames.length-1};el.querySelector('[data-prev]').onclick=()=>{if(idx)idx--;draw()};el.querySelector('[data-next]').onclick=()=>{if(idx<sets[mode].length-1)idx++;draw()};el.querySelector('[data-reset]').onclick=()=>{idx=0;draw()};let select=el.querySelector('select');if(select)select.onchange=()=>{mode=Number(select.value);idx=0;draw()};draw()});document.querySelectorAll('[data-quiz]').forEach(el=>{let qs=[...el.querySelectorAll('.question')],grade=el.querySelector('[data-grade]'),reset=el.querySelector('[data-reset]'),score=el.querySelector('.score'),progress=el.querySelector('.quizprogress');let update=()=>{let n=qs.filter(q=>q.querySelector('input:checked')).length;progress.textContent=n+'/'+qs.length;grade.disabled=n!==qs.length};el.addEventListener('change',()=>{score.textContent='';qs.forEach(q=>q.querySelector('.result').style.display='none');update()});grade.onclick=()=>{let n=0;qs.forEach(q=>{let yes=q.querySelector('input:checked')?.value===q.dataset.answer;n+=yes;let r=q.querySelector('.result');r.style.display='block';r.className='result '+(yes?'good':'bad')});score.textContent='本章测试成绩：'+n*10+' / 100'};reset.onclick=()=>{el.querySelectorAll('input').forEach(x=>x.checked=false);qs.forEach(q=>q.querySelector('.result').style.display='none');score.textContent='';update()};update()});document.querySelectorAll('[data-speed]').forEach(el=>{let a=el.querySelector('[name=tasks]'),b=el.querySelector('[name=workers]');let update=()=>{let n=+a.value,m=+b.value,t=Math.ceil(n/m);el.querySelector('[data-a]').textContent=n;el.querySelector('[data-b]').textContent=m;el.querySelector('[data-single]').textContent=n+' 秒';el.querySelector('[data-multi]').textContent=t+' 秒';el.querySelector('[data-mbar]').style.width=100*t/n+'%';el.querySelector('[data-ratio]').textContent=(n/t).toFixed(2)+' 倍';el.querySelector('[data-save]').textContent=(n-t)+' 秒'};a.oninput=b.oninput=update;update()});</script></body></html>

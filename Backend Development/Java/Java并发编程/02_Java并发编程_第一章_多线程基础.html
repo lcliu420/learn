@@ -1,0 +1,1145 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>第一章：多线程基础</title><style>*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.75;color:#202124;background:#fff;margin:0}main{max-width:850px;margin:auto;padding:28px 24px 64px}h1{font-size:1.85rem;line-height:1.4;margin:1.5em 0 .6em}h2{font-size:1.4rem;line-height:1.4;margin:1.4em 0 .5em}h3{font-size:1.16rem}p{margin:.8em 0}hr{border:0;border-top:1px solid #ddd;margin:2em 0}pre{background:#f5f5f5;border:1px solid #e4e4e4;border-radius:10px;padding:14px;overflow:auto;line-height:1.5;tab-size:4}code{font-family:Consolas,monospace;font-size:.9em}p code,td code{background:#eee;border-radius:4px;padding:2px 4px}table{width:100%;border-collapse:collapse;margin:1.1em 0;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid #ddd}th{font-weight:700}figure,.card{border:1px solid #d6d6d6;border-radius:16px;margin:1.2em 0;padding:16px;break-inside:avoid}figure{display:block}figcaption,.caption{font-size:.85em;color:#666;margin-top:8px}svg{width:100%;height:auto;display:block}img{max-width:100%;height:auto}button{border:1px solid #ccc;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;background:white;color:#222}button.primary{background:#333;color:white}button:disabled{opacity:.4;cursor:default}input[type=checkbox],input[type=radio]{accent-color:#198779}label.check,label.option{display:block;padding:5px 0;cursor:pointer}label.check:has(input:checked){color:#777;text-decoration:line-through}.bartrack{height:8px;background:#eee;border-radius:6px;overflow:hidden}.barfill{height:100%;background:#159581;border-radius:6px}.flex{display:flex;align-items:center;gap:12px}.col2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.col3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tile{border:1px solid #ccc;border-radius:8px;padding:12px;text-align:center}.tile.blue{background:#3975c615;border-color:#3975c6}.tile.green{background:#15958115;border-color:#159581}.tile.gold{background:#bd873715;border-color:#bd8737}.tile.red{background:#c9545415;border-color:#c95454}.big{font-size:1.8em;font-weight:bold}.arrow{text-align:center;color:#777;font-size:1.4em;line-height:1.2}.controls{display:flex;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}.question{padding:12px 0;border-bottom:1px solid #ddd}.question .result{display:none}.good{color:#15836f}.bad{color:#bd4040}.note{font-size:.85em;color:#666;border-bottom:1px solid #ddd;padding-bottom:12px}.user{background:#e9f4fb;border-radius:18px;padding:16px;margin:0 0 24px auto;max-width:85%}.user img{display:block;width:250px;margin-bottom:12px}.rowbar{display:grid;grid-template-columns:135px 1fr 72px;gap:10px;align-items:center;margin:10px 0}.rowbar .bartrack{height:21px}.steptext{min-height:3em}.source{font-size:.8em;color:#666}.screenshot{display:block;width:420px;margin:auto}@media(max-width:520px){main{padding:15px}h1{font-size:1.5rem}.rowbar{grid-template-columns:100px 1fr 55px}.col3{grid-template-columns:1fr}figure,.card{padding:12px}}@media print{main{max-width:none;padding:0}button,.controls{display:none}body{font-size:11pt}pre{white-space:pre-wrap;word-break:break-word}h1,h2,h3{break-after:avoid}.card,figure{break-inside:avoid}}</style></head><body><main><div class="note">对话内容离线重建版 · 正文按原对话整理；图表、交互控件以独立网页形式重建，原对话引用与跳转按钮不保留原平台功能。</div><div class="user">你直接把第一章的部分讲给我听吧</div>
+
+<h1>第一章：多线程基础</h1>
+<p>这一章是整个 Java 并发编程的基础，后面的线程安全、锁机制、线程池等知识，都是建立在这一章之上的。</p>
+<p>我会按照之前确定的 9 个小节来讲解，并结合小林 coding 中关于线程创建、线程状态、线程通信、线程停止等面试题。资料中没有系统展开的基础概念，我会补充解释；代码示例也会针对初学者重新编写。</p>
+<p><strong>本章知识结构</strong></p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 413" role="img"><rect x="4" y="178.5" width="94" height="56" rx="5" fill="#3975c6" stroke="#3975c6"/><text x="51" y="198.5" font-size="12" fill="white" text-anchor="middle" font-weight="bold">第一章</text><text x="51" y="213.5" font-size="12" fill="white" text-anchor="middle" font-weight="bold">多线程基础</text><path d="M98 206.5 H112 M112 23 V383" fill="none" stroke="#999" stroke-width="1.4"/><path d="M112 23 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="4" width="213" height="39" rx="5" fill="#3975c618" stroke="#3975c6"/><text x="132" y="19" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">1.1 进程、线程、协程</text><text x="132" y="35" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 68 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="49" width="213" height="39" rx="5" fill="#3975c618" stroke="#3975c6"/><text x="132" y="64" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">1.2 串行、并发、并行</text><text x="132" y="80" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 113 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="94" width="213" height="39" rx="5" fill="#15958118" stroke="#159581"/><text x="132" y="109" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">1.3 多线程的优缺点</text><text x="132" y="125" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 158 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="139" width="213" height="39" rx="5" fill="#15958118" stroke="#159581"/><text x="132" y="154" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">1.4 Java 创建线程的方式</text><text x="132" y="170" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 203 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="184" width="213" height="39" rx="5" fill="#15958118" stroke="#159581"/><text x="132" y="199" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">1.5 start() 与 run()</text><text x="132" y="215" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 248 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="229" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="244" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">1.6 线程生命周期与六种状态</text><text x="132" y="260" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 293 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="274" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="289" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">1.7 线程常用方法</text><text x="132" y="305" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 338 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="319" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="334" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">1.8 线程中断机制</text><text x="132" y="350" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 383 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="364" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="379" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">1.9 线程通信机制</text><text x="132" y="395" font-size="10" fill="#252525" text-anchor="start"></text></svg></figure>
+
+<h1>1.1 进程、线程、协程</h1>
+<h2>1.1.1 什么是程序？</h2>
+<p>程序（Program）是存储在磁盘上的一组指令和数据，本身是静态的。</p>
+<p>例如，你在 IDEA 中编写了一个 Java 文件：</p>
+<pre><code class="language-java">public class Main {
+    public static void main(String[] args) {
+        System.out.println(&quot;Hello World&quot;);
+    }
+}
+</code></pre>
+<p>如果你只是编写代码，而没有运行它，那么它就只是一个程序。</p>
+<p>当你点击 IDEA 中的运行按钮之后，通常会启动一个 JVM 进程来运行这个 Java 程序。</p>
+<h2>1.1.2 什么是进程？</h2>
+<p>进程（Process）是程序的一次运行实例，是操作系统进行资源分配的基本单位。</p>
+<p>例如，你打开电脑上的微信、IDEA、浏览器，每个应用都可能对应一个或多个进程。</p>
+<p>每个进程通常拥有自己的虚拟地址空间，以及操作系统分配给它的各种资源。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 183" role="img"><rect x="7" y="6" width="104" height="38" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="59" y="29" font-size="13" fill="#252525" text-anchor="middle">IDEA</text><path d="M59 44 V65" fill="none" stroke="#999" stroke-width="1.4"/><rect x="7" y="69" width="104" height="62" rx="5" fill="#e5f5f1" stroke="#159581"/><text x="59" y="89" font-size="11" fill="#252525" text-anchor="middle" font-weight="bold">进程 1</text><text x="59" y="108" font-size="10" fill="#252525" text-anchor="middle">独立地址空间</text><text x="59" y="121" font-size="10" fill="#252525" text-anchor="middle">各自的资源</text><rect x="118" y="6" width="104" height="38" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="170" y="29" font-size="13" fill="#252525" text-anchor="middle">微信</text><path d="M170 44 V65" fill="none" stroke="#999" stroke-width="1.4"/><rect x="118" y="69" width="104" height="62" rx="5" fill="#e5f5f1" stroke="#159581"/><text x="170" y="89" font-size="11" fill="#252525" text-anchor="middle" font-weight="bold">进程 2</text><text x="170" y="108" font-size="10" fill="#252525" text-anchor="middle">独立地址空间</text><text x="170" y="121" font-size="10" fill="#252525" text-anchor="middle">各自的资源</text><rect x="229" y="6" width="104" height="38" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="281" y="29" font-size="13" fill="#252525" text-anchor="middle">浏览器</text><path d="M281 44 V65" fill="none" stroke="#999" stroke-width="1.4"/><rect x="229" y="69" width="104" height="62" rx="5" fill="#e5f5f1" stroke="#159581"/><text x="281" y="89" font-size="11" fill="#252525" text-anchor="middle" font-weight="bold">进程 3</text><text x="281" y="108" font-size="10" fill="#252525" text-anchor="middle">独立地址空间</text><text x="281" y="121" font-size="10" fill="#252525" text-anchor="middle">各自的资源</text><rect x="7" y="145" width="326" height="32" rx="5" fill="#f0f0f0" stroke="#aaa"/><text x="170" y="165" font-size="12" fill="#252525" text-anchor="middle">操作系统</text></svg><figcaption>简化示意图：不同进程之间通常具有资源隔离性。</figcaption></figure>
+
+<h2>1.1.3 什么是线程？</h2>
+<p>线程（Thread）是进程中的一个执行单元。对于传统的平台线程来说，它也是 CPU 调度的基本单位。</p>
+<p>一个进程中可以存在多个线程。</p>
+<p>例如，一个音乐软件的进程内部，可以安排不同的线程来负责不同的任务：播放音乐、下载歌曲、加载评论、响应用户操作。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 228" role="img"><rect x="5" y="4" width="330" height="218" rx="5" fill="#f6faff" stroke="#3975c6"/><text x="170" y="24" font-size="13" fill="#252525" text-anchor="middle" font-weight="bold">音乐软件进程</text><rect x="16" y="44" width="72" height="64" rx="5" fill="#e5eef8" stroke="#3975c6"/><text x="52" y="66" font-size="11" fill="#252525" text-anchor="middle">线程 1</text><text x="52" y="90" font-size="10" fill="#252525" text-anchor="middle">播放音乐</text><path d="M52 108 V137" fill="none" stroke="#159581" stroke-width="1.4"/><rect x="94" y="44" width="72" height="64" rx="5" fill="#e5eef8" stroke="#3975c6"/><text x="130" y="66" font-size="11" fill="#252525" text-anchor="middle">线程 2</text><text x="130" y="90" font-size="10" fill="#252525" text-anchor="middle">下载歌曲</text><path d="M130 108 V137" fill="none" stroke="#159581" stroke-width="1.4"/><rect x="172" y="44" width="72" height="64" rx="5" fill="#e5eef8" stroke="#3975c6"/><text x="208" y="66" font-size="11" fill="#252525" text-anchor="middle">线程 3</text><text x="208" y="90" font-size="10" fill="#252525" text-anchor="middle">加载评论</text><path d="M208 108 V137" fill="none" stroke="#159581" stroke-width="1.4"/><rect x="250" y="44" width="72" height="64" rx="5" fill="#e5eef8" stroke="#3975c6"/><text x="286" y="66" font-size="11" fill="#252525" text-anchor="middle">线程 4</text><text x="286" y="90" font-size="10" fill="#252525" text-anchor="middle">响应操作</text><path d="M286 108 V137" fill="none" stroke="#159581" stroke-width="1.4"/><rect x="16" y="137" width="306" height="68" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="169" y="159" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">进程共享资源</text><text x="169" y="181" font-size="11" fill="#252525" text-anchor="middle">堆内存、歌曲数据、用户信息等</text></svg></figure>
+
+<p>可以把进程理解为一家工厂，把线程理解为工厂中的工人。</p>
+<p>工厂负责提供场地、设备、原材料，而工人负责实际执行任务。多个工人可以共享工厂的资源。</p>
+<h3>Java 程序中默认就有线程吗？</h3>
+<p>有。</p>
+<p>之前你编写的所有 Java 程序，即使没有主动创建线程，也已经在使用线程了。</p>
+<pre><code class="language-java">public class Main {
+    public static void main(String[] args) {
+        System.out.println(
+            Thread.currentThread().getName()
+        );
+    }
+}
+</code></pre>
+<p>输出：</p>
+<pre><code class="language-text">main
+</code></pre>
+<p>这里的 <code>main</code> 就是主线程的名称。</p>
+<ul>
+<li><code>Thread</code>：Java 中用于表示线程的类。</li>
+<li><code>currentThread()</code>：获取当前正在执行代码的线程对象。</li>
+<li><code>getName()</code>：获取线程的名称。</li>
+</ul>
+<p>除此之外，JVM 通常还会创建垃圾回收、即时编译等后台线程。所以即使你只写了一个 <code>main()</code> 方法，整个 JVM 进程也不一定只有一个线程。</p>
+<h2>1.1.4 线程之间哪些资源共享，哪些资源独立？</h2>
+<p>这个知识点与后面学习 JVM 时的内存结构密切相关。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 249" role="img"><rect x="4" y="5" width="332" height="238" rx="5" fill="#fafafa" stroke="#aaa"/><text x="170" y="23" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">JVM 进程</text><rect x="13" y="35" width="102" height="111" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="64" y="52" font-size="11" fill="#252525" text-anchor="middle" font-weight="bold">线程 A</text><rect x="19" y="61" width="90" height="21" rx="5" fill="#dce9f8" stroke="#dce9f8"/><text x="64" y="75" font-size="10" fill="#252525" text-anchor="middle">程序计数器</text><rect x="19" y="87" width="90" height="21" rx="5" fill="#dce9f8" stroke="#dce9f8"/><text x="64" y="101" font-size="10" fill="#252525" text-anchor="middle">虚拟机栈</text><rect x="19" y="113" width="90" height="21" rx="5" fill="#dce9f8" stroke="#dce9f8"/><text x="64" y="127" font-size="10" fill="#252525" text-anchor="middle">本地方法栈</text><path d="M64 146 V165" fill="none" stroke="#159581" stroke-width="1.4"/><rect x="119" y="35" width="102" height="111" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="170" y="52" font-size="11" fill="#252525" text-anchor="middle" font-weight="bold">线程 B</text><rect x="125" y="61" width="90" height="21" rx="5" fill="#dce9f8" stroke="#dce9f8"/><text x="170" y="75" font-size="10" fill="#252525" text-anchor="middle">程序计数器</text><rect x="125" y="87" width="90" height="21" rx="5" fill="#dce9f8" stroke="#dce9f8"/><text x="170" y="101" font-size="10" fill="#252525" text-anchor="middle">虚拟机栈</text><rect x="125" y="113" width="90" height="21" rx="5" fill="#dce9f8" stroke="#dce9f8"/><text x="170" y="127" font-size="10" fill="#252525" text-anchor="middle">本地方法栈</text><path d="M170 146 V165" fill="none" stroke="#159581" stroke-width="1.4"/><rect x="225" y="35" width="102" height="111" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="276" y="52" font-size="11" fill="#252525" text-anchor="middle" font-weight="bold">线程 C</text><rect x="231" y="61" width="90" height="21" rx="5" fill="#dce9f8" stroke="#dce9f8"/><text x="276" y="75" font-size="10" fill="#252525" text-anchor="middle">程序计数器</text><rect x="231" y="87" width="90" height="21" rx="5" fill="#dce9f8" stroke="#dce9f8"/><text x="276" y="101" font-size="10" fill="#252525" text-anchor="middle">虚拟机栈</text><rect x="231" y="113" width="90" height="21" rx="5" fill="#dce9f8" stroke="#dce9f8"/><text x="276" y="127" font-size="10" fill="#252525" text-anchor="middle">本地方法栈</text><path d="M276 146 V165" fill="none" stroke="#159581" stroke-width="1.4"/><rect x="13" y="165" width="314" height="66" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="170" y="181" font-size="11" fill="#252525" text-anchor="middle" font-weight="bold">线程共享区域</text><rect x="23" y="189" width="140" height="33" rx="5" fill="#cce8e2" stroke="#cce8e2"/><rect x="177" y="189" width="140" height="33" rx="5" fill="#cce8e2" stroke="#cce8e2"/><text x="93" y="209" font-size="12" fill="#252525" text-anchor="middle">堆（Heap）</text><text x="247" y="209" font-size="12" fill="#252525" text-anchor="middle">方法区</text></svg><figcaption>蓝色：线程私有　绿色：线程共享</figcaption></figure>
+
+<table>
+<thead>
+<tr>
+  <th>内存区域</th>
+  <th>是否共享</th>
+  <th>主要作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>程序计数器</td>
+  <td>私有</td>
+  <td>记录线程当前执行的位置</td>
+</tr>
+<tr>
+  <td>虚拟机栈</td>
+  <td>私有</td>
+  <td>保存方法调用相关信息、局部变量等</td>
+</tr>
+<tr>
+  <td>本地方法栈</td>
+  <td>私有</td>
+  <td>支持本地方法执行</td>
+</tr>
+<tr>
+  <td>堆</td>
+  <td>共享</td>
+  <td>存储对象实例等</td>
+</tr>
+<tr>
+  <td>方法区</td>
+  <td>共享</td>
+  <td>存储类信息等</td>
+</tr>
+</tbody>
+</table>
+<p>为什么每个线程都需要自己的程序计数器？</p>
+<p>因为不同线程执行的代码位置可能不同。当 CPU 从线程 A 切换到线程 B，再切换回线程 A 时，线程 A 需要知道自己之前执行到了哪里。</p>
+<p>而线程之间能够共享堆中的对象，也是后面产生<strong>线程安全问题</strong>的重要原因。</p>
+<h2>1.1.5 什么是协程？</h2>
+<p>协程（Coroutine）是一种轻量级的执行机制，可以在执行过程中挂起，并在之后恢复执行。具体的调度方式取决于语言及其运行时的实现。</p>
+<p>传统平台线程主要由操作系统调度，而协程通常由语言运行时或程序进行调度，能够减少部分资源消耗和切换开销。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 186" role="img"><rect x="13" y="5" width="314" height="30" rx="5" fill="#e9f1fb" stroke="#3975c6"/><text x="170" y="24" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">进程</text><path d="M170 35 V46 M88 46 H252 M88 46 V57 M252 46 V57" fill="none" stroke="#999" stroke-width="1.4"/><rect x="13" y="57" width="150" height="120" rx="5" fill="#f1f6fc" stroke="#3975c6"/><text x="88" y="76" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">线程 1</text><rect x="23" y="85" width="130" height="23" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="88" y="100" font-size="11" fill="#252525" text-anchor="middle">协程 1</text><rect x="23" y="113" width="130" height="23" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="88" y="128" font-size="11" fill="#252525" text-anchor="middle">协程 2</text><rect x="23" y="141" width="130" height="23" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="88" y="156" font-size="11" fill="#252525" text-anchor="middle">协程 3</text><rect x="177" y="57" width="150" height="120" rx="5" fill="#f1f6fc" stroke="#3975c6"/><text x="252" y="76" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">线程 2</text><rect x="187" y="85" width="130" height="23" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="252" y="100" font-size="11" fill="#252525" text-anchor="middle">协程 4</text><rect x="187" y="113" width="130" height="23" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="252" y="128" font-size="11" fill="#252525" text-anchor="middle">协程 5</text><rect x="187" y="141" width="130" height="23" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="252" y="156" font-size="11" fill="#252525" text-anchor="middle">协程 6</text></svg><figcaption>一种简化的协程调度模型：多个轻量级任务可以复用较少的底层线程。</figcaption></figure>
+
+<p>小林 coding 的资料中有一道关于 Go 协程与 Java 线程区别的面试题，主要从调度方式、资源开销、通信机制等方面进行比较。</p>
+<p>这里需要补充一个版本上的区别：小林这道题所描述的 Java 线程主要是传统的平台线程。Java 21 已经正式引入了虚拟线程（Virtual Thread），它也是一种由 JVM 管理的轻量级线程，但不完全等同于其他语言中的协程。</p>
+<p>虚拟线程我们放到第七章再学习。</p>
+<h2>1.1.6 进程、线程、协程的区别</h2>
+<table>
+<thead>
+<tr>
+  <th>对比项</th>
+  <th>进程</th>
+  <th>平台线程</th>
+  <th>协程</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>基本定位</td>
+  <td>资源分配单位</td>
+  <td>执行与调度单位</td>
+  <td>轻量级执行机制</td>
+</tr>
+<tr>
+  <td>调度管理</td>
+  <td>操作系统</td>
+  <td>操作系统</td>
+  <td>通常为语言运行时</td>
+</tr>
+<tr>
+  <td>资源开销</td>
+  <td>较大</td>
+  <td>相对较小</td>
+  <td>通常更小</td>
+</tr>
+<tr>
+  <td>切换开销</td>
+  <td>通常较大</td>
+  <td>相对较小</td>
+  <td>通常更小</td>
+</tr>
+<tr>
+  <td>隔离性</td>
+  <td>较强</td>
+  <td>共享进程资源</td>
+  <td>取决于实现</td>
+</tr>
+</tbody>
+</table>
+<p><strong>现阶段重点记住：进程负责资源分配，线程负责执行任务，协程则提供了一种更加轻量级的执行方式。</strong></p>
+<hr />
+<h1>1.2 串行、并发、并行</h1>
+<p>这三个概念非常重要，而且初学者很容易把并发和并行混为一谈。</p>
+<h2>1.2.1 串行（Serial）</h2>
+<p>多个任务按照顺序依次执行，必须完成前一个任务，才能执行下一个任务。</p>
+<h2>1.2.2 并发（Concurrency）</h2>
+<p>多个任务在同一个时间段内推进，但不一定在同一时刻执行。</p>
+<p>例如，单核 CPU 可以在多个线程之间快速切换，使多个任务交替执行。</p>
+<h2>1.2.3 并行（Parallelism）</h2>
+<p>多个任务在同一时刻真正同时执行。</p>
+<p>例如，一个拥有多个 CPU 核心的计算机，可以让不同核心同时执行不同线程的任务。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 254" role="img"><text x="5" y="16" font-size="13" fill="#252525" text-anchor="start" font-weight="bold">串行：依次完成</text><text x="5" y="43" font-size="10" fill="#252525" text-anchor="start">CPU 1</text><rect x="57" y="27" width="136" height="24" rx="5" fill="#3975c6" stroke="#3975c6"/><rect x="193" y="27" width="136" height="24" rx="5" fill="#159581" stroke="#159581"/><text x="125" y="43" font-size="11" fill="white" text-anchor="middle">任务 A</text><text x="261" y="43" font-size="11" fill="white" text-anchor="middle">任务 B</text><path d="M57 60 H330" fill="none" stroke="#999" stroke-width="1.4"/><text x="5" y="98" font-size="13" fill="#252525" text-anchor="start" font-weight="bold">并发：交替执行</text><text x="5" y="125" font-size="10" fill="#252525" text-anchor="start">CPU 1</text><rect x="57" y="109" width="33" height="24" rx="5" fill="#3975c6" stroke="#3975c6"/><text x="73.5" y="125" font-size="11" fill="white" text-anchor="middle">A</text><rect x="91" y="109" width="33" height="24" rx="5" fill="#159581" stroke="#159581"/><text x="107.5" y="125" font-size="11" fill="white" text-anchor="middle">B</text><rect x="125" y="109" width="33" height="24" rx="5" fill="#3975c6" stroke="#3975c6"/><text x="141.5" y="125" font-size="11" fill="white" text-anchor="middle">A</text><rect x="159" y="109" width="33" height="24" rx="5" fill="#159581" stroke="#159581"/><text x="175.5" y="125" font-size="11" fill="white" text-anchor="middle">B</text><rect x="193" y="109" width="33" height="24" rx="5" fill="#3975c6" stroke="#3975c6"/><text x="209.5" y="125" font-size="11" fill="white" text-anchor="middle">A</text><rect x="227" y="109" width="33" height="24" rx="5" fill="#159581" stroke="#159581"/><text x="243.5" y="125" font-size="11" fill="white" text-anchor="middle">B</text><rect x="261" y="109" width="33" height="24" rx="5" fill="#3975c6" stroke="#3975c6"/><text x="277.5" y="125" font-size="11" fill="white" text-anchor="middle">A</text><rect x="295" y="109" width="33" height="24" rx="5" fill="#159581" stroke="#159581"/><text x="311.5" y="125" font-size="11" fill="white" text-anchor="middle">B</text><path d="M57 142 H330" fill="none" stroke="#999" stroke-width="1.4"/><text x="5" y="180" font-size="13" fill="#252525" text-anchor="start" font-weight="bold">并行：同时执行</text><text x="5" y="200" font-size="10" fill="#252525" text-anchor="start">CPU 1</text><rect x="57" y="185" width="136" height="23" rx="5" fill="#3975c6" stroke="#3975c6"/><text x="125" y="200" font-size="11" fill="white" text-anchor="middle">任务 A</text><text x="5" y="227" font-size="10" fill="#252525" text-anchor="start">CPU 2</text><rect x="57" y="212" width="136" height="23" rx="5" fill="#159581" stroke="#159581"/><text x="125" y="227" font-size="11" fill="white" text-anchor="middle">任务 B</text><path d="M57 244 H330" fill="none" stroke="#999" stroke-width="1.4"/></svg><figcaption>蓝色：任务 A　绿色：任务 B</figcaption></figure>
+
+<p>举个生活中的例子，假设有两个学生需要老师辅导。</p>
+<table>
+<thead>
+<tr>
+  <th>概念</th>
+  <th>举例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>串行</td>
+  <td>一个老师辅导完 A，再辅导 B</td>
+</tr>
+<tr>
+  <td>并发</td>
+  <td>一个老师在 A 和 B 之间交替辅导</td>
+</tr>
+<tr>
+  <td>并行</td>
+  <td>两个老师分别同时辅导 A 和 B</td>
+</tr>
+</tbody>
+</table>
+<h3>单核 CPU 可以实现并发吗？</h3>
+<p>可以。</p>
+<p>操作系统通过线程调度，让多个线程轮流占用 CPU。由于切换速度很快，看起来就像多个任务在同时执行。</p>
+<p>但是单个 CPU 执行核心不能真正并行执行多个独立的软件线程（这里不考虑硬件多线程等细节）。</p>
+<p><strong>并发强调同一时间段，并行强调同一时刻。</strong></p>
+<hr />
+<h1>1.3 为什么需要多线程？多线程的优缺点</h1>
+<h2>1.3.1 为什么需要多线程？</h2>
+<p>假设你需要处理三个独立的网络请求，每个请求耗时 1 秒。</p>
+<p>如果采用单线程依次执行，需要大约 3 秒。如果三个请求能够并发执行，理想情况下只需要约 1 秒。</p>
+<div class="card" data-speed><strong>体验多线程带来的效率变化</strong><p>任务数量：<b data-a>3</b> 个</p><input type="range" name="tasks" min="1" max="10" value="3" style="width:100%"><p>工作线程数量：<b data-b>3</b> 个</p><input type="range" name="workers" min="1" max="5" value="3" style="width:100%"><div class="rowbar"><span>单线程</span><div class="bartrack"><div class="barfill" style="background:#3975c6;width:100%"></div></div><span data-single></span></div><div class="rowbar"><span>多线程</span><div class="bartrack"><div class="barfill" data-mbar></div></div><span data-multi></span></div><div class="col2"><div class="tile">理论加速倍数<div class="big" data-ratio></div></div><div class="tile">理论节省时间<div class="big" data-save></div></div></div><div class="caption">假设每个任务耗时 1 秒、相互独立、资源充足，不考虑线程调度与竞争开销。</div></div>
+
+<h2>1.3.2 多线程的优缺点</h2>
+<table>
+<thead>
+<tr>
+  <th>优点</th>
+  <th>缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>提高 CPU 资源利用率</td>
+  <td>增加线程切换开销</td>
+</tr>
+<tr>
+  <td>充分利用多核 CPU</td>
+  <td>占用更多内存资源</td>
+</tr>
+<tr>
+  <td>提高系统吞吐量</td>
+  <td>可能出现线程安全问题</td>
+</tr>
+<tr>
+  <td>减少部分任务的等待时间</td>
+  <td>可能出现死锁</td>
+</tr>
+<tr>
+  <td>提高程序响应能力</td>
+  <td>增加开发和调试难度</td>
+</tr>
+</tbody>
+</table>
+<h3>线程越多，程序执行得越快吗？</h3>
+<p>不一定。</p>
+<p>因为 CPU 的执行资源是有限的，当线程数量过多时，CPU 需要频繁进行线程切换，反而可能降低程序的执行效率。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 187" role="img"><path d="M43 13 V151 H327" fill="none" stroke="#999" stroke-width="1.4"/><text x="44" y="10" font-size="10" fill="#252525" text-anchor="start">系统吞吐量</text><text x="329" y="170" font-size="10" fill="#252525" text-anchor="end">线程数量</text><path d="M43 146 C80 107 108 43 173 36 S240 65 319 119" fill="none" stroke="#3975c6" stroke-width="3"/><path d="M177 37 V151" fill="none" stroke="#159581" stroke-width="1.4" stroke-dasharray="4 4"/><text x="177" y="25" font-size="11" fill="#159581" text-anchor="middle">合适的线程数量</text><text x="86" y="123" font-size="10" fill="#252525" text-anchor="middle">资源利用不足</text><text x="268" y="89" font-size="10" fill="#252525" text-anchor="middle">竞争与切换开销增加</text></svg><figcaption>概念示意图，并非实际性能测试数据。不同类型任务的曲线会有所不同。</figcaption></figure>
+
+<p>线程切换又称为上下文切换（Context Switch），即保存当前线程的执行状态，再恢复另一个线程的执行状态。</p>
+<p>这个知识点后面学习线程池参数配置时还会遇到。</p>
+<hr />
+<h1>1.4 Java 创建线程的方式（重点）</h1>
+<p>小林 coding 的资料中介绍了继承 Thread 类、实现 Runnable 接口、实现 Callable 接口并结合 FutureTask 等方式。</p>
+<p>这里我们主要学习三种基础方式，以及 Lambda 简化写法。</p>
+<h2>1.4.1 方式一：继承 Thread 类</h2>
+<h3>第一步：定义一个类继承 Thread</h3>
+<h3>第二步：重写 run() 方法</h3>
+<h3>第三步：创建线程对象并调用 start()</h3>
+<p>完整代码：</p>
+<pre><code class="language-java">class MyThread extends Thread {
+
+    @Override
+    public void run() {
+        for (int i = 0; i &lt; 5; i++) {
+            System.out.println(
+                Thread.currentThread().getName()
+                + &quot;: &quot; + i
+            );
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+
+        MyThread t1 = new MyThread();
+        MyThread t2 = new MyThread();
+
+        t1.setName(&quot;线程A&quot;);
+        t2.setName(&quot;线程B&quot;);
+
+        t1.start();
+        t2.start();
+    }
+}
+</code></pre>
+<p>一种可能的运行结果：</p>
+<pre><code class="language-text">线程A: 0
+线程B: 0
+线程B: 1
+线程A: 1
+线程A: 2
+线程B: 2
+线程A: 3
+线程B: 3
+线程B: 4
+线程A: 4
+</code></pre>
+<p>注意，每次运行的线程执行顺序可能不同。</p>
+<p>因为线程启动之后，具体什么时候执行，以及执行多长时间，受到线程调度等因素影响，并不是完全由我们决定的。</p>
+<figure><div><div class="tile blue">Thread 类</div><div class="arrow">↓</div><div class="tile green">MyThread<br>继承并重写 run() 方法</div><div class="arrow">↓</div><div class="tile green"><div class="col2"><div class="tile blue">t1.start()</div><div class="tile blue">t2.start()</div></div></div></div></figure>
+
+<p>这种方式的缺点是 Java 只支持单继承。如果一个类已经继承了 Thread，就不能再继承其他类。</p>
+<h2>1.4.2 方式二：实现 Runnable 接口</h2>
+<p>这是比较常用的一种方式。</p>
+<p>先来看看 Runnable 接口的核心定义：</p>
+<pre><code class="language-java">@FunctionalInterface
+public interface Runnable {
+    void run();
+}
+</code></pre>
+<p>Runnable 接口只有一个抽象方法 <code>run()</code>，这个方法就是用来定义任务内容的。</p>
+<p>完整代码：</p>
+<pre><code class="language-java">class MyRunnable implements Runnable {
+
+    @Override
+    public void run() {
+        for (int i = 0; i &lt; 5; i++) {
+            System.out.println(
+                Thread.currentThread().getName()
+                + &quot;: &quot; + i
+            );
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+
+        MyRunnable task = new MyRunnable();
+
+        Thread t1 = new Thread(task, &quot;线程A&quot;);
+        Thread t2 = new Thread(task, &quot;线程B&quot;);
+
+        t1.start();
+        t2.start();
+    }
+}
+</code></pre>
+<p>这里需要理解两个对象的区别：</p>
+<pre><code class="language-java">MyRunnable task = new MyRunnable();
+
+Thread t1 = new Thread(task);
+</code></pre>
+<p><code>task</code> 是任务对象，负责定义要做什么；<code>t1</code> 是线程对象，负责执行任务。</p>
+<figure><div><div class="tile blue">Runnable 任务对象<br>run()：定义做什么</div><div class="arrow">↓</div><div class="tile green"><div class="col2"><div class="tile blue">Thread t1<br>执行同一个任务<br>各自拥有执行流程</div><div class="tile blue">Thread t2<br>执行同一个任务<br>各自拥有执行流程</div></div></div></div></figure>
+
+<p>可以把 Runnable 理解为一份工作说明书，把 Thread 理解为负责工作的工人。</p>
+<p>多个线程可以共享同一个 Runnable 对象，这也为后面学习共享变量和线程安全问题打下了基础。</p>
+<p>需要注意的是，共享 Runnable 对象并不代表其中的局部变量也会自动共享。例如上面 <code>run()</code> 方法里的 <code>i</code>，每次方法调用都有自己的局部变量。</p>
+<h2>1.4.3 使用 Lambda 表达式简化</h2>
+<p>Runnable 是一个函数式接口，所以我们可以用之前 Java 基础中学习的 Lambda 表达式进行简化。</p>
+<p>原来的匿名内部类写法：</p>
+<pre><code class="language-java">Runnable task = new Runnable() {
+    @Override
+    public void run() {
+        System.out.println(&quot;执行任务&quot;);
+    }
+};
+</code></pre>
+<p>Lambda 写法：</p>
+<pre><code class="language-java">Runnable task = () -&gt; {
+    System.out.println(&quot;执行任务&quot;);
+};
+</code></pre>
+<p>还可以进一步简化：</p>
+<pre><code class="language-java">public class Main {
+    public static void main(String[] args) {
+
+        Thread t = new Thread(() -&gt; {
+            System.out.println(&quot;执行任务&quot;);
+        });
+
+        t.start();
+    }
+}
+</code></pre>
+<p>后面我们学习并发编程时，会经常使用这种写法，因为它更加简洁。</p>
+<h2>1.4.4 方式三：实现 Callable 接口</h2>
+<p>前面的 Thread 和 Runnable 都有一个特点：<code>run()</code> 方法没有返回值。</p>
+<p>如果线程执行了某个计算任务，我们希望获取计算结果，该怎么办？</p>
+<p>这就需要使用 Callable。</p>
+<p>Callable 接口的核心定义如下：</p>
+<pre><code class="language-java">@FunctionalInterface
+public interface Callable&lt;V&gt; {
+    V call() throws Exception;
+}
+</code></pre>
+<p>这里的 <code>V</code> 是泛型参数，表示任务执行结果的类型。</p>
+<p>Callable 相比 Runnable，主要多了两个能力：能够返回执行结果，以及能够声明抛出受检异常。</p>
+<p>但是 Thread 不能直接接收 Callable 对象，因此我们需要使用 FutureTask 进行包装。</p>
+<p>完整代码：</p>
+<pre><code class="language-java">import java.util.concurrent.Callable;
+import java.util.concurrent.FutureTask;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+
+        Callable&lt;Integer&gt; task = () -&gt; {
+            int sum = 0;
+
+            for (int i = 1; i &lt;= 100; i++) {
+                sum += i;
+            }
+
+            return sum;
+        };
+
+        FutureTask&lt;Integer&gt; futureTask =
+                new FutureTask&lt;&gt;(task);
+
+        Thread t = new Thread(futureTask);
+
+        t.start();
+
+        Integer result = futureTask.get();
+
+        System.out.println(&quot;计算结果：&quot; + result);
+    }
+}
+</code></pre>
+<p>输出：</p>
+<pre><code class="language-text">计算结果：5050
+</code></pre>
+<figure><div><div class="tile blue"><strong>Callable</strong><br>定义带返回值的任务</div><div class="arrow">↓</div><div class="tile green"><strong>FutureTask</strong><br>包装 Callable，并保存结果</div><div class="arrow">↓</div><div class="tile green"><strong>Thread</strong><br>启动线程并执行任务</div><div class="arrow">↓</div><div class="tile green"><strong>futureTask.get()</strong><br>获取任务执行结果</div></div></figure>
+
+<p>注意，如果线程还没有执行完毕，那么 <code>futureTask.get()</code> 会让调用它的线程等待，直到结果可以获取，或者发生中断、异常等情况。</p>
+<p>FutureTask 的底层原理我们放到第七章再详细学习。</p>
+<h2>1.4.5 三种创建方式对比</h2>
+<table>
+<thead>
+<tr>
+  <th>对比项</th>
+  <th>Thread</th>
+  <th>Runnable</th>
+  <th>Callable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>实现方式</td>
+  <td>继承类</td>
+  <td>实现接口</td>
+  <td>实现接口</td>
+</tr>
+<tr>
+  <td>执行方法</td>
+  <td>run()</td>
+  <td>run()</td>
+  <td>call()</td>
+</tr>
+<tr>
+  <td>返回值</td>
+  <td>无</td>
+  <td>无</td>
+  <td>有</td>
+</tr>
+<tr>
+  <td>声明受检异常</td>
+  <td>不可以</td>
+  <td>不可以</td>
+  <td>可以</td>
+</tr>
+<tr>
+  <td>能否继续继承其他类</td>
+  <td>否</td>
+  <td>可以</td>
+  <td>可以</td>
+</tr>
+<tr>
+  <td>需要 FutureTask 包装</td>
+  <td>否</td>
+  <td>否</td>
+  <td>使用 Thread 执行时通常需要</td>
+</tr>
+</tbody>
+</table>
+<p>严格来说，Runnable 和 Callable 是定义任务的方式，真正执行任务还需要线程或执行器。</p>
+<p>现阶段你重点掌握 Runnable 和 Lambda 写法即可。后面第六章还会学习使用线程池执行任务，这是实际后端开发中非常重要的方式。</p>
+<hr />
+<h1>1.5 start() 与 run() 的区别（重点）</h1>
+<p>这是 Java 多线程非常经典的一道面试题。</p>
+<p>很多初学者会认为下面两段代码是一样的：</p>
+<pre><code class="language-java">t.start();
+</code></pre>
+<pre><code class="language-java">t.run();
+</code></pre>
+<p>实际上，它们存在本质区别。</p>
+<h2>1.5.1 直接调用 run()</h2>
+<pre><code class="language-java">public class Main {
+    public static void main(String[] args) {
+
+        Thread t = new Thread(() -&gt; {
+            System.out.println(
+                Thread.currentThread().getName()
+            );
+        }, &quot;线程A&quot;);
+
+        t.run();
+    }
+}
+</code></pre>
+<p>输出：</p>
+<pre><code class="language-text">main
+</code></pre>
+<p>为什么输出的是 main，而不是线程A？</p>
+<p>因为直接调用 <code>run()</code> 就像调用一个普通的 Java 方法，并不会启动新的线程。</p>
+<h2>1.5.2 调用 start()</h2>
+<p>将上面的 <code>t.run()</code> 修改为：</p>
+<pre><code class="language-java">t.start();
+</code></pre>
+<p>输出：</p>
+<pre><code class="language-text">线程A
+</code></pre>
+<p>这一次，才真正启动了新的线程。</p>
+<figure><div class="col2"><div><strong>调用 run()</strong><figure><div><div class="tile blue">main 主线程</div><div class="arrow">↓</div><div class="tile green">t.run()</div><div class="arrow">↓</div><div class="tile green">执行任务</div><div class="arrow">↓</div><div class="tile green">仍然是主线程</div></div></figure></div><div><strong>调用 start()</strong><figure><div><div class="tile blue">main 主线程</div><div class="arrow">↓</div><div class="tile green">t.start()</div><div class="arrow">↓</div><div class="tile green"><div class="col2"><div class="tile blue">main<br>继续执行</div><div class="tile green">线程 A<br>执行 run()</div></div></div><div class="arrow">↓</div><div class="tile green">两个执行流程</div></div></figure></div></div></figure>
+
+<h2>1.5.3 start() 可以调用两次吗？</h2>
+<p>不可以。</p>
+<pre><code class="language-java">Thread t = new Thread(() -&gt; {
+    System.out.println(&quot;执行任务&quot;);
+});
+
+t.start();
+t.start(); // 抛出异常
+</code></pre>
+<p>会抛出：</p>
+<pre><code class="language-text">java.lang.IllegalThreadStateException
+</code></pre>
+<p>同一个 Thread 对象只能被启动一次，即使线程已经执行结束，也不能重新调用 <code>start()</code> 启动它。</p>
+<p>但 <code>run()</code> 作为普通方法，可以被直接调用多次。</p>
+<table>
+<thead>
+<tr>
+  <th>对比项</th>
+  <th>start()</th>
+  <th>run()</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>是否启动新线程</td>
+  <td>是</td>
+  <td>否</td>
+</tr>
+<tr>
+  <td>任务执行者</td>
+  <td>新启动的线程</td>
+  <td>当前调用线程</td>
+</tr>
+<tr>
+  <td>是否产生新的执行流程</td>
+  <td>是</td>
+  <td>否</td>
+</tr>
+<tr>
+  <td>能否重复调用</td>
+  <td>不能重复启动</td>
+  <td>可以直接重复调用</td>
+</tr>
+</tbody>
+</table>
+<p><strong>记忆方式：run() 定义线程要做什么，start() 负责启动线程去做这件事。</strong></p>
+<hr />
+<h1>1.6 线程生命周期与六种状态（重点）</h1>
+<p>Java 中的线程并不是从创建到结束都一直占用 CPU，它会经历多种状态。</p>
+<p>小林 coding 的资料中也介绍了 <code>java.lang.Thread.State</code> 枚举定义的六种线程状态。</p>
+<h2>1.6.1 六种线程状态</h2>
+<div class="tile" style="text-align:left;border-left:5px solid #888;margin:8px 0"><strong>NEW — 新建状态</strong><div class="caption">线程对象已经创建，但还没有调用 start()。</div></div><div class="tile" style="text-align:left;border-left:5px solid #159581;margin:8px 0"><strong>RUNNABLE — 可运行状态</strong><div class="caption">线程已经启动，正在执行或者等待获得执行资源。</div></div><div class="tile" style="text-align:left;border-left:5px solid #c95454;margin:8px 0"><strong>BLOCKED — 阻塞状态</strong><div class="caption">线程正在等待获得 synchronized 对应的监视器锁。</div></div><div class="tile" style="text-align:left;border-left:5px solid #bd8737;margin:8px 0"><strong>WAITING — 无限期等待状态</strong><div class="caption">线程等待其他线程执行特定操作。</div></div><div class="tile" style="text-align:left;border-left:5px solid #bd8737;margin:8px 0"><strong>TIMED_WAITING — 限时等待状态</strong><div class="caption">线程在指定时间内等待，例如调用 sleep()。</div></div><div class="tile" style="text-align:left;border-left:5px solid #888;margin:8px 0"><strong>TERMINATED — 终止状态</strong><div class="caption">线程执行完毕，或者因为未捕获的异常而结束。</div></div>
+
+<h2>1.6.2 线程状态转换图</h2>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 343" role="img"><rect x="4" y="6" width="100" height="39" rx="5" fill="#eee" stroke="#888"/><text x="54" y="22" font-size="11" fill="#252525" text-anchor="middle" font-weight="bold">NEW</text><text x="54" y="36" font-size="10" fill="#252525" text-anchor="middle">新建</text><rect x="125" y="6" width="105" height="39" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="177" y="22" font-size="11" fill="#252525" text-anchor="middle" font-weight="bold">RUNNABLE</text><text x="177" y="36" font-size="10" fill="#252525" text-anchor="middle">可运行</text><path d="M104 25 H125" fill="none" stroke="#999" stroke-width="1.4"/><text x="115" y="17" font-size="8" fill="#252525" text-anchor="middle">start</text><rect x="4" y="104" width="100" height="44" rx="5" fill="#c9545418" stroke="#c95454"/><text x="54.0" y="122" font-size="9.5" fill="#252525" text-anchor="middle" font-weight="bold">BLOCKED</text><text x="54.0" y="137" font-size="10" fill="#252525" text-anchor="middle">等待监视器锁</text><rect x="125" y="104" width="105" height="44" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="177.5" y="122" font-size="9.5" fill="#252525" text-anchor="middle" font-weight="bold">WAITING</text><text x="177.5" y="137" font-size="10" fill="#252525" text-anchor="middle">无限期等待</text><rect x="239" y="104" width="98" height="44" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="288.0" y="122" font-size="9.5" fill="#252525" text-anchor="middle" font-weight="bold">TIMED_WAITING</text><text x="288.0" y="137" font-size="10" fill="#252525" text-anchor="middle">限时等待</text><path d="M142 45 V69 H40 V104" fill="none" stroke="#999" stroke-width="1.4"/><text x="77" y="63" font-size="9" fill="#252525" text-anchor="middle">竞争锁失败</text><path d="M70 104 V84 H154 V45" fill="none" stroke="#159581" stroke-width="1.4"/><path d="M169 45 V104" fill="none" stroke="#999" stroke-width="1.4"/><text x="165" y="93" font-size="9" fill="#252525" text-anchor="end">wait/join</text><path d="M185 104 V45" fill="none" stroke="#159581" stroke-width="1.4"/><path d="M211 45 V69 H278 V104" fill="none" stroke="#999" stroke-width="1.4"/><text x="269" y="63" font-size="9" fill="#252525" text-anchor="middle">sleep 等</text><path d="M301 104 V54 H230 V36" fill="none" stroke="#159581" stroke-width="1.4"/><path d="M125 134 H104" fill="none" stroke="#999" stroke-width="1.4" stroke-dasharray="3 2"/><path d="M260 148 V172 H54 V148" fill="none" stroke="#999" stroke-width="1.4" stroke-dasharray="3 2"/><text x="170" y="185" font-size="10" fill="#252525" text-anchor="middle">wait 被唤醒后可能需要重新竞争锁</text><text x="170" y="199" font-size="10" fill="#252525" text-anchor="middle">等待结束并恢复运行</text><path d="M177 201 V229" fill="none" stroke="#159581" stroke-width="1.4"/><rect x="125" y="229" width="105" height="43" rx="5" fill="#e1f3ef" stroke="#159581"/><text x="177" y="247" font-size="11" fill="#252525" text-anchor="middle" font-weight="bold">RUNNABLE</text><text x="177" y="261" font-size="10" fill="#252525" text-anchor="middle">继续执行</text><path d="M177 272 V299" fill="none" stroke="#999" stroke-width="1.4"/><text x="187" y="288" font-size="10" fill="#252525" text-anchor="start">执行结束</text><rect x="115" y="299" width="125" height="40" rx="5" fill="#eee" stroke="#888"/><text x="177" y="315" font-size="11" fill="#252525" text-anchor="middle" font-weight="bold">TERMINATED</text><text x="177" y="330" font-size="10" fill="#252525" text-anchor="middle">终止</text></svg><figcaption>为方便理解而简化的状态转换图，并非所有状态转换路径的完整集合。</figcaption></figure>
+
+<h2>1.6.3 如何查看线程状态？</h2>
+<p>Java 提供了 <code>getState()</code> 方法。</p>
+<pre><code class="language-java">public class Main {
+    public static void main(String[] args)
+            throws InterruptedException {
+
+        Thread t = new Thread(() -&gt; {
+            try {
+                Thread.sleep(2000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+
+        System.out.println(t.getState());
+
+        t.start();
+
+        System.out.println(t.getState());
+
+        Thread.sleep(500);
+
+        System.out.println(t.getState());
+
+        t.join();
+
+        System.out.println(t.getState());
+    }
+}
+</code></pre>
+<p>一种典型的输出结果：</p>
+<pre><code class="language-text">NEW
+RUNNABLE
+TIMED_WAITING
+TERMINATED
+</code></pre>
+<p>由于线程调度具有不确定性，中间两次状态采样并不保证每次都得到上述结果。</p>
+<h2>1.6.4 RUNNABLE 为什么不是 RUNNING？</h2>
+<p>在操作系统的线程模型中，通常会区分就绪状态与运行状态。</p>
+<p>但是 Java 的线程状态把这两种情况都归入了 RUNNABLE。</p>
+<figure><strong>Java：RUNNABLE</strong><div class="col2"><div class="tile ">就绪状态<br><span class="caption">等待 CPU 调度</span></div><div class="tile green">运行状态<br><span class="caption">正在执行代码</span></div></div></figure>
+
+<p>因此，线程处于 RUNNABLE 状态，并不代表它此时一定正在 CPU 上运行。</p>
+<h2>1.6.5 BLOCKED 和 WAITING 的区别</h2>
+<p>这两个状态看起来很像，但产生的原因不同。</p>
+<p>假设线程 A 已经获得了一把锁，而线程 B 也想获得这把锁。线程 B 因等待 <code>synchronized</code> 监视器锁而进入 BLOCKED 状态。</p>
+<p>如果线程 A 获得锁之后主动调用了 <code>wait()</code>，释放这把锁并等待其他线程通知，那么它会进入 WAITING 状态（无超时时）。</p>
+<p><strong>BLOCKED 主要是在等待获得监视器锁，WAITING 则是在等待某个条件或事件。</strong></p>
+<p>注意，广义上的线程阻塞不完全等于 Java 枚举中的 BLOCKED。例如 ReentrantLock 的等待线程可能处于 WAITING 状态。</p>
+<hr />
+<h1>1.7 线程的常用方法</h1>
+<p>下面介绍 Java 多线程中最常见的几个方法。</p>
+<h2>1.7.1 currentThread()、getName()、setName()</h2>
+<pre><code class="language-java">Thread t = Thread.currentThread();
+
+System.out.println(t.getName());
+
+t.setName(&quot;我的主线程&quot;);
+
+System.out.println(t.getName());
+</code></pre>
+<p>输出：</p>
+<pre><code class="language-text">main
+我的主线程
+</code></pre>
+<p>这几个方法主要用于获取当前线程、查看线程名称和修改线程名称。</p>
+<p>在实际开发中，给线程取一个有意义的名称，也方便后续排查问题。</p>
+<h2>1.7.2 sleep()：让当前线程休眠</h2>
+<pre><code class="language-java">public class Main {
+    public static void main(String[] args)
+            throws InterruptedException {
+
+        System.out.println(&quot;开始&quot;);
+
+        Thread.sleep(2000);
+
+        System.out.println(&quot;结束&quot;);
+    }
+}
+</code></pre>
+<p>程序先输出开始，然后休眠约 2 秒，再输出结束。</p>
+<p><code>Thread.sleep()</code> 有几个重要特点：</p>
+<ul>
+<li>它是 Thread 类的静态方法。</li>
+<li>让当前执行代码的线程进入限时等待状态。</li>
+<li>休眠期间不会主动释放已经持有的锁。</li>
+<li>休眠时间结束之后，线程可以恢复运行，但不保证立即获得 CPU。</li>
+<li>休眠过程中可以被中断。</li>
+</ul>
+<p>特别注意：</p>
+<pre><code class="language-java">t.sleep(1000);
+</code></pre>
+<p>即使这样写，休眠的仍然是当前执行这行代码的线程，而不一定是 <code>t</code> 所代表的线程。</p>
+<p>因为 <code>sleep()</code> 是静态方法，所以推荐统一写成 <code>Thread.sleep()</code>。</p>
+<h2>1.7.3 join()：等待其他线程执行结束</h2>
+<p>假设主线程启动了一个子线程，主线程必须等到子线程执行完毕之后，才能继续执行某些操作。</p>
+<p>这时候就可以使用 <code>join()</code>。</p>
+<pre><code class="language-java">public class Main {
+    public static void main(String[] args)
+            throws InterruptedException {
+
+        Thread t = new Thread(() -&gt; {
+            try {
+                Thread.sleep(2000);
+                System.out.println(&quot;子线程执行完毕&quot;);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+
+        t.start();
+
+        t.join();
+
+        System.out.println(&quot;主线程继续执行&quot;);
+    }
+}
+</code></pre>
+<p>输出：</p>
+<pre><code class="language-text">子线程执行完毕
+主线程继续执行
+</code></pre>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 217" role="img"><text x="90" y="16" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">主线程</text><text x="250" y="16" font-size="12" fill="#252525" text-anchor="middle" font-weight="bold">子线程 t</text><path d="M90 26 V207 M250 26 V207" fill="none" stroke="#bbb" stroke-width="1.4" stroke-dasharray="3 3"/><rect x="82" y="30" width="16" height="42" rx="5" fill="#3975c6" stroke="#3975c6"/><path d="M98 45 H242" fill="none" stroke="#3975c6" stroke-width="1.4"/><text x="170" y="39" font-size="10" fill="#252525" text-anchor="middle">t.start()</text><rect x="242" y="45" width="16" height="113" rx="5" fill="#159581" stroke="#159581"/><text x="110" y="69" font-size="10" fill="#252525" text-anchor="start">t.join()</text><rect x="77" y="77" width="26" height="81" rx="5" fill="#f9eedf" stroke="#bd8737"/><text x="65" y="119" font-size="11" fill="#252525" text-anchor="end">等待</text><text x="267" y="101" font-size="10" fill="#252525" text-anchor="start">执行任务</text><path d="M242 158 H98" fill="none" stroke="#159581" stroke-width="1.4"/><text x="170" y="150" font-size="10" fill="#252525" text-anchor="middle">线程执行完毕</text><rect x="82" y="163" width="16" height="39" rx="5" fill="#3975c6" stroke="#3975c6"/><text x="107" y="187" font-size="11" fill="#252525" text-anchor="start">主线程继续执行</text></svg></figure>
+
+<p>记住：<code>t.join()</code> 并不是让线程 t 等待，而是让调用这个方法的线程等待 t 结束。</p>
+<h2>1.7.4 yield()：让出 CPU 的执行机会</h2>
+<pre><code class="language-java">Thread.yield();
+</code></pre>
+<p>它表示当前线程愿意让出 CPU 的执行机会，给其他线程运行。</p>
+<p>但是这只是向线程调度器提出建议，调度器可以忽略这个建议，甚至仍然选择当前线程继续执行。</p>
+<p>因此，不要依靠 <code>yield()</code> 来保证线程的执行顺序。</p>
+<h2>1.7.5 setDaemon()：设置守护线程</h2>
+<p>Java 线程可以分为用户线程和守护线程。</p>
+<p>用户线程通常负责执行程序的主要任务，而守护线程一般用于执行后台辅助任务。</p>
+<pre><code class="language-java">Thread t = new Thread(() -&gt; {
+    while (true) {
+        // 后台辅助任务
+    }
+});
+
+t.setDaemon(true);
+
+t.start();
+</code></pre>
+<p>当 JVM 中不再存在存活的非守护线程时，JVM 可以退出，而不需要等待守护线程执行结束。</p>
+<p>因此，不应该让守护线程承担必须完整执行的重要任务，例如必须成功保存的数据。</p>
+<p><code>setDaemon()</code> 应当在线程启动前调用。</p>
+<h2>1.7.6 常用方法总结</h2>
+<table>
+<thead>
+<tr>
+  <th>方法</th>
+  <th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>start()</td>
+  <td>启动线程</td>
+</tr>
+<tr>
+  <td>run()</td>
+  <td>定义并执行任务逻辑</td>
+</tr>
+<tr>
+  <td>currentThread()</td>
+  <td>获取当前线程</td>
+</tr>
+<tr>
+  <td>getName()</td>
+  <td>获取线程名称</td>
+</tr>
+<tr>
+  <td>setName()</td>
+  <td>设置线程名称</td>
+</tr>
+<tr>
+  <td>getState()</td>
+  <td>获取线程状态</td>
+</tr>
+<tr>
+  <td>sleep()</td>
+  <td>让当前线程休眠</td>
+</tr>
+<tr>
+  <td>join()</td>
+  <td>等待指定线程结束</td>
+</tr>
+<tr>
+  <td>yield()</td>
+  <td>建议让出 CPU 执行机会</td>
+</tr>
+<tr>
+  <td>isAlive()</td>
+  <td>判断线程是否仍然存活</td>
+</tr>
+<tr>
+  <td>setDaemon()</td>
+  <td>设置守护线程</td>
+</tr>
+<tr>
+  <td>interrupt()</td>
+  <td>请求中断线程</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1>1.8 线程中断机制（重点）</h1>
+<p>前面我们已经学习了如何启动线程，那么应该如何停止一个正在执行的线程呢？</p>
+<h2>1.8.1 为什么不能直接强制停止线程？</h2>
+<p>Java 曾经提供过一个 <code>Thread.stop()</code> 方法，可以强制终止线程。</p>
+<p>但这种方式是不安全的，已被废弃，不应该使用。</p>
+<p>例如，一个线程正在执行银行转账：</p>
+<pre><code class="language-java">账户A余额 -= 100;
+账户B余额 += 100;
+</code></pre>
+<p>如果线程执行完第一行代码，还没有执行第二行代码就被强制终止，那么整个数据状态就可能不一致。</p>
+<p>所以 Java 推荐使用<strong>协作式的线程停止机制</strong>。小林 coding 的资料也将标志位、中断机制等作为正确停止线程的方式。</p>
+<h2>1.8.2 什么是 interrupt()？</h2>
+<p><code>interrupt()</code> 并不是直接杀死线程，而是向目标线程发出一个中断请求。</p>
+<p>线程需要根据自己的执行情况对中断作出响应。</p>
+<p>可以理解为，一个人正在工作，你通知他可以停止工作了，但他需要自己完成必要的清理操作，然后退出。</p>
+<figure><div><div class="tile blue"><div class="col2"><div class="tile blue">主线程</div><div class="tile green">工作线程</div></div></div><div class="arrow">↓</div><div class="tile green">interrupt() → 收到中断请求</div><div class="arrow">↓</div><div class="tile green">检查中断或捕获异常</div><div class="arrow">↓</div><div class="tile green">清理资源并退出</div></div><figcaption>中断是一种协作机制，线程可以根据程序逻辑决定如何响应。</figcaption></figure>
+
+<h2>1.8.3 中断正在运行的线程</h2>
+<pre><code class="language-java">public class Main {
+    public static void main(String[] args)
+            throws InterruptedException {
+
+        Thread t = new Thread(() -&gt; {
+
+            while (!Thread.currentThread().isInterrupted()) {
+                // 模拟持续执行任务
+            }
+
+            System.out.println(&quot;线程安全退出&quot;);
+        });
+
+        t.start();
+
+        Thread.sleep(1000);
+
+        t.interrupt();
+    }
+}
+</code></pre>
+<p>这段代码中：</p>
+<pre><code class="language-java">t.interrupt();
+</code></pre>
+<p>会请求中断线程 t，通常表现为设置它的中断标志。</p>
+<p>线程 t 通过下面的方法检查中断状态：</p>
+<pre><code class="language-java">Thread.currentThread().isInterrupted()
+</code></pre>
+<p>一旦检测到中断，就会退出循环，最终结束线程。</p>
+<p>如果线程根本不检查中断状态，也没有执行可响应中断的操作，那么调用 <code>interrupt()</code> 后，线程可能仍然继续运行。</p>
+<h2>1.8.4 中断正在 sleep 的线程</h2>
+<pre><code class="language-java">public class Main {
+    public static void main(String[] args)
+            throws InterruptedException {
+
+        Thread t = new Thread(() -&gt; {
+            try {
+                System.out.println(&quot;开始休眠&quot;);
+
+                Thread.sleep(10000);
+
+            } catch (InterruptedException e) {
+                System.out.println(&quot;休眠被中断&quot;);
+
+                Thread.currentThread().interrupt();
+            }
+
+            System.out.println(&quot;线程结束&quot;);
+        });
+
+        t.start();
+
+        Thread.sleep(1000);
+
+        t.interrupt();
+    }
+}
+</code></pre>
+<p>典型的输出：</p>
+<pre><code class="language-text">开始休眠
+休眠被中断
+线程结束
+</code></pre>
+<p>原本线程计划休眠 10 秒，但主线程在大约 1 秒之后发出了中断请求。</p>
+<p>当线程在 <code>sleep()</code>、<code>wait()</code>、<code>join()</code> 等可中断的等待操作中被中断时，会抛出 <code>InterruptedException</code>，并清除中断标志。</p>
+<p>因此，上面的代码在捕获异常之后重新设置了中断标志：</p>
+<pre><code class="language-java">Thread.currentThread().interrupt();
+</code></pre>
+<p>这样可以保留中断信息，便于后续逻辑判断。具体处理方式还需要根据方法职责决定，例如向上抛出异常或者退出任务。</p>
+<h2>1.8.5 三个中断相关方法</h2>
+<table>
+<thead>
+<tr>
+  <th>方法</th>
+  <th>作用</th>
+  <th>是否清除中断标志</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>t.interrupt()</td>
+  <td>请求中断目标线程</td>
+  <td>通常用于设置标志或触发中断响应</td>
+</tr>
+<tr>
+  <td>t.isInterrupted()</td>
+  <td>查询目标线程的中断状态</td>
+  <td>否</td>
+</tr>
+<tr>
+  <td>Thread.interrupted()</td>
+  <td>查询当前线程的中断状态</td>
+  <td>是</td>
+</tr>
+</tbody>
+</table>
+<p>尤其要区分 <code>isInterrupted()</code> 和 <code>interrupted()</code>。</p>
+<p><strong>中断的本质不是强制终止线程，而是通知线程，让线程配合完成停止操作。</strong></p>
+<hr />
+<h1>1.9 线程通信机制（重点）</h1>
+<p>线程之间不仅需要各自执行任务，有时候还需要进行相互协调。</p>
+<p>例如，餐厅中有两个线程：厨师线程负责做菜，服务员线程负责上菜。</p>
+<p>如果厨师还没有做好菜，那么服务员就需要等待。当厨师做好菜之后，再通知服务员可以上菜了。</p>
+<p>这就是线程通信的一种典型场景。</p>
+<h2>1.9.1 先认识 synchronized</h2>
+<p>因为 <code>wait()</code> 和 <code>notify()</code> 通常需要结合 <code>synchronized</code> 使用，所以这里提前简单介绍一下锁。</p>
+<pre><code class="language-java">synchronized (lock) {
+    // 同步代码块
+}
+</code></pre>
+<p>可以把 <code>lock</code> 理解为一把锁。</p>
+<p>如果多个线程都想执行由同一个对象锁保护的同步代码，那么同一时刻只能有一个线程持有这把锁。</p>
+<p>其他需要获得这把锁的线程只能等待。</p>
+<p>这里只需要理解这个概念，第三章会详细学习 synchronized 的使用和底层原理。</p>
+<h2>1.9.2 wait()、notify()、notifyAll()</h2>
+<p>这三个方法都属于 Object 类，而不是 Thread 类。小林 coding 将它们作为 Java 基础的线程间通信机制进行介绍。</p>
+<table>
+<thead>
+<tr>
+  <th>方法</th>
+  <th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>wait()</td>
+  <td>当前线程释放当前对象的监视器锁，并进入等待</td>
+</tr>
+<tr>
+  <td>notify()</td>
+  <td>唤醒在当前对象上等待的任意一个线程</td>
+</tr>
+<tr>
+  <td>notifyAll()</td>
+  <td>唤醒在当前对象上等待的所有线程</td>
+</tr>
+</tbody>
+</table>
+<p>使用这三个方法的前提是，调用线程必须已经持有对应对象的监视器锁。</p>
+<h2>1.9.3 wait 和 notify 的执行流程</h2>
+<div class="card" data-steps="[[&quot;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;服务员线程&lt;br&gt;持有锁&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;厨师线程&lt;br&gt;等待获取锁&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;tile \&quot;&gt;对象锁持有者：服务员&lt;br&gt;菜品状态：未做好&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;服务员获得锁&lt;/strong&gt;&lt;br&gt;检查菜品是否已经做好，发现还没有。&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;服务员线程&lt;br&gt;WAITING&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;厨师线程&lt;br&gt;可以获取锁&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;tile \&quot;&gt;对象锁持有者：空闲&lt;br&gt;菜品状态：未做好&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;服务员调用 wait()&lt;/strong&gt;&lt;br&gt;服务员释放对象锁，进入 WAITING 状态。&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;服务员线程&lt;br&gt;WAITING&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;厨师线程&lt;br&gt;持有锁&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;tile \&quot;&gt;对象锁持有者：厨师&lt;br&gt;菜品状态：已做好&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;厨师获得锁并做菜&lt;/strong&gt;&lt;br&gt;厨师修改共享变量，表示菜品已经做好。&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;服务员线程&lt;br&gt;等待重新获得锁&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;厨师线程&lt;br&gt;仍持有锁&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;tile \&quot;&gt;对象锁持有者：厨师&lt;br&gt;菜品状态：已做好&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;厨师调用 notifyAll()&lt;/strong&gt;&lt;br&gt;服务员被通知，但厨师仍持有锁，服务员需要重新竞争锁。&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;服务员线程&lt;br&gt;获得锁&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;厨师线程&lt;br&gt;释放锁&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;tile \&quot;&gt;对象锁持有者：服务员&lt;br&gt;菜品状态：已做好&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;厨师退出同步代码块&lt;/strong&gt;&lt;br&gt;厨师释放对象锁，服务员可以重新获得锁。&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;服务员线程&lt;br&gt;执行完毕&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;厨师线程&lt;br&gt;执行完毕&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;tile \&quot;&gt;对象锁持有者：空闲&lt;br&gt;菜品状态：已做好&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;服务员继续执行&lt;/strong&gt;&lt;br&gt;重新检查条件，确认菜品做好，然后上菜。&lt;/p&gt;&quot;]]"><strong>线程通信交互演示</strong> <span class="stepindex"></span><div class="stepbody"></div><div class="controls"><button data-prev>上一步</button><button data-reset>重置</button><button data-next class="primary">下一步</button></div><div class="caption"></div></div>
+
+<p>这里最重要的一点是：</p>
+<p><strong>notify() 和 notifyAll() 并不会立即释放锁，被唤醒的线程需要重新获得锁之后，才能继续执行。</strong></p>
+<h2>1.9.4 代码实现</h2>
+<p>我们用一个简单的厨师与服务员案例来实现线程通信。</p>
+<pre><code class="language-java">public class Main {
+
+    // 两个线程共享的锁对象
+    private static final Object lock = new Object();
+
+    // 菜品是否已经做好
+    private static boolean ready = false;
+
+    public static void main(String[] args) {
+
+        // 服务员线程
+        Thread waiter = new Thread(() -&gt; {
+            synchronized (lock) {
+
+                while (!ready) {
+                    try {
+                        System.out.println(&quot;服务员等待上菜&quot;);
+
+                        lock.wait();
+
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        return;
+                    }
+                }
+
+                System.out.println(&quot;服务员开始上菜&quot;);
+            }
+        });
+
+        // 厨师线程
+        Thread cook = new Thread(() -&gt; {
+            synchronized (lock) {
+
+                System.out.println(&quot;厨师做好菜了&quot;);
+
+                ready = true;
+
+                lock.notifyAll();
+            }
+        });
+
+        waiter.start();
+        cook.start();
+    }
+}
+</code></pre>
+<p>一种可能的输出结果：</p>
+<pre><code class="language-text">服务员等待上菜
+厨师做好菜了
+服务员开始上菜
+</code></pre>
+<p>如果厨师线程先获得锁并做好了菜，那么服务员检查到 <code>ready</code> 已经为 true，就不需要进入等待。</p>
+<h2>1.9.5 为什么 wait() 要放在 while 循环中？</h2>
+<p>你可能会发现，代码中使用的是：</p>
+<pre><code class="language-java">while (!ready) {
+    lock.wait();
+}
+</code></pre>
+<p>而不是：</p>
+<pre><code class="language-java">if (!ready) {
+    lock.wait();
+}
+</code></pre>
+<p>这是因为线程被唤醒之后，并不能保证自己等待的条件一定已经满足。</p>
+<p>例如，Java 允许虚假唤醒（Spurious Wakeup），或者其他线程可能在当前线程重新获得锁之前改变条件。</p>
+<p>因此，被唤醒之后必须重新检查条件。</p>
+<p>这是线程通信中非常重要的一种标准写法。</p>
+<h2>1.9.6 sleep() 和 wait() 的区别</h2>
+<p>这也是小林 coding 中的一道经典面试题。</p>
+<figure><div class="col2"><div class="tile blue"><strong>sleep()</strong><p>线程休眠中</p><div class="big">🔒</div>仍然持有锁</div><div class="tile green"><strong>wait()</strong><p>线程等待中</p><div class="big">🔓</div>释放当前对象锁</div></div></figure>
+
+<table>
+<thead>
+<tr>
+  <th>对比项</th>
+  <th>sleep()</th>
+  <th>wait()</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>所属类</td>
+  <td>Thread</td>
+  <td>Object</td>
+</tr>
+<tr>
+  <td>方法类型</td>
+  <td>静态方法</td>
+  <td>实例方法</td>
+</tr>
+<tr>
+  <td>是否释放锁</td>
+  <td>不释放</td>
+  <td>释放对应对象的监视器锁</td>
+</tr>
+<tr>
+  <td>是否必须持有对象锁</td>
+  <td>否</td>
+  <td>是</td>
+</tr>
+<tr>
+  <td>主要用途</td>
+  <td>暂停当前线程</td>
+  <td>线程间通信</td>
+</tr>
+<tr>
+  <td>恢复条件</td>
+  <td>时间到期或中断</td>
+  <td>通知、超时、中断等</td>
+</tr>
+<tr>
+  <td>线程状态</td>
+  <td>TIMED_WAITING</td>
+  <td>WAITING 或 TIMED_WAITING</td>
+</tr>
+</tbody>
+</table>
+<p>注意，<code>wait()</code> 只会释放调用它的那个对象的监视器锁，不会释放线程持有的所有锁。</p>
+<h2>1.9.7 notify() 与 notifyAll() 的区别</h2>
+<p>假设有三个线程都在同一个对象上等待。</p>
+<figure><div class="col2"><div class="tile "><strong>notify()</strong><p>线程 A　被唤醒</p><p>线程 B　等待</p><p>线程 C　等待</p><span class="caption">任意选择一个等待线程唤醒。</span></div><div class="tile green"><strong>notifyAll()</strong><p>线程 A　被唤醒</p><p>线程 B　被唤醒</p><p>线程 C　被唤醒</p><span class="caption">所有等待线程重新参与锁竞争。</span></div></div></figure>
+
+<p>在初学阶段，通常建议在基于共享条件的等待通知代码中优先考虑 <code>notifyAll()</code>，避免因为唤醒了不满足条件的线程，导致其他本该执行的线程一直等待。</p>
+<p>后面我们还会学习更加高级的线程通信工具，例如 Condition、BlockingQueue、CountDownLatch、Semaphore 等。</p>
+<hr />
+<h1>第一章综合实战：多线程卖票</h1>
+<p>学完前面的知识之后，我们来编写一个简单的多线程卖票程序。</p>
+<p>假设总共有 100 张票，三个售票窗口同时进行售票。</p>
+<p>这里故意不使用锁，观察会出现什么问题。</p>
+<pre><code class="language-java">class TicketTask implements Runnable {
+
+    private int tickets = 100;
+
+    @Override
+    public void run() {
+
+        while (true) {
+
+            if (tickets &lt;= 0) {
+                break;
+            }
+
+            try {
+                // 模拟售票操作耗时
+                Thread.sleep(10);
+
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+
+            System.out.println(
+                Thread.currentThread().getName()
+                + &quot; 卖出第 &quot; + tickets-- + &quot; 张票&quot;
+            );
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args)
+            throws InterruptedException {
+
+        TicketTask task = new TicketTask();
+
+        Thread t1 = new Thread(task, &quot;窗口1&quot;);
+        Thread t2 = new Thread(task, &quot;窗口2&quot;);
+        Thread t3 = new Thread(task, &quot;窗口3&quot;);
+
+        t1.start();
+        t2.start();
+        t3.start();
+
+        t1.join();
+        t2.join();
+        t3.join();
+
+        System.out.println(&quot;售票结束&quot;);
+    }
+}
+</code></pre>
+<figure><div><div class="tile blue"><div class="col3"><div class="tile blue">售票窗口 1<br>Thread 1</div><div class="tile blue">售票窗口 2<br>Thread 2</div><div class="tile blue">售票窗口 3<br>Thread 3</div></div></div><div class="arrow">↓</div><div class="tile green">共享 TicketTask 对象<br><span class="big">tickets = 100</span><br>三个线程共同修改余票</div></div></figure>
+
+<p>运行之后，你可能会发现这样的输出：</p>
+<pre><code class="language-text">窗口1 卖出第 3 张票
+窗口2 卖出第 2 张票
+窗口3 卖出第 1 张票
+窗口1 卖出第 0 张票
+窗口2 卖出第 -1 张票
+售票结束
+</code></pre>
+<p>为什么会出现第 0 张票，甚至是负数的票？</p>
+<p>因为多个线程可能同时通过了余票检查，但真正执行 <code>tickets--</code> 的时候，余票已经被其他线程修改了。</p>
+<div class="card" data-steps="[[&quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;剩余票数 tickets&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;1&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;售票窗口 A&lt;/strong&gt;&lt;p&gt;准备购票&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;售票窗口 B&lt;/strong&gt;&lt;p&gt;准备购票&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;只剩最后一张票&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;剩余票数 tickets&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;1&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;售票窗口 A&lt;/strong&gt;&lt;p&gt;检查通过&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;售票窗口 B&lt;/strong&gt;&lt;p&gt;尚未检查&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;窗口 A 检查余票，发现还有 1 张&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;剩余票数 tickets&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;1&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;售票窗口 A&lt;/strong&gt;&lt;p&gt;检查通过&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;售票窗口 B&lt;/strong&gt;&lt;p&gt;检查通过&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;窗口 B 也检查余票，同样发现还有 1 张&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;剩余票数 tickets&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;0&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;售票窗口 A&lt;/strong&gt;&lt;p&gt;卖出第 1 张&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;售票窗口 B&lt;/strong&gt;&lt;p&gt;准备扣减&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;窗口 A 完成售票，余票变成 0&lt;/strong&gt;&lt;/p&gt;&quot;, &quot;&lt;div class=\&quot;tile \&quot;&gt;&lt;div class=\&quot;caption\&quot;&gt;剩余票数 tickets&lt;/div&gt;&lt;div class=\&quot;big\&quot;&gt;-1&lt;/div&gt;&lt;/div&gt;&lt;div class=\&quot;col2\&quot;&gt;&lt;div class=\&quot;tile blue\&quot;&gt;&lt;strong&gt;售票窗口 A&lt;/strong&gt;&lt;p&gt;售票完成&lt;/p&gt;&lt;/div&gt;&lt;div class=\&quot;tile green\&quot;&gt;&lt;strong&gt;售票窗口 B&lt;/strong&gt;&lt;p&gt;卖出第 0 张&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=\&quot;steptext\&quot;&gt;&lt;strong&gt;窗口 B 也继续执行扣减，造成超卖&lt;/strong&gt;&lt;/p&gt;&quot;]]"><strong>多线程超卖问题演示</strong> <span class="stepindex"></span><div class="stepbody"></div><div class="controls"><button data-prev>上一步</button><button data-reset>重置</button><button data-next class="primary">下一步</button></div><div class="caption"></div></div>
+
+<p>这就是我们下一章即将学习的核心问题——<strong>线程安全问题</strong>。</p>
+<hr />
+<h1>第一章知识总结</h1>
+<p>学完这一章，你需要掌握以下内容。</p>
+<div class="card" data-checklist><strong>第一章学习检查清单</strong> <span data-total></span><div class="bartrack"><div class="barfill" data-progress></div></div><label class="check"><input type="checkbox"> 理解进程、线程、协程的区别</label><label class="check"><input type="checkbox"> 理解串行、并发、并行的区别</label><label class="check"><input type="checkbox"> 理解线程共享资源和私有资源</label><label class="check"><input type="checkbox"> 能够使用 Thread、Runnable 创建线程</label><label class="check"><input type="checkbox"> 能够使用 Callable 和 FutureTask 获取返回值</label><label class="check"><input type="checkbox"> 理解 start() 与 run() 的区别</label><label class="check"><input type="checkbox"> 掌握 Java 线程的六种状态</label><label class="check"><input type="checkbox"> 掌握 sleep()、join() 等常用方法</label><label class="check"><input type="checkbox"> 理解 interrupt() 中断机制</label><label class="check"><input type="checkbox"> 掌握 wait()、notify()、notifyAll() 的使用</label><label class="check"><input type="checkbox"> 理解 sleep() 与 wait() 的区别</label><label class="check"><input type="checkbox"> 理解多线程为什么可能出现数据错误</label></div>
+
+<h1>第一章课后测试</h1>
+<p>下面是结合本章知识以及小林 coding 相关面试题设计的一组测试。你可以先独立完成，看看自己掌握了多少。</p>
+<div class="card" data-quiz><strong>多线程基础 · 10 道测试题</strong> <span class="quizprogress"></span><div class="question" data-answer="1"><strong>1. 单核 CPU 能够实现什么？</strong><label class="option"><input type="radio" name="q0" value="0"> A. 只能串行</label><label class="option"><input type="radio" name="q0" value="1"> B. 可以实现并发，但不能真正并行执行多个软件线程</label><label class="option"><input type="radio" name="q0" value="2"> C. 只能实现并行</label><label class="option"><input type="radio" name="q0" value="3"> D. 并发与并行都无法实现</label><div class="result">正确答案：B<br>单核 CPU 可以通过线程切换实现并发。</div></div><div class="question" data-answer="2"><strong>2. 直接调用 t.run() 会发生什么？</strong><label class="option"><input type="radio" name="q1" value="0"> A. 启动一个新的线程</label><label class="option"><input type="radio" name="q1" value="1"> B. 启动两个线程</label><label class="option"><input type="radio" name="q1" value="2"> C. 在当前线程中执行普通方法</label><label class="option"><input type="radio" name="q1" value="3"> D. 一定抛出异常</label><div class="result">正确答案：C<br>run() 是任务逻辑，直接调用不会启动新线程。</div></div><div class="question" data-answer="2"><strong>3. 以下哪个不是 Java Thread.State 中定义的状态？</strong><label class="option"><input type="radio" name="q2" value="0"> A. NEW</label><label class="option"><input type="radio" name="q2" value="1"> B. RUNNABLE</label><label class="option"><input type="radio" name="q2" value="2"> C. RUNNING</label><label class="option"><input type="radio" name="q2" value="3"> D. BLOCKED</label><div class="result">正确答案：C<br>Java 将就绪和运行归入 RUNNABLE。</div></div><div class="question" data-answer="1"><strong>4. 哪个接口可以定义带返回值的任务？</strong><label class="option"><input type="radio" name="q3" value="0"> A. Runnable</label><label class="option"><input type="radio" name="q3" value="1"> B. Callable</label><label class="option"><input type="radio" name="q3" value="2"> C. Thread</label><label class="option"><input type="radio" name="q3" value="3"> D. Object</label><div class="result">正确答案：B<br>Callable 的 call() 方法支持返回执行结果。</div></div><div class="question" data-answer="1"><strong>5. 主线程调用 t.join()，谁需要等待？</strong><label class="option"><input type="radio" name="q4" value="0"> A. 线程 t</label><label class="option"><input type="radio" name="q4" value="1"> B. 主线程</label><label class="option"><input type="radio" name="q4" value="2"> C. 所有线程</label><label class="option"><input type="radio" name="q4" value="3"> D. 没有线程需要等待</label><div class="result">正确答案：B<br>join() 让调用线程等待目标线程终止。</div></div><div class="question" data-answer="1"><strong>6. 线程持有对象锁时，调用 sleep() 会释放锁吗？</strong><label class="option"><input type="radio" name="q5" value="0"> A. 会释放</label><label class="option"><input type="radio" name="q5" value="1"> B. 不会释放</label><label class="option"><input type="radio" name="q5" value="2"> C. 一定终止线程</label><label class="option"><input type="radio" name="q5" value="3"> D. 只释放一半的锁</label><div class="result">正确答案：B<br>sleep() 不会主动释放线程已经持有的锁。</div></div><div class="question" data-answer="2"><strong>7. interrupt() 的主要作用是什么？</strong><label class="option"><input type="radio" name="q6" value="0"> A. 强制杀死线程</label><label class="option"><input type="radio" name="q6" value="1"> B. 暂停 JVM</label><label class="option"><input type="radio" name="q6" value="2"> C. 发出线程中断请求</label><label class="option"><input type="radio" name="q6" value="3"> D. 重新启动线程</label><div class="result">正确答案：C<br>线程中断是一种协作机制，并不保证线程立即结束。</div></div><div class="question" data-answer="1"><strong>8. 调用 notifyAll() 后，当前线程会立即释放对象锁吗？</strong><label class="option"><input type="radio" name="q7" value="0"> A. 会</label><label class="option"><input type="radio" name="q7" value="1"> B. 不会</label><label class="option"><input type="radio" name="q7" value="2"> C. 只有一个线程时会</label><label class="option"><input type="radio" name="q7" value="3"> D. 取决于线程名称</label><div class="result">正确答案：B<br>notifyAll() 负责通知等待线程，当前线程仍然持有锁，直到释放锁。</div></div><div class="question" data-answer="2"><strong>9. 为什么通常使用 while 循环包裹 wait()？</strong><label class="option"><input type="radio" name="q8" value="0"> A. 提高 CPU 主频</label><label class="option"><input type="radio" name="q8" value="1"> B. 防止创建过多线程</label><label class="option"><input type="radio" name="q8" value="2"> C. 被唤醒后重新检查等待条件</label><label class="option"><input type="radio" name="q8" value="3"> D. 保证线程永久等待</label><div class="result">正确答案：C<br>被唤醒不代表等待条件一定已经满足。</div></div><div class="question" data-answer="1"><strong>10. 三个线程共享一个 Runnable 对象，其中的成员变量 tickets 是否可能被共同修改？</strong><label class="option"><input type="radio" name="q9" value="0"> A. 不可能</label><label class="option"><input type="radio" name="q9" value="1"> B. 可能，且可能产生线程安全问题</label><label class="option"><input type="radio" name="q9" value="2"> C. 每个线程都会自动复制整个对象</label><label class="option"><input type="radio" name="q9" value="3"> D. Java 会自动给所有成员变量加锁</label><div class="result">正确答案：B<br>多个线程可以访问同一个对象的成员变量，Java 不会自动保证复合操作安全。</div></div><p class="score"></p><div class="controls"><button class="primary" data-grade>提交答案，查看解析</button><button data-reset>重新测试</button></div></div>
+
+<hr />
+<h1>下一章：并发安全与 JMM</h1>
+<p>第一章主要教会我们如何让多个线程工作，第二章则是研究如何让多个线程正确地工作。</p>
+<p>第二章 · 并发安全与 JMM</p>
+<figure><strong>从会使用线程到理解线程安全</strong><div><div class="tile blue">线程安全问题</div><div class="arrow">↓</div><div class="tile green"><div class="col3"><div class="tile ">原子性</div><div class="tile ">可见性</div><div class="tile ">有序性</div></div></div><div class="arrow">↓</div><div class="tile green">Java 内存模型（JMM）<br>volatile、指令重排序、happens-before</div></div></figure><p><a href="03_Java并发编程_第二章_并发安全与JMM.html">开始学习第二章 →</a></p>
+
+<p>第一章建议你不要只看文字，尤其是线程创建、<code>start()</code> 与 <code>run()</code>、<code>join()</code>、<code>interrupt()</code>、<code>wait()</code> 和 <code>notifyAll()</code> 这些内容，最好在 IDEA 中亲自运行一遍代码。</p>
+<p>等你能够理解最后的多线程卖票程序为什么会出现超卖问题时，就已经具备了学习第二章的基础。</p>
+</main><script>document.querySelectorAll('[data-checklist]').forEach(el=>{let update=()=>{let all=el.querySelectorAll('input[type=checkbox]'),n=[...all].filter(x=>x.checked).length;el.querySelectorAll('[data-total]').forEach(x=>x.textContent=n+'/'+all.length);el.querySelectorAll('[data-progress]').forEach(x=>x.style.width=100*n/all.length+'%');el.querySelectorAll('[data-group]').forEach(g=>{let a=g.querySelectorAll('input[type=checkbox]'),v=[...a].filter(x=>x.checked).length;let t=g.querySelector('[data-gcount]');if(t)t.textContent=v+'/'+a.length})};el.addEventListener('change',update);update()});document.querySelectorAll('[data-steps]').forEach(el=>{let sets=JSON.parse(el.dataset.steps),idx=0,mode=0;let draw=()=>{let frames=sets[mode],f=frames[idx];el.querySelector('.stepindex').textContent=(idx+1)+'/'+frames.length;el.querySelector('.stepbody').innerHTML=f;el.querySelector('[data-prev]').disabled=idx===0;el.querySelector('[data-next]').disabled=idx===frames.length-1};el.querySelector('[data-prev]').onclick=()=>{if(idx)idx--;draw()};el.querySelector('[data-next]').onclick=()=>{if(idx<sets[mode].length-1)idx++;draw()};el.querySelector('[data-reset]').onclick=()=>{idx=0;draw()};let select=el.querySelector('select');if(select)select.onchange=()=>{mode=Number(select.value);idx=0;draw()};draw()});document.querySelectorAll('[data-quiz]').forEach(el=>{let qs=[...el.querySelectorAll('.question')],grade=el.querySelector('[data-grade]'),reset=el.querySelector('[data-reset]'),score=el.querySelector('.score'),progress=el.querySelector('.quizprogress');let update=()=>{let n=qs.filter(q=>q.querySelector('input:checked')).length;progress.textContent=n+'/'+qs.length;grade.disabled=n!==qs.length};el.addEventListener('change',()=>{score.textContent='';qs.forEach(q=>q.querySelector('.result').style.display='none');update()});grade.onclick=()=>{let n=0;qs.forEach(q=>{let yes=q.querySelector('input:checked')?.value===q.dataset.answer;n+=yes;let r=q.querySelector('.result');r.style.display='block';r.className='result '+(yes?'good':'bad')});score.textContent='本章测试成绩：'+n*10+' / 100'};reset.onclick=()=>{el.querySelectorAll('input').forEach(x=>x.checked=false);qs.forEach(q=>q.querySelector('.result').style.display='none');score.textContent='';update()};update()});document.querySelectorAll('[data-speed]').forEach(el=>{let a=el.querySelector('[name=tasks]'),b=el.querySelector('[name=workers]');let update=()=>{let n=+a.value,m=+b.value,t=Math.ceil(n/m);el.querySelector('[data-a]').textContent=n;el.querySelector('[data-b]').textContent=m;el.querySelector('[data-single]').textContent=n+' 秒';el.querySelector('[data-multi]').textContent=t+' 秒';el.querySelector('[data-mbar]').style.width=100*t/n+'%';el.querySelector('[data-ratio]').textContent=(n/t).toFixed(2)+' 倍';el.querySelector('[data-save]').textContent=(n-t)+' 秒'};a.oninput=b.oninput=update;update()});</script></body></html>

@@ -1,0 +1,1109 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Java 学习笔记 03 · 核心类与基础机制</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}body{margin:0;background:#f4f6fa;color:#253348;font:16px/1.85 system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}a{color:#245a9a;text-decoration:none}a:hover{text-decoration:underline}aside{position:fixed;top:0;bottom:0;left:0;width:268px;padding:26px 19px;background:#fff;border-right:1px solid #e0e6ee;overflow:auto}aside .brand{font-weight:800;letter-spacing:.12em;color:#285283;font-size:13px}aside h2{font-size:22px;margin:12px 0 18px;border:0;padding:0}aside nav{display:flex;flex-direction:column;gap:3px}aside a{font-size:13px;color:#43546d;padding:7px 9px;border-radius:6px;line-height:1.5}aside a:hover{background:#e8eef9;text-decoration:none}aside .print{margin-top:18px;background:#e8eef9;color:#244d7d}button{font:inherit;font-size:12px;cursor:pointer;border:1px solid #c9d3e0;border-radius:6px;background:white;color:#314a68;padding:5px 10px}main{max-width:1040px;margin:0 auto;margin-left:268px;padding:34px 44px 80px}h1{font-size:clamp(32px,5vw,54px);line-height:1.25;margin:12px 0 18px;letter-spacing:-.04em}h2{font-size:27px;line-height:1.45;margin:58px 0 14px;border-top:1px solid #d6e0eb;padding-top:30px;color:#183b61}h3{font-size:20px;color:#2e4c70;margin:30px 0 10px}p{margin:10px 0 15px}li{margin:5px 0}strong,b{font-weight:700}.hero{padding:35px 38px;background:#173957;color:white;border-radius:18px}.eyebrow{font-size:12px;letter-spacing:.15em;color:#b8d4eb;font-weight:700}.lead{font-size:17px;color:#e1ecf4;max-width:660px}.metrics{display:flex;gap:26px;margin:24px 0;flex-wrap:wrap}.metrics div{display:flex;flex-direction:column}.metrics b{font-size:25px;line-height:1.2}.metrics span{color:#c3d5e5;font-size:12px}.hero-note{font-size:12px;color:#c8d8e8;border-top:1px solid #52718b;padding-top:14px}.source{display:block;font-size:13px;color:#61768c;margin-bottom:22px}.table-wrap{overflow:auto;margin:17px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:white}th,td{border:1px solid #dce4ed;padding:10px 12px;text-align:left;vertical-align:top}th{background:#e8eef6;color:#244769}tr:nth-child(even) td{background:#f9fbfd}code{font: .89em/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;background:#e5ebf4;color:#244e7b;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere}pre{margin:0;padding:20px 18px 18px;overflow:auto;background:#172b40;color:#edf5fc;border-radius:9px;line-height:1.65;tab-size:4}pre code{background:none;color:inherit;padding:0;font-size:13px;white-space:pre;overflow-wrap:normal}.codebox{position:relative;margin:12px 0 19px}.copy{position:absolute;right:9px;top:8px;color:#deebf7;background:#29445c;border-color:#4d657e;font-size:11px;padding:3px 8px}.codebox pre{padding-top:35px}.filename{display:block;color:#536c84;font-size:12px;font-weight:600}.callout,.interview{padding:16px 19px;margin:22px 0;border-radius:8px;border-left:4px solid #47799e;background:#e9f1f8}.interview{border-left-color:#48907c;background:#e8f4ee}.callout p,.interview p{margin:6px 0 0}.diagram{margin:22px 0;padding:16px;background:white;border:1px solid #dce4ed;border-radius:12px}.diagram svg{width:100%;height:auto;display:block}.diagram p{font-size:12px;color:#61768c;text-align:center;margin:7px 0 0}.svghead{font-size:17px;font-weight:650;fill:#254664}.svgtext{font-size:14px;fill:#344e66}.svgsmall{font-size:12px;fill:#344e66}.bittext{font-size:24px;font-family:monospace;fill:#254664}.node{fill:#e3edf8;stroke:#91a7c6}.green{fill:#dff2ec;stroke:#8cb5a5}.arrow{fill:none;stroke:#6b7890;stroke-width:1.7}details{border:1px solid #d6e0eb;border-radius:8px;margin:9px 0;background:white;padding:12px 16px}summary{cursor:pointer;font-weight:650;color:#274e76;line-height:1.6}details p{margin:10px 0 2px}.checklist{background:white;padding:16px 20px;border:1px solid #d6e0eb;border-radius:10px}.checklist label{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #edf1f5}.checklist input{accent-color:#2b7660}.check-footer{display:flex;align-items:center;justify-content:space-between;margin-top:12px;color:#2c6b57;font-weight:700}.next{border-top:1px solid #cbd7e6;margin-top:30px;padding:20px 0}.next span,.next b{display:block}.next span{font-size:12px;color:#677c93}.next b{font-size:22px;color:#254664}@media(min-width:1350px){main{margin-left:calc(268px + (100vw - 1350px)/2)}}@media(max-width:850px){aside{position:relative;width:auto;max-height:none;padding:18px 20px;border-right:0;border-bottom:1px solid #dce4ed}aside nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}main{margin:0;padding:18px 16px 55px}.hero{padding:25px 23px}h2{font-size:24px}.diagram{padding:7px}th,td{padding:8px}body{font-size:15px}}@media print{aside,.copy,.check-footer button{display:none}body{background:white;color:#111;font-size:11pt}main{margin:0;padding:0;max-width:none}.hero{background:white;color:#173957;border:1px solid #b9c6d6}.hero *{color:#173957!important}h2{break-after:avoid}h3{break-after:avoid}.diagram,pre,.callout,.interview{break-inside:avoid}pre{white-space:pre-wrap;background:#edf1f5;color:#172b40}pre code{white-space:pre-wrap}table{font-size:10pt}tr{break-inside:avoid}a{color:inherit}}.output pre{margin-top:10px} .diagram svg text{font-family:system-ui,"Microsoft YaHei",sans-serif} .interview p{margin:0} </style></head><body><aside><div class="brand">JAVA / 学习笔记</div><h2>第三章 · 学习目录</h2><nav><a href="#sec-0">学习指南</a><a href="#sec-1">3.1 Object 类及其常用方法</a><a href="#sec-2">3.2 == 与 equals 的区别</a><a href="#sec-3">3.3 equals 与 hashCode 的关系</a><a href="#sec-4">3.4 String 类及其常用方法</a><a href="#sec-5">3.5 String 的不可变性与字符串常量池</a><a href="#sec-6">3.6 String、StringBuilder、StringBuffer</a><a href="#sec-7">3.7 Java 创建对象的方式</a><a href="#sec-8">3.8 对象的生命周期与垃圾回收</a><a href="#sec-9">3.9 深拷贝与浅拷贝</a><a href="#sec-10">3.10 深拷贝的实现方式</a><a href="#sec-11">3.11 Java 异常体系</a><a href="#sec-12">3.12 try、catch、finally</a><a href="#sec-13">3.13 throw 与 throws</a><a href="#sec-14">3.14 Java 泛型</a><a href="#sec-15">3.15 类型擦除与泛型通配符</a><a href="#sec-16">章节串联：学生成绩管理系统</a><a href="#sec-17">章节自测与面试复盘</a><a href="#sec-18">学习验收清单</a><a href="#sec-19">参考资料与边界说明</a></nav><button class="print" id="print" type="button">打印 / 另存为 PDF</button></aside><main><section class="hero"><div class="eyebrow">JAVA 学习笔记 · CHAPTER 03</div><h1>Java 核心类<br>与基础机制</h1><p class="lead">从对象相等、字符串与对象复制，到异常处理、泛型与类型擦除：建立 Java 集合、JVM 和框架学习所需的核心基础。</p><div class="metrics"><div><b>15</b><span>学习小节</span></div><div><b>6 天</b><span>建议进度</span></div><div><b>JDK 21</b><span>示例环境</span></div></div><div class="hero-note">主线：小林 coding PDF 第 32–42、47–53 页 · 19 个独立验证程序 · 13 张知识图 · 32 道自测题</div></section><h2 id="sec-0">学习指南</h2>
+<p>本章承接第二章的类、对象、引用、继承与多态。现在要解决的问题是：如何比较两个对象？如何操作字符串？如何复制对象？出现错误怎么办？如何让同一份代码支持不同类型？这些问题直接关系到集合框架、JVM 和 Spring 的学习。</p>
+<p>本章仍以小林 coding PDF 为主线：第 32–42 页（深浅拷贝、泛型、对象），第 47–53 页（异常、Object、String）。以下页码均为 PDF 实际页序。教程中的例子、示意图、练习，以及标注为「补充」的内容由本教程另行组织；遇到版本差异，以 JDK 21 规范为准。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>计划</th>
+<th>小节</th>
+<th>学习验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Day 10</td>
+<td>3.1–3.3</td>
+<td>能解释对象相等、重写 equals/hashCode</td>
+</tr>
+<tr>
+<td>Day 11</td>
+<td>3.4–3.6</td>
+<td>能使用 String API、预测常量池行为</td>
+</tr>
+<tr>
+<td>Day 12</td>
+<td>3.7–3.8</td>
+<td>区分创建对象和获取引用，理解可达性</td>
+</tr>
+<tr>
+<td>Day 13</td>
+<td>3.9–3.10</td>
+<td>能画图解释深浅拷贝并实现复制</td>
+</tr>
+<tr>
+<td>Day 14</td>
+<td>3.11–3.13</td>
+<td>能处理异常、分析 finally 与资源关闭</td>
+</tr>
+<tr>
+<td>Day 15</td>
+<td>3.14–3.15</td>
+<td>能编写泛型类、方法并理解通配符</td>
+</tr>
+</tbody>
+</table></div>
+<p>完整代码可单独保存为标注的文件名，用 <code>javac -encoding UTF-8 文件名.java</code> 编译，再用 <code>java 类名</code> 执行。部分故意错误的示例以注释或片段呈现。集合只需先会简单使用，不要求掌握 HashMap 源码。</p>
+<h2 id="sec-1">3.1 Object 类及其常用方法</h2>
+<p><span class="source">小林资料：PDF 第 49–50 页 · Object 类有哪些方法？</span></p>
+<h3>1. 所有类的共同祖先</h3>
+<p>Java 的 <code>java.lang.Object</code> 是类继承体系的根。我们没有写 <code>extends</code> 时，普通类会隐式继承 Object；如果继承了别的类，也会沿父类链最终到达 Object。数组也是对象，可以赋值给 Object 类型的变量。基本类型本身并不是 Object 的子类，装箱后才得到包装类对象。</p>
+<p>为什么需要共同父类？因为 Java 可以使用统一的类型来表示不同的对象，并提供所有对象共有的一组操作。比如 <code>System.out.println(obj)</code> 可利用对象的字符串表示；集合需要比较对象；反射需要知道对象的实际类型。</p>
+<div class="diagram"><svg role="img" aria-label="Object 是类继承体系的根；数组也能赋值给 Object。" viewBox="0 0 720 291"><defs><marker id="m1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><path class="arrow" d="M120 116 L360 58" marker-end="url(#m1)"/><path class="arrow" d="M360 116 L360 58" marker-end="url(#m1)"/><path class="arrow" d="M600 116 L360 58" marker-end="url(#m1)"/><path class="arrow" d="M600 218 L600 171" marker-end="url(#m1)"/><rect class="node" x="245" y="8" width="230" height="50" rx="8"/><text class="svghead" text-anchor="middle" x="360.0" y="38.0">Object</text><rect class="green" x="25" y="116" width="190" height="55" rx="8"/><text class="svghead" text-anchor="middle" x="120.0" y="139.5">String</text><text class="svgtext" text-anchor="middle" x="120.0" y="158.5">直接继承</text><rect class="node" x="265" y="116" width="190" height="55" rx="8"/><text class="svghead" text-anchor="middle" x="360.0" y="139.5">Student</text><text class="svgtext" text-anchor="middle" x="360.0" y="158.5">普通自定义类</text><rect class="green" x="505" y="116" width="190" height="55" rx="8"/><text class="svghead" text-anchor="middle" x="600.0" y="139.5">Number</text><text class="svgtext" text-anchor="middle" x="600.0" y="158.5">包装类的父类</text><rect class="node" x="505" y="218" width="190" height="55" rx="8"/><text class="svghead" text-anchor="middle" x="600.0" y="241.5">Integer</text><text class="svgtext" text-anchor="middle" x="600.0" y="260.5">间接继承</text></svg><p>图 1｜Object 是类继承体系的根；数组也能赋值给 Object。</p></div>
+<h3>2. Object 的 11 个方法（按 JDK 21 的签名计数）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>用途</th>
+<th>能否重写</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equals(Object obj)</code></td>
+<td>判定对象是否相等，默认比较身份</td>
+<td>可以</td>
+</tr>
+<tr>
+<td><code>hashCode()</code></td>
+<td>返回哈希码，用于哈希结构</td>
+<td>可以</td>
+</tr>
+<tr>
+<td><code>toString()</code></td>
+<td>返回字符串表示</td>
+<td>可以</td>
+</tr>
+<tr>
+<td><code>getClass()</code></td>
+<td>得到对象的运行时 Class</td>
+<td>不可，final</td>
+</tr>
+<tr>
+<td><code>clone()</code></td>
+<td>默认按字段复制对象，protected</td>
+<td>可以</td>
+</tr>
+<tr>
+<td><code>wait()</code>、<code>wait(long)</code>、<code>wait(long,int)</code></td>
+<td>持有监视器时等待并释放该监视器</td>
+<td>不可，final</td>
+</tr>
+<tr>
+<td><code>notify()</code>、<code>notifyAll()</code></td>
+<td>唤醒在该监视器等待的一个或所有线程</td>
+<td>不可，final</td>
+</tr>
+<tr>
+<td><code>finalize()</code></td>
+<td>历史上的终结机制，已废弃并标记待移除</td>
+<td>不应使用</td>
+</tr>
+</tbody>
+</table></div>
+<p>构造器不属于方法，不计入 11 个。<code>wait</code> 可能被虚假唤醒，通常应在 while 中重新检查条件；<code>notify</code> 唤醒哪一个线程不保证，也不会立即交出锁。线程相关方法等并发章节深入。</p>
+<h3>3. 实际运行：toString 与 getClass</h3>
+<p><small class="filename">ObjectDemo.java · 完整程序，JDK 21 实测通过</small></p>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class ObjectDemo {
+    static class Student {
+        private final int id;
+        Student(int id) { this.id = id; }
+        @Override public String toString() {
+            return &quot;Student{id=&quot; + id + &quot;}&quot;;
+        }
+    }
+    public static void main(String[] args) {
+        Object obj = new Student(1001);
+        System.out.println(obj);
+        System.out.println(obj.getClass().getSimpleName());
+        System.out.println(obj.equals(obj));
+    }
+}</code></pre></div>
+<details class="output"><summary>查看实际运行输出</summary><pre><code>Student{id=1001}
+Student
+true</code></pre></details>
+<p><strong>预期输出：</strong> <code>Student{id=1001}</code>、<code>Student</code>、<code>true</code>（分三行）。虽然声明类型是 Object，实际对象仍是 Student，重写的 toString 会动态分派。默认 Object.toString 的格式为类名、<code>@</code>、hashCode 的十六进制表示；它不是对象的真实内存地址。</p>
+<div class="interview">
+<p>面试提示：重点掌握 equals、hashCode、toString、getClass；clone 会在 3.10 继续，wait/notify 等留到并发章节。finalize 不保证及时执行，不能用于正常资源释放。</p>
+</div>
+<h2 id="sec-2">3.2 == 与 equals 的区别</h2>
+<p><span class="source">小林资料：PDF 第 51–52 页 · == 与 equals 有什么区别？</span></p>
+<h3>1. 两种比较的语义</h3>
+<p><code>==</code> 是运算符。比较基本类型时，按语言规则进行数值或布尔比较（可能发生数值提升）；比较引用时，判断两个引用是否指向同一个对象，或者是否都为 null。它不调用对象方法。<code>equals</code> 是实例方法，Object 默认行为与引用身份比较一致；String、Integer 等类重写了它，可以根据类定义的规则判断逻辑相等。</p>
+<div class="diagram"><svg role="img" aria-label="引用身份与逻辑相等是两个不同判断。" viewBox="0 0 720 255"><defs><marker id="m2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><path class="arrow" d="M170 37 L310 70" marker-end="url(#m2)"/><path class="arrow" d="M170 117 L310 70" marker-end="url(#m2)"/><path class="arrow" d="M170 206 L310 206" marker-end="url(#m2)"/><rect class="node" x="30" y="16" width="140" height="42" rx="8"/><text class="svghead" text-anchor="middle" x="100.0" y="42.0">a</text><rect class="green" x="30" y="96" width="140" height="42" rx="8"/><text class="svghead" text-anchor="middle" x="100.0" y="122.0">c = a</text><rect class="node" x="30" y="185" width="140" height="42" rx="8"/><text class="svghead" text-anchor="middle" x="100.0" y="211.0">b</text><rect class="green" x="310" y="40" width="220" height="62" rx="8"/><text class="svghead" text-anchor="middle" x="420.0" y="67.0">对象 A</text><text class="svgtext" text-anchor="middle" x="420.0" y="86.0">内容：java</text><rect class="node" x="310" y="175" width="220" height="62" rx="8"/><text class="svghead" text-anchor="middle" x="420.0" y="202.0">对象 B</text><text class="svgtext" text-anchor="middle" x="420.0" y="221.0">内容：java</text></svg><p>图 2｜引用身份与逻辑相等是两个不同判断。</p></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>情况</th>
+<th><code>==</code></th>
+<th><code>equals</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int a=5,b=5</code></td>
+<td>true</td>
+<td>基本类型不能直接调用方法</td>
+</tr>
+<tr>
+<td>两个 <code>new String(&quot;java&quot;)</code></td>
+<td>false</td>
+<td>true</td>
+</tr>
+<tr>
+<td>两个内容相同的普通对象，未重写 equals</td>
+<td>false</td>
+<td>false</td>
+</tr>
+<tr>
+<td>两个引用指向同一个对象</td>
+<td>true</td>
+<td>正确实现的 equals 为 true</td>
+</tr>
+<tr>
+<td>两个 null 引用</td>
+<td>true</td>
+<td>对 null 调用 equals 会抛 NPE</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2. 代码验证与空值安全</h3>
+<p><small class="filename">EqualityDemo.java · 完整程序，JDK 21 实测通过</small></p>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>import java.util.Objects;
+public class EqualityDemo {
+    public static void main(String[] args) {
+        String a = new String(&quot;java&quot;);
+        String b = new String(&quot;java&quot;);
+        String c = a;
+        System.out.println(a == b);       // false
+        System.out.println(a.equals(b)); // true
+        System.out.println(a == c);       // true
+        String missing = null;
+        System.out.println(Objects.equals(missing, b));
+        System.out.println(Objects.equals(null, null));
+        Integer x = 1000, y = 1000;
+        System.out.println(x.equals(y)); // true
+        System.out.println(x == 1000);    // 拆箱比较，true
+    }
+}</code></pre></div>
+<details class="output"><summary>查看实际运行输出</summary><pre><code>false
+true
+true
+false
+true
+true
+true</code></pre></details>
+<p><code>Objects.equals(a,b)</code> 先检查引用是否相同，再检查第一个是否为 null，必要时调用 a.equals(b)。比较可能为空的对象时很方便。包装类与基本类型混合比较可能发生自动拆箱，若包装类为 null 就会 NPE。两个包装对象之间不要依赖 <code>==</code>（参见第一章缓存机制）。</p>
+<h3>3. 扩展：equals 合同</h3>
+<p>正确的 equals 应满足自反性、对称性、传递性、一致性，并且非空对象与 null 比较为 false。逻辑相等的定义取决于业务：学生身份可能仅按学号，成绩记录可能按学号和课程号。数组默认继承 Object 的 equals，若要比较元素，使用 <code>Arrays.equals</code>；嵌套数组可用 <code>Arrays.deepEquals</code>。</p>
+<div class="interview">
+<p>面试提示：不能简单背成“== 比较地址，equals 比较内容”。引用身份不等于可见的物理地址，而且 equals 是否比较业务内容取决于重写实现。</p>
+</div>
+<h2 id="sec-3">3.3 equals 与 hashCode 的关系</h2>
+<p><span class="source">小林资料：PDF 第 49、52 页 · hashcode 和 equals 方法有什么关系？</span></p>
+<h3>1. 哈希码的作用</h3>
+<p>假设管理一万名学生，只知道某个学生的学号。逐个比较会很慢。哈希集合会先利用哈希码定位候选位置，再使用相等规则确定是否找到目标。哈希码是 int，不可能唯一标识所有对象；不同对象可以发生哈希冲突。</p>
+<div class="diagram"><svg role="img" aria-label="哈希定位候选位置，再按 equals 判断；同哈希不代表同一对象。" viewBox="0 0 720 273"><defs><marker id="m3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><path class="arrow" d="M180 132 L270 132" marker-end="url(#m3)"/><text class="svgsmall" x="225.0" y="124.0" text-anchor="middle">hashCode</text><path class="arrow" d="M430 120 L530 57" marker-end="url(#m3)"/><text class="svgsmall" x="480.0" y="80.5" text-anchor="middle">equals</text><path class="arrow" d="M430 145 L530 222" marker-end="url(#m3)"/><text class="svgsmall" x="480.0" y="175.5" text-anchor="middle">equals</text><rect class="node" x="20" y="100" width="160" height="65" rx="8"/><text class="svghead" text-anchor="middle" x="100.0" y="128.5">查询学号</text><text class="svgtext" text-anchor="middle" x="100.0" y="147.5">1001</text><rect class="green" x="270" y="100" width="160" height="65" rx="8"/><text class="svghead" text-anchor="middle" x="350.0" y="128.5">哈希定位</text><text class="svgtext" text-anchor="middle" x="350.0" y="147.5">候选桶</text><rect class="node" x="530" y="25" width="165" height="65" rx="8"/><text class="svghead" text-anchor="middle" x="612.5" y="53.5">对象 A</text><text class="svgtext" text-anchor="middle" x="612.5" y="72.5">学号 1001</text><rect class="green" x="530" y="190" width="165" height="65" rx="8"/><text class="svghead" text-anchor="middle" x="612.5" y="218.5">对象 B</text><text class="svgtext" text-anchor="middle" x="612.5" y="237.5">其他学号</text></svg><p>图 3｜哈希定位候选位置，再按 equals 判断；同哈希不代表同一对象。</p></div>
+<h3>2. 必须遵守的约定</h3>
+<ul>
+<li>两个对象 <code>equals</code> 为 true，则 <code>hashCode</code> 必须相同。</li>
+<li>两个对象哈希码不同，则在遵守合同的前提下不相等；哈希码相同不代表相等。</li>
+<li>同一对象在一次程序执行期间，只要参与 equals 的信息不变，hashCode 应保持一致。跨进程不要求一样。</li>
+</ul>
+<p>只重写 equals 而沿用 Object.hashCode 可能让业务上相等的对象定位到不同位置，导致 HashSet 未去重或 HashMap 查找失败。注意“可能”，并非每次必然出现问题。
+<small class="filename">HashDemo.java · 完整程序，JDK 21 实测通过</small></p>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+public class HashDemo {
+    static final class Student {
+        private final int id;
+        private final String name;
+        Student(int id, String name) {
+            this.id = id; this.name = name;
+        }
+        @Override public boolean equals(Object other) {
+            if (this == other) return true;
+            if (!(other instanceof Student s)) return false;
+            return id == s.id;
+        }
+        @Override public int hashCode() {
+            return Integer.hashCode(id);
+        }
+        @Override public String toString() {
+            return id + &quot;:&quot; + name;
+        }
+    }
+    public static void main(String[] args) {
+        Student a = new Student(1001, &quot;小明&quot;);
+        Student b = new Student(1001, &quot;新姓名&quot;);
+        Set&lt;Student&gt; set = new HashSet&lt;&gt;();
+        System.out.println(a.equals(b));
+        System.out.println(a.hashCode() == b.hashCode());
+        set.add(a); set.add(b);
+        System.out.println(set.size());
+        System.out.println(set.contains(b));
+    }
+}</code></pre></div>
+<details class="output"><summary>查看实际运行输出</summary><pre><code>true
+true
+1
+true</code></pre></details>
+<p>输出依次为 true、true、1、true。这里学号是身份，不把姓名加入 hashCode，否则违反合同。类声明 final，避免子类引入不同相等规则造成对称性问题。多个字段可用 Objects.hash 或 IDE 生成一致实现。</p>
+<h3>3. 可变键陷阱（补充）</h3>
+<p>如果参与 equals/hashCode 的字段在放入 HashSet 或作为 HashMap 键之后被修改，旧位置不会自动更新，后续查找可能失败。因此设计键时优先使用稳定、不可变的身份字段。哈希表的实际扰动函数、桶和扩容机制下一章学习。</p>
+<div class="interview">
+<p>面试提示：HashSet 去重并非只靠 hashCode，而是结合哈希定位和 equals 判断；冲突不能直接当成相等。</p>
+</div>
+<h2 id="sec-4">3.4 String 类及其常用方法</h2>
+<p><span class="source">小林资料：PDF 第 52 页 · java 里 string 的常用方法有哪些？API、编码细节为补充。</span></p>
+<h3>1. 字符串是一串 UTF-16 代码单元</h3>
+<p>String 是引用类型，字符串字面量例如 <code>&quot;Java&quot;</code> 代表一个 String 对象。下标从 0 开始。<code>length()</code> 返回 UTF-16 代码单元个数，不一定等于 Unicode 码点数，也不一定等于用户看到的字形数。普通中文常用字通常占一个代码单元，补充平面字符（例如部分 emoji）占两个。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>示例</th>
+<th>结果/注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>length()</code> / <code>charAt(i)</code></td>
+<td><code>&quot;Java&quot;.charAt(1)</code></td>
+<td>'a'，下标从 0 起</td>
+</tr>
+<tr>
+<td><code>substring(begin,end)</code></td>
+<td><code>&quot;Java&quot;.substring(1,3)</code></td>
+<td>&quot;av&quot;，左闭右开</td>
+</tr>
+<tr>
+<td><code>equals</code> / <code>equalsIgnoreCase</code></td>
+<td><code>&quot;Java&quot;.equalsIgnoreCase(&quot;java&quot;)</code></td>
+<td>true</td>
+</tr>
+<tr>
+<td><code>contains</code> / <code>indexOf</code></td>
+<td><code>&quot;Java&quot;.indexOf(&quot;x&quot;)</code></td>
+<td>-1 表示未找到</td>
+</tr>
+<tr>
+<td><code>startsWith</code> / <code>endsWith</code></td>
+<td><code>&quot;Main.java&quot;.endsWith(&quot;.java&quot;)</code></td>
+<td>true</td>
+</tr>
+<tr>
+<td><code>replace</code></td>
+<td><code>&quot;a.b&quot;.replace(&quot;.&quot;,&quot;-&quot;)</code></td>
+<td>&quot;a-b&quot;，字面替换</td>
+</tr>
+<tr>
+<td><code>replaceAll</code> / <code>split</code></td>
+<td><code>&quot;a.b&quot;.split(&quot;\\.&quot;)</code></td>
+<td>正则表达式，点号需转义</td>
+</tr>
+<tr>
+<td><code>trim</code> / <code>strip</code></td>
+<td><code>&quot;  a  &quot;.strip()</code></td>
+<td>&quot;a&quot;，strip 自 Java 11 支持更多 Unicode 空白</td>
+</tr>
+<tr>
+<td><code>isEmpty</code> / <code>isBlank</code></td>
+<td><code>&quot; &quot;.isBlank()</code></td>
+<td>true；isEmpty 仅长度为 0</td>
+</tr>
+<tr>
+<td><code>String.valueOf</code> / <code>join</code></td>
+<td><code>String.join(&quot;-&quot;, &quot;a&quot;, &quot;b&quot;)</code></td>
+<td>&quot;a-b&quot;</td>
+</tr>
+<tr>
+<td><code>getBytes(Charset)</code></td>
+<td><code>s.getBytes(StandardCharsets.UTF_8)</code></td>
+<td>指定编码后的 byte[]</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2. 编写一个文本清洗器</h3>
+<p><small class="filename">StringApiDemo.java · 完整程序，JDK 21 实测通过</small></p>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+public class StringApiDemo {
+    public static void main(String[] args) {
+        String raw = &quot;  1001, 小明, 90  &quot;;
+        String[] fields = raw.strip().split(&quot;,&quot;, -1);
+        for (int i = 0; i &lt; fields.length; i++) {
+            fields[i] = fields[i].strip();
+        }
+        System.out.println(Arrays.toString(fields));
+        int score = Integer.parseInt(fields[2]);
+        System.out.println(score + 5);
+        String s = &quot;A😀&quot;;
+        System.out.println(s.length()); // 3 个 UTF-16 代码单元
+        System.out.println(s.codePointCount(0, s.length())); // 2 个码点
+        System.out.println(s.getBytes(StandardCharsets.UTF_8).length); // 5 字节
+        System.out.println(Arrays.toString(&quot;a.b&quot;.split(&quot;\\.&quot;)));
+    }
+}</code></pre></div>
+<details class="output"><summary>查看实际运行输出</summary><pre><code>[1001, 小明, 90]
+95
+3
+2
+5
+[a, b]</code></pre></details>
+<p><code>split(regex,-1)</code> 保留末尾空字段，适合简单记录解析（不等于完整 CSV 解析，CSV 还涉及引号和转义）。<code>substring</code> 和 <code>charAt</code> 越界会抛异常。比较字符串内容应使用 equals；<code>null</code>、<code>&quot;&quot;</code>、<code>&quot; &quot;</code> 是三种不同状态。</p>
+<h2 id="sec-5">3.5 String 的不可变性与字符串常量池</h2>
+<p><span class="source">小林资料：PDF 第 51、53 页 · 字符串常量池及 String 不可变性；存储实现、拼接细节为补充。</span></p>
+<h3>1. 不可变的是对象内容，不是变量</h3>
+<p><code>String s = &quot;Java&quot;; s = s + &quot;21&quot;;</code> 改变的是 s 的指向，原来的 &quot;Java&quot; 内容不变。String 类为 final，不能通过继承改变行为；内部数据被封装，正常 API 不暴露可修改的内部数组。仅仅将引用声明为 final 不足以保证对象不可变（第二章已经学习）。</p>
+<div class="diagram"><svg role="img" aria-label="重新赋值只改变 s 的指向；原有 String 内容不会被修改。" viewBox="0 0 720 256"><defs><marker id="m4" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><path class="arrow" d="M185 59 L340 59" marker-end="url(#m4)"/><path class="arrow" d="M185 209 L340 209" marker-end="url(#m4)"/><path class="arrow" d="M455 88 L455 180" marker-end="url(#m4)"/><text class="svgsmall" x="455.0" y="126.0" text-anchor="middle">计算新结果</text><rect class="node" x="25" y="30" width="160" height="58" rx="8"/><text class="svghead" text-anchor="middle" x="105.0" y="55.0">原 s</text><text class="svgtext" text-anchor="middle" x="105.0" y="74.0">拼接前</text><rect class="green" x="25" y="180" width="160" height="58" rx="8"/><text class="svghead" text-anchor="middle" x="105.0" y="205.0">新 s</text><text class="svgtext" text-anchor="middle" x="105.0" y="224.0">拼接后</text><rect class="node" x="340" y="30" width="235" height="58" rx="8"/><text class="svghead" text-anchor="middle" x="457.5" y="55.0">String 对象 A</text><text class="svgtext" text-anchor="middle" x="457.5" y="74.0">Java</text><rect class="green" x="340" y="180" width="235" height="58" rx="8"/><text class="svghead" text-anchor="middle" x="457.5" y="205.0">String 对象 B</text><text class="svgtext" text-anchor="middle" x="457.5" y="224.0">Java21</text></svg><p>图 4｜重新赋值只改变 s 的指向；原有 String 内容不会被修改。</p></div>
+<p>不可变有利于安全共享、哈希值稳定以及字符串驻留复用。现代 OpenJDK 自 JDK 9 引入 Compact Strings，典型实现用 byte[] 和编码标识表示 Latin-1 或 UTF-16；早期 JDK 8 用 char[]。这是实现细节，不改变 String API 的 UTF-16 语义。</p>
+<h3>2. 常量池（String intern pool）</h3>
+<p>相同字符串字面量以及字符串常量表达式会驻留为同一规范实例。<code>new String(&quot;ab&quot;)</code> 明确创建另一个 String 对象（不必深挖内部数组是否共享）；<code>intern()</code> 返回与该字符串内容相同的驻留实例。不要把字符串池和 class 文件常量池、运行时常量池混为一谈。JVM 具体内存位置留到 JVM 专章。
+<small class="filename">StringPoolDemo.java · 完整程序，JDK 21 实测通过</small></p>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class StringPoolDemo {
+    public static void main(String[] args) {
+        String a = &quot;ab&quot;;
+        String b = &quot;a&quot; + &quot;b&quot;; // 编译期常量表达式
+        String c = new String(&quot;ab&quot;);
+        String prefix = &quot;a&quot;;
+        String d = prefix + &quot;b&quot;; // 运行时拼接
+        final String fixed = &quot;a&quot;;
+        String e = fixed + &quot;b&quot;; // 常量变量参与
+        System.out.println(a == b);         // true
+        System.out.println(a == c);         // false
+        System.out.println(a.equals(c));    // true
+        System.out.println(a == d);         // false
+        System.out.println(a == e);         // true
+        System.out.println(a == c.intern()); // true
+    }
+}</code></pre></div>
+<details class="output"><summary>查看实际运行输出</summary><pre><code>true
+false
+true
+false
+true
+true</code></pre></details>
+<h3>3. 典型面试陷阱</h3>
+<p><code>new String(&quot;abc&quot;)</code> 创建几个对象？明确的 new 表达式创建一个新的 String 实例；字面量对应的驻留实例是否需要新建取决于它此前是否已存在。不要一概回答“必然两个”。运行时拼接的具体优化依赖编译器，现代 javac 常使用 invokedynamic / StringConcatFactory，不能说所有加号都固定翻译为 StringBuilder。</p>
+<h2 id="sec-6">3.6 String、StringBuilder、StringBuffer</h2>
+<p><span class="source">小林资料：PDF 第 53 页 · 三者区别和联系。</span></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>String</th>
+<th>StringBuilder</th>
+<th>StringBuffer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>对象内容</td>
+<td>不可变</td>
+<td>可变</td>
+<td>可变</td>
+</tr>
+<tr>
+<td>并发特性</td>
+<td>可安全共享不可变内容</td>
+<td>不保证同步</td>
+<td>方法同步；复合操作仍需协调</td>
+</tr>
+<tr>
+<td>常见场景</td>
+<td>文本、键、参数</td>
+<td>单线程/线程局部大量拼接</td>
+<td>确实共享同一可变缓冲区时考虑</td>
+</tr>
+<tr>
+<td>常见 API</td>
+<td>substring、concat、replace</td>
+<td>append、insert、delete、reverse</td>
+<td>与 Builder 类似</td>
+</tr>
+</tbody>
+</table></div>
+<div class="diagram"><svg role="img" aria-label="String 拼接产生新结果；Builder 在同一可变对象中追加。" viewBox="0 0 720 257"><defs><marker id="m5" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><path class="arrow" d="M210 51 L260 51" marker-end="url(#m5)"/><path class="arrow" d="M460 51 L510 51" marker-end="url(#m5)"/><path class="arrow" d="M210 212 L260 212" marker-end="url(#m5)"/><path class="arrow" d="M460 212 L510 212" marker-end="url(#m5)"/><rect class="node" x="10" y="24" width="200" height="54" rx="8"/><text class="svghead" text-anchor="middle" x="110.0" y="47.0">String</text><text class="svgtext" text-anchor="middle" x="110.0" y="66.0">a</text><rect class="green" x="260" y="24" width="200" height="54" rx="8"/><text class="svghead" text-anchor="middle" x="360.0" y="47.0">新 String</text><text class="svgtext" text-anchor="middle" x="360.0" y="66.0">ab</text><rect class="node" x="510" y="24" width="200" height="54" rx="8"/><text class="svghead" text-anchor="middle" x="610.0" y="47.0">新 String</text><text class="svgtext" text-anchor="middle" x="610.0" y="66.0">abc</text><rect class="green" x="10" y="185" width="200" height="54" rx="8"/><text class="svghead" text-anchor="middle" x="110.0" y="208.0">Builder</text><text class="svgtext" text-anchor="middle" x="110.0" y="227.0">a</text><rect class="node" x="260" y="185" width="200" height="54" rx="8"/><text class="svghead" text-anchor="middle" x="360.0" y="208.0">同一个 Builder</text><text class="svgtext" text-anchor="middle" x="360.0" y="227.0">ab</text><rect class="green" x="510" y="185" width="200" height="54" rx="8"/><text class="svghead" text-anchor="middle" x="610.0" y="208.0">同一个 Builder</text><text class="svgtext" text-anchor="middle" x="610.0" y="227.0">abc</text></svg><p>图 5｜String 拼接产生新结果；Builder 在同一可变对象中追加。</p></div>
+<h3>1. 为什么循环拼接常用 StringBuilder？</h3>
+<p>循环每次 <code>result += item</code> 都可能生成新的结果字符串并复制已有内容，随着结果变长可能产生大量重复复制。Builder 在可变缓冲区内追加，必要时扩容，最后 toString 得到独立 String。单个简单表达式用 <code>+</code> 通常更清晰，不必机械替换。
+<small class="filename">BuilderDemo.java · 完整程序，JDK 21 实测通过</small></p>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class BuilderDemo {
+    public static void main(String[] args) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 1; i &lt;= 3; i++) {
+            if (i &gt; 1) sb.append(&quot;, &quot;);
+            sb.append(&quot;学生&quot;).append(i);
+        }
+        String snapshot = sb.toString();
+        sb.append(&quot; / 完成&quot;);
+        System.out.println(snapshot);
+        System.out.println(sb);
+        StringBuffer buffer = new StringBuffer(&quot;abc&quot;);
+        System.out.println(buffer.reverse());
+    }
+}</code></pre></div>
+<details class="output"><summary>查看实际运行输出</summary><pre><code>学生1, 学生2, 学生3
+学生1, 学生2, 学生3 / 完成
+cba</code></pre></details>
+<p>输出：学生1, 学生2, 学生3；学生1, 学生2, 学生3 / 完成；cba。snapshot 不随 sb 后续修改而改变。</p>
+<h3>2. 线程安全边界</h3>
+<p>String 对象不可变不代表共享的 String 变量更新一定线程安全。例如两个线程同时对同一字段 <code>s += &quot;x&quot;</code>，仍可能丢失更新。StringBuffer 对其同步方法提供保护，但 <code>if (buffer.length()&gt;0) buffer.deleteCharAt(0)</code> 这种多步操作不是天然原子的。局部 StringBuilder 即使处于多线程程序中，只要不跨线程共享，仍是常用方案。</p>
+<div class="interview">
+<p>面试提示：性能不是绝对排序，要看拼接次数、数据大小、编译器优化与共享情况；不要用一次 System.nanoTime 测试就声称某类一定快。</p>
+</div>
+<h2 id="sec-7">3.7 Java 创建对象的方式</h2>
+<p><span class="source">小林资料：PDF 第 36–40 页 · 创建对象的多种方式。</span></p>
+<h3>1. 创建实例还是得到已有实例？</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>原理</th>
+<th>构造器情况</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>new Student(...)</code></td>
+<td>普通实例创建</td>
+<td>调用构造器</td>
+</tr>
+<tr>
+<td><code>Constructor.newInstance(...)</code></td>
+<td>反射创建</td>
+<td>调用选定构造器</td>
+</tr>
+<tr>
+<td><code>clone()</code></td>
+<td>复制已有实例</td>
+<td>Object.clone 不走普通构造器</td>
+</tr>
+<tr>
+<td><code>ObjectInputStream.readObject()</code></td>
+<td>反序列化恢复对象图</td>
+<td>Serializable 类的构造器一般不运行；首个不可序列化父类的无参构造器运行</td>
+</tr>
+<tr>
+<td>静态工厂 <code>valueOf/of/getInstance</code></td>
+<td>封装创建或取得实例</td>
+<td>可能 new，也可能返回缓存</td>
+</tr>
+</tbody>
+</table></div>
+<p>工厂是组织对象获取的设计手段，不是独立于 new/反射等的底层分配指令。小林列出的 Class.newInstance 自 JDK 9 已废弃，新代码使用 getDeclaredConstructor(...).newInstance(...)。反射访问受访问权限及模块边界限制。Externalizable 的反序列化会调用公共无参构造器；枚举等也有特殊规则。
+<small class="filename">CreationDemo.java · 完整程序，JDK 21 实测通过</small></p>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class CreationDemo {
+    public static class Student implements Cloneable {
+        private final int id;
+        public Student(int id) {
+            this.id = id;
+            System.out.println(&quot;constructor &quot; + id);
+        }
+        public static Student of(int id) { return new Student(id); }
+        @Override public Student clone() throws CloneNotSupportedException {
+            return (Student) super.clone();
+        }
+        @Override public String toString() { return &quot;Student &quot; + id; }
+    }
+    public static void main(String[] args) throws ReflectiveOperationException,
+            CloneNotSupportedException {
+        Student a = new Student(1);
+        Student b = Student.class.getDeclaredConstructor(int.class).newInstance(2);
+        Student c = a.clone();
+        Student d = Student.of(3);
+        System.out.println(c);
+        System.out.println(a == c); // false
+        System.out.println(b + &quot;, &quot; + d);
+    }
+}</code></pre></div>
+<details class="output"><summary>查看实际运行输出</summary><pre><code>constructor 1
+constructor 2
+constructor 3
+Student 1
+false
+Student 2, Student 3</code></pre></details>
+<p>观察构造器只打印 1、2、3，clone 未重新执行构造器。反射原理在第四章学习，序列化第五章详细展开。</p>
+<h3>2. new 的过程（概念级）</h3>
+<div class="diagram"><svg role="img" aria-label="概念上的 new 流程，实际 JVM 可以优化分配。" viewBox="0 0 720 253"><defs><marker id="m6" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><path class="arrow" d="M215 48 L260 48" marker-end="url(#m6)"/><path class="arrow" d="M460 48 L505 48" marker-end="url(#m6)"/><path class="arrow" d="M605 75 L460 180" marker-end="url(#m6)"/><rect class="node" x="15" y="20" width="200" height="55" rx="8"/><text class="svghead" text-anchor="middle" x="115.0" y="43.5">类初始化</text><text class="svgtext" text-anchor="middle" x="115.0" y="62.5">如尚未初始化</text><rect class="green" x="260" y="20" width="200" height="55" rx="8"/><text class="svghead" text-anchor="middle" x="360.0" y="43.5">创建实例</text><text class="svgtext" text-anchor="middle" x="360.0" y="62.5">字段默认值</text><rect class="node" x="505" y="20" width="200" height="55" rx="8"/><text class="svghead" text-anchor="middle" x="605.0" y="43.5">初始化对象</text><text class="svgtext" text-anchor="middle" x="605.0" y="62.5">构造链与字段初始化</text><rect class="green" x="260" y="180" width="200" height="55" rx="8"/><text class="svghead" text-anchor="middle" x="360.0" y="203.5">返回引用</text><text class="svgtext" text-anchor="middle" x="360.0" y="222.5">构造成功后</text></svg><p>图 6｜概念上的 new 流程，实际 JVM 可以优化分配。</p></div>
+<p>从语言层面，new 会创建实例、将实例字段置为默认值并按构造规则初始化对象，成功后得到引用。类若尚未初始化，通常需要先完成类初始化。JVM 可能对分配做优化（例如逃逸分析），此处不将“对象都实际分配到堆上”作为绝对物理实现结论。</p>
+<h2 id="sec-8">3.8 对象的生命周期与垃圾回收</h2>
+<p><span class="source">小林资料：PDF 第 40–41 页 · New 出的对象什么时候回收？可达性图与现代 HotSpot 说明为补充。</span></p>
+<h3>1. Java 不需要手动 free 对象</h3>
+<p>Java 的垃圾回收器（GC）负责管理不再可达的对象。这里要区分“具备被回收条件”和“实际被回收”。程序无法通过 <code>x = null</code> 指定某个对象立刻销毁，也不能依赖 <code>System.gc()</code> 保证执行 GC。对象的生命周期与某个局部变量的作用域不是同一回事。</p>
+<div class="diagram"><svg role="img" aria-label="从 Roots 可达的对象保留；与 Roots 断开的引用环也可能被回收。" viewBox="0 0 720 248"><defs><marker id="m7" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><path class="arrow" d="M180 42 L270 42" marker-end="url(#m7)"/><path class="arrow" d="M430 42 L530 42" marker-end="url(#m7)"/><path class="arrow" d="M430 190 L530 190" marker-end="url(#m7)"/><path class="arrow" d="M530 215 L430 215" marker-end="url(#m7)"/><rect class="node" x="20" y="15" width="160" height="55" rx="8"/><text class="svghead" text-anchor="middle" x="100.0" y="38.5">GC Roots</text><text class="svgtext" text-anchor="middle" x="100.0" y="57.5">可达起点</text><rect class="green" x="270" y="15" width="160" height="55" rx="8"/><text class="svghead" text-anchor="middle" x="350.0" y="38.5">A</text><text class="svgtext" text-anchor="middle" x="350.0" y="57.5">可达</text><rect class="node" x="530" y="15" width="160" height="55" rx="8"/><text class="svghead" text-anchor="middle" x="610.0" y="38.5">B</text><text class="svgtext" text-anchor="middle" x="610.0" y="57.5">可达</text><rect class="green" x="270" y="175" width="160" height="55" rx="8"/><text class="svghead" text-anchor="middle" x="350.0" y="198.5">X</text><text class="svgtext" text-anchor="middle" x="350.0" y="217.5">不可达</text><rect class="node" x="530" y="175" width="160" height="55" rx="8"/><text class="svghead" text-anchor="middle" x="610.0" y="198.5">Y</text><text class="svgtext" text-anchor="middle" x="610.0" y="217.5">不可达</text></svg><p>图 7｜从 Roots 可达的对象保留；与 Roots 断开的引用环也可能被回收。</p></div>
+<p>GC Roots 可粗略理解为垃圾收集器寻找活对象的起点，例如活动线程相关的可达引用、某些类静态引用、JNI 引用。HotSpot 主流 GC 用可达性分析等机制，而非简单引用计数；两个对象互相引用但整体与 Roots 断开，仍可被回收。软、弱、虚引用的特殊规则后续 JVM 章节学习。
+<small class="filename">LifecycleDemo.java · 完整程序，JDK 21 实测通过</small></p>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class LifecycleDemo {
+    static class Node { Node next; }
+    public static void main(String[] args) {
+        Node a = new Node();
+        Node b = a;
+        a = null;
+        System.out.println(b != null); // true：对象仍可通过 b 访问
+        Node x = new Node();
+        Node y = new Node();
+        x.next = y; y.next = x;
+        x = null; y = null;
+        // 循环对象不再被这里的变量引用，不尝试预测 GC 时刻。
+        System.out.println(&quot;两个循环节点已无外部引用&quot;);
+    }
+}</code></pre></div>
+<details class="output"><summary>查看实际运行输出</summary><pre><code>true
+两个循环节点已无外部引用</code></pre></details>
+<h3>2. GC 与资源释放不是同一件事</h3>
+<p>文件句柄、数据库连接、Socket 等外部资源，应该在使用完成后主动关闭（通常用 try-with-resources）。GC 主要管理 Java 对象内存，不能靠 GC 或 finalize 保证外部资源及时释放。对象仍可达却已不再需要，例如静态集合长期保留无用对象，也可能造成内存泄漏。<code>finalize()</code> 已废弃并标记待移除，不编写相关清理逻辑。</p>
+<h2 id="sec-9">3.9 深拷贝与浅拷贝</h2>
+<p><span class="source">小林资料：PDF 第 32–33 页 · 深浅拷贝区别。</span></p>
+<h3>1. 先区分引用赋值、浅拷贝、深拷贝</h3>
+<p>一个 Student 包含 int id 和 Address address（可变对象）。<code>b=a</code> 只是复制引用，a、b 指向同一 Student；浅拷贝创建新 Student，但 address 引用的值被复制，仍指向同一 Address；深拷贝创建新 Student 并复制需要独立的可变 Address。对于 String 等不可变对象，可以安全共享，无需逐个复制。</p>
+<div class="diagram"><svg role="img" aria-label="浅拷贝共享 Address；深拷贝为可变 Address 建立独立副本。" viewBox="0 0 720 270"><defs><marker id="m8" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><path class="arrow" d="M240 38 L480 84" marker-end="url(#m8)"/><path class="arrow" d="M240 132 L480 84" marker-end="url(#m8)"/><path class="arrow" d="M240 226 L480 226" marker-end="url(#m8)"/><rect class="node" x="20" y="12" width="220" height="52" rx="8"/><text class="svghead" text-anchor="middle" x="130.0" y="34.0">原 Student</text><text class="svgtext" text-anchor="middle" x="130.0" y="53.0">address</text><rect class="green" x="20" y="106" width="220" height="52" rx="8"/><text class="svghead" text-anchor="middle" x="130.0" y="128.0">浅拷贝 Student</text><text class="svgtext" text-anchor="middle" x="130.0" y="147.0">address</text><rect class="node" x="20" y="200" width="220" height="52" rx="8"/><text class="svghead" text-anchor="middle" x="130.0" y="222.0">深拷贝 Student</text><text class="svgtext" text-anchor="middle" x="130.0" y="241.0">address</text><rect class="green" x="480" y="58" width="220" height="52" rx="8"/><text class="svghead" text-anchor="middle" x="590.0" y="80.0">Address A</text><text class="svgtext" text-anchor="middle" x="590.0" y="99.0">北京</text><rect class="node" x="480" y="200" width="220" height="52" rx="8"/><text class="svghead" text-anchor="middle" x="590.0" y="222.0">Address B</text><text class="svgtext" text-anchor="middle" x="590.0" y="241.0">北京（独立）</text></svg><p>图 8｜浅拷贝共享 Address；深拷贝为可变 Address 建立独立副本。</p></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>外层对象</th>
+<th>内层可变对象</th>
+<th>修改 b.address.city</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>引用赋值</td>
+<td>同一个</td>
+<td>同一个</td>
+<td>a 也变化</td>
+</tr>
+<tr>
+<td>浅拷贝</td>
+<td>两个</td>
+<td>同一个</td>
+<td>a 也变化</td>
+</tr>
+<tr>
+<td>深拷贝</td>
+<td>两个</td>
+<td>独立</td>
+<td>a 不变化</td>
+</tr>
+<tr>
+<td><small class="filename">CopyDemo.java · 完整程序，JDK 21 实测通过</small></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class CopyDemo {
+    static class Address {
+        String city;
+        Address(String city) { this.city = city; }
+    }
+    static class Student {
+        int id; Address address;
+        Student(int id, Address address) {
+            this.id = id; this.address = address;
+        }
+    }
+    public static void main(String[] args) {
+        Student a = new Student(1, new Address(&quot;北京&quot;));
+        Student alias = a;
+        Student shallow = new Student(a.id, a.address);
+        Student deep = new Student(a.id, new Address(a.address.city));
+        alias.id = 2;
+        shallow.address.city = &quot;上海&quot;;
+        deep.address.city = &quot;深圳&quot;;
+        System.out.println(a.id);           // 2
+        System.out.println(a == shallow);   // false
+        System.out.println(a.address == shallow.address); // true
+        System.out.println(a.address.city); // 上海
+        System.out.println(deep.address.city); // 深圳
+    }
+}</code></pre></div>
+<details class="output"><summary>查看实际运行输出</summary><pre><code>2
+false
+true
+上海
+深圳</code></pre></details>
+<h3>2. 深拷贝不是无限制地复制所有引用</h3>
+<p>深拷贝要根据业务定义独立边界；例如不可变值可以共享，数据库连接不能简单复制。若对象图有循环或多个字段共享同一子对象，递归时需记录原对象与副本的身份映射，避免无限递归或破坏原有共享关系。对象图的复制比简单树结构复杂。</p>
+<h2 id="sec-10">3.10 深拷贝的实现方式</h2>
+<p><span class="source">小林资料：PDF 第 33–35、37–38 页 · clone、序列化与手动复制。</span></p>
+<h3>1. 手动复制 / 拷贝构造器（优先练习）</h3>
+<p>使用构造器显式选择要复制的字段，优点是语义清晰，可以保持对象的不变量。对复杂对象图需要更多代码。下例同时展示 clone 的默认浅拷贝和自行深拷贝；Cloneable 是标记接口，本身没有 clone 方法，Object.clone 是 protected，通常需要在类中公开重写。
+<small class="filename">DeepCopyDemo.java · 完整程序，JDK 21 实测通过</small></p>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class DeepCopyDemo {
+    static class Address {
+        String city;
+        Address(String city) { this.city = city; }
+        Address(Address other) { this(other.city); }
+    }
+    static class Student implements Cloneable {
+        final int id;
+        Address address;
+        Student(int id, Address address) {
+            this.id = id; this.address = address;
+        }
+        Student(Student other) {
+            this(other.id, new Address(other.address));
+        }
+        Student shallowCopy() throws CloneNotSupportedException {
+            return (Student) super.clone();
+        }
+        @Override public Student clone() throws CloneNotSupportedException {
+            Student copy = shallowCopy();
+            copy.address = new Address(address);
+            return copy;
+        }
+    }
+    public static void main(String[] args) throws CloneNotSupportedException {
+        Student a = new Student(1, new Address(&quot;北京&quot;));
+        Student shallow = a.shallowCopy();
+        Student deep1 = new Student(a);
+        Student deep2 = a.clone();
+        shallow.address.city = &quot;上海&quot;;
+        System.out.println(a.address.city);
+        System.out.println(deep1.address.city);
+        System.out.println(deep2.address.city);
+    }
+}</code></pre></div>
+<details class="output"><summary>查看实际运行输出</summary><pre><code>上海
+北京
+北京</code></pre></details>
+<p>输出上海、北京、北京。示例假定 address 非 null；生产代码要根据业务处理空值。若引用字段是 final，clone 后不能简单重新赋值，拷贝构造器通常更适合。</p>
+<h3>2. 通过序列化进行复制（初步体验）</h3>
+<p><small class="filename">SerializationCopyDemo.java · 完整程序，JDK 21 实测通过</small></p>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>import java.io.*;
+public class SerializationCopyDemo {
+    static class Student implements Serializable {
+        private static final long serialVersionUID = 1L;
+        StringBuilder note = new StringBuilder(&quot;初始&quot;);
+    }
+    static Student copy(Student original) throws IOException, ClassNotFoundException {
+        byte[] bytes;
+        try (ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+             ObjectOutputStream out = new ObjectOutputStream(buffer)) {
+            out.writeObject(original);
+            out.flush();
+            bytes = buffer.toByteArray();
+        }
+        try (ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(bytes))) {
+            return (Student) in.readObject();
+        }
+    }
+    public static void main(String[] args) throws Exception {
+        Student a = new Student();
+        Student b = copy(a);
+        b.note.append(&quot;修改&quot;);
+        System.out.println(a.note); // 初始
+        System.out.println(b.note); // 初始修改
+    }
+}</code></pre></div>
+<details class="output"><summary>查看实际运行输出</summary><pre><code>初始
+初始修改</code></pre></details>
+<p>序列化将可序列化对象图编码为字节，再恢复出对象图；普通情况下可保留图内共享和循环，但 transient 字段、定制序列化、readResolve 等可改变结果。这里仅对自己生成的可信字节演示，绝不反序列化未知来源的数据。IO 与资源关闭在 3.12 和第五章展开。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>优势</th>
+<th>局限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>手动复制/拷贝构造器</td>
+<td>可控制复制范围、容易理解</td>
+<td>需维护字段和对象图</td>
+</tr>
+<tr>
+<td>clone + 递归复制</td>
+<td>可沿用字段浅复制能力</td>
+<td>受 Cloneable、final 字段等限制</td>
+</tr>
+<tr>
+<td>序列化</td>
+<td>可处理某些复杂图结构</td>
+<td>开销、可序列化约束、安全风险</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="sec-11">3.11 Java 异常体系</h2>
+<p><span class="source">小林资料：PDF 第 47–48 页 · 介绍 Java 异常、异常处理。</span></p>
+<h3>1. 什么是异常？</h3>
+<p>正常业务流程不一定总能成功：用户输入错误数字、文件不存在、数组越界、网络断开。异常是 Java 用对象表达非正常控制流的机制。当异常被抛出时，当前正常执行路径被中断，运行时会寻找匹配的处理器。不是每个错误都要捕获，也不是每个预期业务结果都适合用异常表达。</p>
+<div class="diagram"><svg role="img" aria-label="Throwable 的两条主要分支；RuntimeException 与 Error 均属非受检。" viewBox="0 0 720 290"><defs><marker id="m9" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><path class="arrow" d="M360 56 L145 97" marker-end="url(#m9)"/><path class="arrow" d="M360 56 L555 97" marker-end="url(#m9)"/><path class="arrow" d="M555 149 L370 220" marker-end="url(#m9)"/><path class="arrow" d="M555 149 L600 220" marker-end="url(#m9)"/><rect class="node" x="250" y="8" width="220" height="48" rx="8"/><text class="svghead" text-anchor="middle" x="360.0" y="37.0">Throwable</text><rect class="green" x="30" y="97" width="230" height="52" rx="8"/><text class="svghead" text-anchor="middle" x="145.0" y="119.0">Error</text><text class="svgtext" text-anchor="middle" x="145.0" y="138.0">非受检</text><rect class="node" x="440" y="97" width="230" height="52" rx="8"/><text class="svghead" text-anchor="middle" x="555.0" y="128.0">Exception</text><rect class="green" x="265" y="220" width="210" height="52" rx="8"/><text class="svghead" text-anchor="middle" x="370.0" y="242.0">RuntimeException</text><text class="svgtext" text-anchor="middle" x="370.0" y="261.0">非受检</text><rect class="node" x="495" y="220" width="210" height="52" rx="8"/><text class="svghead" text-anchor="middle" x="600.0" y="242.0">IOException 等</text><text class="svgtext" text-anchor="middle" x="600.0" y="261.0">受检</text></svg><p>图 9｜Throwable 的两条主要分支；RuntimeException 与 Error 均属非受检。</p></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>分类</th>
+<th>典型类</th>
+<th>编译器要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Error</td>
+<td>OutOfMemoryError、StackOverflowError</td>
+<td>非受检，通常不应当作普通业务异常处理</td>
+</tr>
+<tr>
+<td>RuntimeException 及其子类</td>
+<td>NullPointerException、IllegalArgumentException、NumberFormatException</td>
+<td>非受检，不强制捕获或声明</td>
+</tr>
+<tr>
+<td>其他受检异常</td>
+<td>IOException、ClassNotFoundException</td>
+<td>必须捕获或在合适的方法声明中声明</td>
+</tr>
+</tbody>
+</table></div>
+<p>严格来说，非受检异常包括 RuntimeException 及其子类和 Error 及其子类；其余 Throwable 子类为受检异常。受检不是“编译期发生异常”，而是编译期检查处理义务，实际抛出通常在运行期。
+<small class="filename">ExceptionDemo.java · 完整程序，JDK 21 实测通过</small></p>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class ExceptionDemo {
+    static int parseScore(String text) {
+        int score = Integer.parseInt(text);
+        if (score &lt; 0 || score &gt; 100) {
+            throw new IllegalArgumentException(&quot;成绩必须在 0 到 100 之间&quot;);
+        }
+        return score;
+    }
+    public static void main(String[] args) {
+        for (String s : new String[]{&quot;90&quot;, &quot;abc&quot;, &quot;101&quot;}) {
+            try {
+                System.out.println(parseScore(s));
+            } catch (NumberFormatException e) {
+                System.out.println(&quot;不是整数: &quot; + s);
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }
+}</code></pre></div>
+<details class="output"><summary>查看实际运行输出</summary><pre><code>90
+不是整数: abc
+成绩必须在 0 到 100 之间</code></pre></details>
+<p>NumberFormatException 继承 IllegalArgumentException，因此子类 catch 必须排在父类前，否则子类分支不可达。读堆栈时先看异常类型和消息，再定位自己代码中最相关的调用位置，若存在 Caused by 则继续查看根因。</p>
+<h2 id="sec-12">3.12 try、catch、finally</h2>
+<p><span class="source">小林资料：PDF 第 48–49 页 · try-catch 执行流程与 finally 返回值；资源自动关闭为补充。</span></p>
+<h3>1. 控制流规则</h3>
+<div class="diagram"><svg role="img" aria-label="try 正常结束或异常传播前，通常经过 finally；匹配的 catch 负责处理异常。" viewBox="0 0 720 288"><defs><marker id="m10" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><path class="arrow" d="M360 58 L112 115" marker-end="url(#m10)"/><path class="arrow" d="M360 58 L360 115" marker-end="url(#m10)"/><path class="arrow" d="M360 58 L607 115" marker-end="url(#m10)"/><path class="arrow" d="M112 165 L300 220" marker-end="url(#m10)"/><path class="arrow" d="M360 165 L360 220" marker-end="url(#m10)"/><path class="arrow" d="M607 165 L420 220" marker-end="url(#m10)"/><rect class="node" x="255" y="8" width="210" height="50" rx="8"/><text class="svghead" text-anchor="middle" x="360.0" y="29.0">try</text><text class="svgtext" text-anchor="middle" x="360.0" y="48.0">执行代码</text><rect class="green" x="10" y="115" width="205" height="50" rx="8"/><text class="svghead" text-anchor="middle" x="112.5" y="136.0">正常完成</text><text class="svgtext" text-anchor="middle" x="112.5" y="155.0">跳过 catch</text><rect class="node" x="255" y="115" width="210" height="50" rx="8"/><text class="svghead" text-anchor="middle" x="360.0" y="136.0">匹配 catch</text><text class="svgtext" text-anchor="middle" x="360.0" y="155.0">处理异常</text><rect class="green" x="505" y="115" width="205" height="50" rx="8"/><text class="svghead" text-anchor="middle" x="607.5" y="136.0">无匹配</text><text class="svgtext" text-anchor="middle" x="607.5" y="155.0">传播异常</text><rect class="node" x="255" y="220" width="210" height="50" rx="8"/><text class="svghead" text-anchor="middle" x="360.0" y="241.0">finally</text><text class="svgtext" text-anchor="middle" x="360.0" y="260.0">通常执行清理</text></svg><p>图 10｜try 正常结束或异常传播前，通常经过 finally；匹配的 catch 负责处理异常。</p></div>
+<p>try 正常结束则跳过 catch；try 抛出异常后，后续正常语句不执行，按声明顺序找第一个匹配的 catch。无匹配 catch 则向调用者传播。通常不论 try/catch 正常结束、return 或抛异常，finally 都会在控制流离开前执行，但 JVM 退出、进程被杀死、程序永不离开 try 等情况下不保证。
+<small class="filename">FinallyDemo.java · 完整程序，JDK 21 实测通过</small></p>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class FinallyDemo {
+    static String confusing() {
+        try { return &quot;a&quot;; }
+        finally { return &quot;b&quot;; } // 演示反例，禁止当作正常写法
+    }
+    static int primitive() {
+        int n = 1;
+        try { return n; }
+        finally { n = 2; }
+    }
+    static StringBuilder reference() {
+        StringBuilder s = new StringBuilder(&quot;a&quot;);
+        try { return s; }
+        finally { s.append(&quot;b&quot;); }
+    }
+    public static void main(String[] args) {
+        System.out.println(confusing()); // b
+        System.out.println(primitive()); // 1
+        System.out.println(reference()); // ab
+    }
+}</code></pre></div>
+<details class="output"><summary>查看实际运行输出</summary><pre><code>b
+1
+ab</code></pre></details>
+<p>return 的表达式先被求值，待返回的值或引用暂时保存，然后执行 finally。如果 finally 自身 return/throw，会覆盖先前的返回或异常；如果只修改基本类型局部变量，已求出的返回值不会变化；如果修改已返回引用指向的可变对象，调用者可以看到对象的新内容。实际代码不要在 finally 中 return，否则可能吞掉异常。</p>
+<h3>2. try-with-resources 自动关闭资源</h3>
+<p>从 Java 7 开始，实现 AutoCloseable 的资源可以写在 try(...) 中，结束时按声明逆序关闭。若业务代码与 close 均抛异常，通常保留业务异常为主，关闭异常成为 suppressed exception，便于定位故障。
+<small class="filename">ResourceDemo.java · 完整程序，JDK 21 实测通过</small></p>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class ResourceDemo {
+    static class Resource implements AutoCloseable {
+        private final String name;
+        Resource(String name) { this.name = name; }
+        @Override public void close() { System.out.println(&quot;close &quot; + name); }
+    }
+    public static void main(String[] args) {
+        try (Resource a = new Resource(&quot;A&quot;); Resource b = new Resource(&quot;B&quot;)) {
+            System.out.println(&quot;work&quot;);
+        }
+    }
+}</code></pre></div>
+<details class="output"><summary>查看实际运行输出</summary><pre><code>work
+close B
+close A</code></pre></details>
+<p>输出 work、close B、close A。注意这并不意味着资源一定能成功关闭；close 自身也可能失败。用真实 IO 流时也应这样处理。</p>
+<h2 id="sec-13">3.13 throw 与 throws</h2>
+<p><span class="source">小林资料：PDF 第 48–49 页 · throw、throws 与为何有些异常无需声明。</span></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>关键字</th>
+<th>位置</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>throw</code></td>
+<td>方法体/语句</td>
+<td>主动抛出一个 Throwable 对象</td>
+</tr>
+<tr>
+<td><code>throws</code></td>
+<td>方法声明</td>
+<td>声明可能向调用者传播的异常类型</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>throws IOException</code> 不会主动创建或抛出异常。<code>throw new IOException(...)</code> 会中断当前执行；若未捕获，则必须在适当的方法声明中声明它（受检异常）。非受检异常可以声明但不强制。调用者可捕获，或继续向上声明。
+<small class="filename">ThrowDemo.java · 完整程序，JDK 21 实测通过</small></p>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>public class ThrowDemo {
+    static class ScoreException extends Exception {
+        ScoreException(String message) { super(message); }
+        ScoreException(String message, Throwable cause) { super(message, cause); }
+    }
+    static int parse(String text) throws ScoreException {
+        final int score;
+        try {
+            score = Integer.parseInt(text);
+        } catch (NumberFormatException e) {
+            throw new ScoreException(&quot;无法解析成绩&quot;, e);
+        }
+        if (score &lt; 0 || score &gt; 100) throw new ScoreException(&quot;成绩越界&quot;);
+        return score;
+    }
+    public static void main(String[] args) {
+        try {
+            System.out.println(parse(&quot;abc&quot;));
+        } catch (ScoreException e) {
+            System.out.println(e.getMessage());
+            System.out.println(e.getCause().getClass().getSimpleName());
+        }
+    }
+}</code></pre></div>
+<details class="output"><summary>查看实际运行输出</summary><pre><code>无法解析成绩
+NumberFormatException</code></pre></details>
+<p>输出无法解析成绩、NumberFormatException。保留 cause 便于向上层说明业务语义，同时保留根因。上例仅针对 abc 路径调用 getCause；真实代码使用前要判空。</p>
+<h3>2. 异常设计实践</h3>
+<p>捕获后需要明确处理（提示用户、合理重试、转换异常或向上抛出），不要空 catch。不要轻易捕获 Throwable 后继续执行；避免用异常替代正常循环与分支。重写方法不能比父类方法声明更宽的受检异常（可以不声明或声明更具体子类型），非受检异常不受同样限制。是否选择受检异常要结合调用者是否需要显式恢复以及项目约定。</p>
+<h2 id="sec-14">3.14 Java 泛型</h2>
+<p><span class="source">小林资料：PDF 第 35–36 页 · 什么是泛型、为什么使用泛型。泛型接口、类和集合例子为补充。</span></p>
+<h3>1. 从 Object 容器到类型参数</h3>
+<p>我们想创建一个容器，既能保存 String，又能保存 Integer。如果用 Object 保存，取值时通常要强制转换，错误可能直到运行时才发现。泛型把类型作为参数，在编译时约束写入与读取类型，让同一份类或方法代码复用。</p>
+<div class="diagram"><svg role="img" aria-label="泛型把类型约束提前到编译期；同一个 Box 定义可以用于多种引用类型。" viewBox="0 0 720 232"><defs><marker id="m11" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><path class="arrow" d="M360 63 L155 150" marker-end="url(#m11)"/><path class="arrow" d="M360 63 L565 150" marker-end="url(#m11)"/><rect class="node" x="245" y="8" width="230" height="55" rx="8"/><text class="svghead" text-anchor="middle" x="360.0" y="31.5">Box&lt;T&gt;</text><text class="svgtext" text-anchor="middle" x="360.0" y="50.5">T value</text><rect class="green" x="20" y="150" width="270" height="64" rx="8"/><text class="svghead" text-anchor="middle" x="155.0" y="178.0">Box&lt;String&gt;</text><text class="svgtext" text-anchor="middle" x="155.0" y="197.0">只能写入 String</text><rect class="node" x="430" y="150" width="270" height="64" rx="8"/><text class="svghead" text-anchor="middle" x="565.0" y="178.0">Box&lt;Integer&gt;</text><text class="svgtext" text-anchor="middle" x="565.0" y="197.0">只能写入 Integer</text></svg><p>图 11｜泛型把类型约束提前到编译期；同一个 Box 定义可以用于多种引用类型。</p></div>
+<p><small class="filename">GenericDemo.java · 完整程序，JDK 21 实测通过</small></p>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>import java.util.ArrayList;
+import java.util.List;
+public class GenericDemo {
+    static class Box&lt;T&gt; {
+        private T value;
+        Box(T value) { this.value = value; }
+        T get() { return value; }
+        void set(T value) { this.value = value; }
+    }
+    interface Converter&lt;S, R&gt; { R convert(S input); }
+    static class LengthConverter implements Converter&lt;String, Integer&gt; {
+        public Integer convert(String input) { return input.length(); }
+    }
+    static &lt;T&gt; T first(T[] values) { return values[0]; }
+    public static void main(String[] args) {
+        Box&lt;String&gt; words = new Box&lt;&gt;(&quot;Java&quot;);
+        Box&lt;Integer&gt; nums = new Box&lt;&gt;(21);
+        System.out.println(words.get().toUpperCase());
+        System.out.println(nums.get() + 1);
+        // words.set(123); // 编译错误
+        System.out.println(new LengthConverter().convert(&quot;Java&quot;));
+        System.out.println(first(new String[]{&quot;a&quot;, &quot;b&quot;}));
+        List&lt;String&gt; list = new ArrayList&lt;&gt;();
+        list.add(&quot;Java&quot;);
+        System.out.println(list.get(0));
+    }
+}</code></pre></div>
+<details class="output"><summary>查看实际运行输出</summary><pre><code>JAVA
+22
+4
+a
+Java</code></pre></details>
+<h3>2. 泛型类、接口、方法有什么区别？</h3>
+<ul>
+<li><code>class Box&lt;T&gt;</code>：类型参数属于类，创建具体类型实例时确定，例如 Box&lt;String&gt;。</li>
+<li><code>interface Converter&lt;S,R&gt;</code>：可约束输入和输出的类型，多个类型参数可分别使用。</li>
+<li><code>static &lt;T&gt; T first(T[] values)</code>：返回类型之前的 <code>&lt;T&gt;</code> 声明该方法自己的类型参数，调用时通常可以推断。静态成员不能直接使用外部类的实例类型参数 T。</li>
+<li><code>T extends Number</code> 是类型上界，可调用 Number 提供的方法；<code>&lt;T extends Comparable&lt;T&gt;&gt;</code> 可限制类型可比较。</li>
+</ul>
+<p>泛型类型参数只能是引用类型（<code>List&lt;int&gt;</code> 非法，使用 List&lt;Integer&gt;）。原始类型 List（不带类型参数）是为了旧代码兼容，可能造成 unchecked 警告和运行时转换异常，应尽量避免。泛型不保证所有错误消失，原始类型、强制转换、反射等仍可能破坏类型安全。</p>
+<h2 id="sec-15">3.15 类型擦除与泛型通配符</h2>
+<p><span class="source">小林资料：PDF 第 35–36 页泛型概念的延伸；本节主要依据 JLS 4.5–4.8、4.10、5 章补充。</span></p>
+<h3>1. 类型擦除：泛型类型检查主要在编译时</h3>
+<p>通常无界类型变量 T 的擦除类型是 Object，有界类型变量使用最左上界的擦除。编译器在必要处插入类型转换，并可能生成桥接方法以保持重写的多态语义。普通 <code>ArrayList&lt;String&gt;</code> 与 <code>ArrayList&lt;Integer&gt;</code> 实例的运行时 Class 相同；但 class 文件的 Signature 等元数据可以保存声明层面的泛型信息，反射仍能读取某些泛型声明。不能简单说“运行时完全没有任何泛型信息”。</p>
+<div class="diagram"><svg role="img" aria-label="泛型擦除作用于类型与方法签名；编译器在读取点补上必要类型转换。" viewBox="0 0 720 243"><defs><marker id="m12" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><path class="arrow" d="M230 37 L320 117" marker-end="url(#m12)"/><path class="arrow" d="M230 197 L320 117" marker-end="url(#m12)"/><path class="arrow" d="M490 117 L535 117" marker-end="url(#m12)"/><rect class="node" x="20" y="10" width="210" height="55" rx="8"/><text class="svghead" text-anchor="middle" x="125.0" y="33.5">List&lt;String&gt;</text><text class="svgtext" text-anchor="middle" x="125.0" y="52.5">编译期类型</text><rect class="green" x="20" y="170" width="210" height="55" rx="8"/><text class="svghead" text-anchor="middle" x="125.0" y="193.5">List&lt;Integer&gt;</text><text class="svgtext" text-anchor="middle" x="125.0" y="212.5">编译期类型</text><rect class="node" x="320" y="90" width="170" height="55" rx="8"/><text class="svghead" text-anchor="middle" x="405.0" y="113.5">List</text><text class="svgtext" text-anchor="middle" x="405.0" y="132.5">擦除后的类型</text><rect class="green" x="535" y="90" width="165" height="55" rx="8"/><text class="svghead" text-anchor="middle" x="617.5" y="113.5">checkcast</text><text class="svgtext" text-anchor="middle" x="617.5" y="132.5">必要时插入</text></svg><p>图 12｜泛型擦除作用于类型与方法签名；编译器在读取点补上必要类型转换。</p></div>
+<p><small class="filename">ErasureDemo.java · 完整程序，JDK 21 实测通过</small></p>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>import java.util.ArrayList;
+import java.util.List;
+public class ErasureDemo {
+    static &lt;T extends Number&gt; double twice(T n) { return n.doubleValue() * 2; }
+    public static void main(String[] args) {
+        List&lt;String&gt; a = new ArrayList&lt;&gt;();
+        List&lt;Integer&gt; b = new ArrayList&lt;&gt;();
+        System.out.println(a.getClass() == b.getClass()); // true
+        a.add(&quot;java&quot;);
+        String text = a.get(0);
+        System.out.println(text);
+        System.out.println(twice(21));
+    }
+}</code></pre></div>
+<details class="output"><summary>查看实际运行输出</summary><pre><code>true
+java
+42.0</code></pre></details>
+<p>编译后执行 <code>javap -c -s ErasureDemo</code>，观察 twice 的描述符 <code>(Ljava/lang/Number;)D</code>，以及从 List.get 取出对象后出现 <code>checkcast java/lang/String</code>。泛型限制包括：不能直接 <code>new T()</code>、<code>new T[]</code>，不能直接用 <code>instanceof List&lt;String&gt;</code> 检查一个未知 Object 的元素类型；<code>instanceof List&lt;?&gt;</code> 可以检查其是否为 List。同一擦除签名的方法也不能仅以 List&lt;String&gt; 和 List&lt;Integer&gt; 区分重载。桥接方法、可具体化类型等留待源码和 JVM 深入。</p>
+<h3>2. 为什么 List&lt;Integer&gt; 不是 List&lt;Number&gt; 的子类型？</h3>
+<p>Integer 是 Number 的子类，但泛型通常不具有这种协变关系。否则可以把整数列表当成 Number 列表加入 Double，破坏整数列表的类型约束。通配符帮助表达“某个未知但受约束的具体类型”。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>形式</th>
+<th>适合做什么</th>
+<th>读取</th>
+<th>添加（非 null）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>List&lt;Number&gt;</code></td>
+<td>已知元素类型为 Number</td>
+<td>Number</td>
+<td>Number 或其子类</td>
+</tr>
+<tr>
+<td><code>List&lt;?&gt;</code></td>
+<td>接收任意元素类型的列表</td>
+<td>Object</td>
+<td>不可以</td>
+</tr>
+<tr>
+<td><code>List&lt;? extends Number&gt;</code></td>
+<td>从某种 Number 子类型列表读取</td>
+<td>Number</td>
+<td>不可以</td>
+</tr>
+<tr>
+<td><code>List&lt;? super Integer&gt;</code></td>
+<td>向能接收 Integer 的列表写入</td>
+<td>Object</td>
+<td>Integer</td>
+</tr>
+</tbody>
+</table></div>
+<p>通配符列表是否允许添加 null 还取决于实际集合的可变性和 null 策略；上表仅讨论静态类型规则。<code>List&lt;? super Integer&gt;</code> 不是可以写入任意 Number，可能实际是 List&lt;Integer&gt;。</p>
+<div class="diagram"><svg role="img" aria-label="PECS：来源负责产出 T，目标负责接收 T。" viewBox="0 0 720 165"><defs><marker id="m13" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#6b7890"/></marker></defs><path class="arrow" d="M230 116 L270 116" marker-end="url(#m13)"/><path class="arrow" d="M450 116 L490 116" marker-end="url(#m13)"/><rect class="node" x="10" y="85" width="220" height="62" rx="8"/><text class="svghead" text-anchor="middle" x="120.0" y="112.0">来源 src</text><text class="svgtext" text-anchor="middle" x="120.0" y="131.0">? extends T</text><rect class="green" x="270" y="85" width="180" height="62" rx="8"/><text class="svghead" text-anchor="middle" x="360.0" y="112.0">复制操作</text><text class="svgtext" text-anchor="middle" x="360.0" y="131.0">T item</text><rect class="node" x="490" y="85" width="220" height="62" rx="8"/><text class="svghead" text-anchor="middle" x="600.0" y="112.0">目标 dest</text><text class="svgtext" text-anchor="middle" x="600.0" y="131.0">? super T</text></svg><p>图 13｜PECS：来源负责产出 T，目标负责接收 T。</p></div>
+<p><small class="filename">WildcardDemo.java · 完整程序，JDK 21 实测通过</small></p>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>import java.util.ArrayList;
+import java.util.List;
+public class WildcardDemo {
+    static double sum(List&lt;? extends Number&gt; values) {
+        double result = 0;
+        for (Number n : values) result += n.doubleValue();
+        return result;
+    }
+    static void addScores(List&lt;? super Integer&gt; dest) {
+        dest.add(90); dest.add(95);
+    }
+    static &lt;T&gt; void copy(List&lt;? extends T&gt; src, List&lt;? super T&gt; dest) {
+        for (T item : src) dest.add(item);
+    }
+    public static void main(String[] args) {
+        List&lt;Integer&gt; scores = new ArrayList&lt;&gt;();
+        addScores(scores);
+        List&lt;Number&gt; numbers = new ArrayList&lt;&gt;();
+        copy(scores, numbers);
+        numbers.add(0.5);
+        System.out.println(scores);
+        System.out.println(sum(numbers)); // 185.5
+    }
+}</code></pre></div>
+<details class="output"><summary>查看实际运行输出</summary><pre><code>[90, 95]
+185.5</code></pre></details>
+<p>PECS（Producer Extends, Consumer Super）：参数主要负责产出数据时倾向 extends，主要负责接收数据时倾向 super。这里 src 产生 T，dest 接收 T。若既读又写同一精确类型，通常选择类型参数 T 而不是通配符。<code>&lt;T&gt;</code> 可建立多个参数/返回值之间的类型关联，<code>?</code> 表示某个未知类型，两者用途不同。</p>
+<h2 id="sec-16">章节串联：学生成绩管理系统</h2>
+<p>本次在第二章 Student 类基础上，加入稳定学号身份、成绩校验、文本解析、独立快照和泛型仓库。目标是将不同知识点组合，而不是为了使用每个 API 而生硬堆砌。代码刻意不引入数据库、Spring 或 Stream（第四章再学习）。
+<small class="filename">StudentApp.java · 完整程序，JDK 21 实测通过</small></p>
+<div class="codebox"><button class="copy" type="button">复制代码</button><pre><code>import java.util.*;
+public class StudentApp {
+    static final class Student {
+        private final int id;
+        private final String name;
+        private int score;
+        Student(int id, String name, int score) {
+            if (id &lt;= 0 || name == null || name.isBlank()) {
+                throw new IllegalArgumentException(&quot;学号或姓名不合法&quot;);
+            }
+            this.id = id;
+            this.name = name.strip();
+            setScore(score);
+        }
+        void setScore(int score) {
+            if (score &lt; 0 || score &gt; 100) throw new IllegalArgumentException(&quot;成绩越界&quot;);
+            this.score = score;
+        }
+        Student(Student other) { this(other.id, other.name, other.score); }
+        @Override public boolean equals(Object obj) {
+            return obj instanceof Student s &amp;&amp; id == s.id;
+        }
+        @Override public int hashCode() { return Integer.hashCode(id); }
+        @Override public String toString() {
+            return id + &quot;, &quot; + name + &quot;, &quot; + score;
+        }
+    }
+    static class Repository&lt;T&gt; {
+        private final Set&lt;T&gt; data = new LinkedHashSet&lt;&gt;();
+        boolean add(T value) { return data.add(Objects.requireNonNull(value)); }
+        List&lt;T&gt; all() { return new ArrayList&lt;&gt;(data); }
+    }
+    static Student parse(String line) {
+        String[] f = line.split(&quot;,&quot;, -1);
+        if (f.length != 3) throw new IllegalArgumentException(&quot;需要三个字段&quot;);
+        return new Student(Integer.parseInt(f[0].strip()), f[1],
+                           Integer.parseInt(f[2].strip()));
+    }
+    public static void main(String[] args) {
+        Repository&lt;Student&gt; repo = new Repository&lt;&gt;();
+        for (String line : new String[]{&quot;1001, 小明, 90&quot;, &quot;1002, 小红, 95&quot;,
+                &quot;1001, 小明, 99&quot;, &quot;1003, 小张, abc&quot;}) {
+            try {
+                if (!repo.add(parse(line))) System.out.println(&quot;重复学号: &quot; + line);
+            } catch (IllegalArgumentException e) {
+                System.out.println(&quot;录入失败: &quot; + line);
+            }
+        }
+        List&lt;Student&gt; snapshot = new ArrayList&lt;&gt;();
+        for (Student s : repo.all()) snapshot.add(new Student(s));
+        snapshot.get(0).setScore(100);
+        StringBuilder report = new StringBuilder(&quot;原始成绩:\n&quot;);
+        for (Student s : repo.all()) report.append(s).append(&#x27;\n&#x27;);
+        System.out.print(report);
+        System.out.println(&quot;快照首项: &quot; + snapshot.get(0));
+    }
+}</code></pre></div>
+<details class="output"><summary>查看实际运行输出</summary><pre><code>重复学号: 1001, 小明, 99
+录入失败: 1003, 小张, abc
+原始成绩:
+1001, 小明, 90
+1002, 小红, 95
+快照首项: 1001, 小明, 100</code></pre></details>
+<p>预期输出：</p>
+<pre><code>重复学号: 1001, 小明, 99
+录入失败: 1003, 小张, abc
+原始成绩:
+1001, 小明, 90
+1002, 小红, 95
+快照首项: 1001, 小明, 100
+</code></pre>
+<p><strong>项目拆解：</strong> 学号 final 且作为相等依据，避免可变成绩破坏哈希定位；String.strip 和 split 完成简单文本解析；非法成绩通过异常传递；Repository&lt;T&gt; 复用对象管理逻辑；LinkedHashSet 保存插入顺序并去重；拷贝构造器建立独立的 Student。<code>all()</code> 仅复制集合容器，其元素引用仍共享，因此快照还需要逐个复制学生。</p>
+<p><strong>扩展练习（不提供现成答案）：</strong> 增加按学号查找功能；让重复学号录入时可选择拒绝或更新；为 Student 增加可变 Address 后修改拷贝构造器；添加一个泛型方法，将只读来源的学生逐个复制到可接收学生的目标列表。用正常输入、重复输入、空姓名、越界分数和非法数字分别验证。</p>
+<h2 id="sec-17">章节自测与面试复盘</h2>
+<p>先尝试脱稿解释，再点开答案。题目根据小林原题重新组织，并增加代码推演和 JDK 21 易错点。</p>
+<details><summary>1. Object 类有哪些常用方法？</summary><p>核心为 equals、hashCode、toString、getClass、clone，以及 wait（三个重载）、notify、notifyAll、历史 finalize，共 11 个签名。并发相关方法后续深入，finalize 已废弃待移除。</p></details><details><summary>2. Object.toString 输出的是对象地址吗？</summary><p>不是。默认格式是类名 + @ + hashCode 的十六进制表示，哈希码不代表物理地址。</p></details><details><summary>3. == 与 equals 的本质区别？</summary><p>基本类型 == 按语言规则比较值；引用 == 比较是否指向同一个对象或同为 null。equals 是可重写方法，默认比较身份，重写后可定义逻辑相等。</p></details><details><summary>4. 为什么重写 equals 必须同时重写 hashCode？</summary><p>相等对象必须拥有相同哈希码。若破坏合同，哈希集合可能在不同候选位置查找，产生去重失败或查找失败。</p></details><details><summary>5. 哈希码相同就相等吗？</summary><p>不一定。哈希码是有限的 int，冲突允许存在。最终仍需按 equals 判断逻辑相等。</p></details><details><summary>6. 为什么 HashMap 的键不宜使用可变身份字段？</summary><p>哈希定位取决于插入时的键状态，修改参与哈希和相等的字段后，后续查找可能到错误位置。</p></details><details><summary>7. 如何安全地比较可能为 null 的两个字符串？</summary><p>使用 Objects.equals(a,b)。若有固定非空字面量，可用 &quot;固定值&quot;.equals(s)。</p></details><details><summary>8. String.length() 是字符数量吗？</summary><p>返回 UTF-16 代码单元数，而非一定等于码点或可见字形数。例如 A 加一个补充平面 emoji 占三个代码单元。</p></details><details><summary>9. substring(1,3) 的下标规则？</summary><p>起点包含，终点不包含。对 &quot;Java&quot; 返回 &quot;av&quot;。</p></details><details><summary>10. String 为什么不可变？</summary><p>类和内部状态的设计保证普通 API 不修改已有 String 内容，final 类禁止继承改变行为。引用重新赋值不等于改变对象。</p></details><details><summary>11. String a=&quot;ab&quot;; String b=&quot;a&quot;+&quot;b&quot;; a==b？</summary><p>true。后者是编译期字符串常量表达式，驻留到同一规范实例。</p></details><details><summary>12. String a=&quot;ab&quot;; String b=new String(&quot;ab&quot;); a==b 和 equals？</summary><p>false、true。new 明确创建不同实例，String.equals 比较内容。</p></details><details><summary>13. StringBuilder 和 StringBuffer 区别？</summary><p>二者可变，Builder 无同步保证，Buffer 的同步方法支持并发访问，但复合操作还需协调。线程局部拼接优先考虑 Builder。</p></details><details><summary>14. new 之外可以如何创建对象？</summary><p>反射 Constructor.newInstance、clone、反序列化；工厂方法封装创建或复用。工厂不保证新建。</p></details><details><summary>15. new 对象什么时候被回收？</summary><p>当符合垃圾回收的可达性等条件时可被回收，但具体执行时间不由程序保证。相互引用的不可达环也能回收。</p></details><details><summary>16. 浅拷贝与引用赋值有什么区别？</summary><p>引用赋值没有创建新的外层对象；浅拷贝创建外层对象并复制字段值，但仍共享引用字段指向的可变子对象。</p></details><details><summary>17. 深拷贝有哪些实现方式？</summary><p>手动复制或拷贝构造器、clone 后递归复制、序列化与反序列化。根据对象图、不可变成员和资源边界选择。</p></details><details><summary>18. Cloneable 定义 clone 方法吗？</summary><p>没有，它是标记接口。clone 来自 Object，默认 protected，常在子类中公开重写。</p></details><details><summary>19. Error 和 Exception 的区别？</summary><p>它们都是 Throwable 的子类。Error 常反映严重问题，通常不作为正常业务异常处理；Exception 表达可由应用处理的异常情况，其中 RuntimeException 为非受检。</p></details><details><summary>20. 受检异常是编译期抛出的吗？</summary><p>不是。编译期检查是否捕获或声明，实际异常仍在程序运行期间产生。</p></details><details><summary>21. 为什么抛出 RuntimeException 不需要 throws？</summary><p>Java 不强制捕获或声明非受检异常；仍可以主动声明它，或捕获并适当处理。</p></details><details><summary>22. try 中 return &quot;a&quot;，finally 中 return &quot;b&quot;，结果？</summary><p>b。finally 的 return 覆盖原来准备返回的值。不要在实际 finally 中 return。</p></details><details><summary>23. finally 一定执行吗？</summary><p>通常在控制流离开 try/catch 时执行，但 JVM 直接退出、进程终止或永远不离开 try 时不保证。</p></details><details><summary>24. try 返回 int n=1，finally 只把 n 改为2，返回值？</summary><p>1。return 表达式先求值，修改局部变量不改变已经准备好的基本类型返回值。</p></details><details><summary>25. try-with-resources 有什么作用？</summary><p>自动按逆序关闭 AutoCloseable 资源，业务异常与关闭异常同时发生时，关闭异常通常以 suppressed exception 保存。</p></details><details><summary>26. throw 和 throws 有何区别？</summary><p>throw 是抛出对象的语句，throws 是方法声明中标注可能传播的异常类型。</p></details><details><summary>27. 泛型的价值是什么？</summary><p>编译期类型约束、减少手工强制转换、复用代码。不能保证原始类型、反射等造成的所有问题都被消除。</p></details><details><summary>28. 泛型擦除后还存在泛型信息吗？</summary><p>普通参数化实例的运行时类不区分类型参数，但声明中的 Signature 等元数据可保留部分信息供反射使用。</p></details><details><summary>29. List&lt;Integer&gt; 能赋给 List&lt;Number&gt; 吗？</summary><p>不能，否则可经 Number 列表加入 Double，破坏 Integer 列表的约束。读取时可用 List&lt;? extends Number&gt;。</p></details><details><summary>30. List&lt;? extends Number&gt; 能添加 Integer 吗？</summary><p>不能（非 null）。实际类型可能是 List&lt;Double&gt; 等未知具体类型；可以按 Number 读取。</p></details><details><summary>31. List&lt;? super Integer&gt; 可以读取为 Integer 吗？</summary><p>不保证，因为实际可能是 List&lt;Object&gt;。安全的静态读取类型是 Object；可以写入 Integer。</p></details><details><summary>32. PECS 表示什么？</summary><p>Producer Extends, Consumer Super；从来源读取 T 用 extends，向目标写入 T 用 super。</p></details><h2 id="sec-18">学习验收清单</h2><div class="checklist" id="checklist"><label><input type="checkbox">能列出 Object 的核心方法并解释默认 equals/toString</label><label><input type="checkbox">能预测引用比较、字符串内容比较和空值比较</label><label><input type="checkbox">能按业务身份同时重写 equals 与 hashCode</label><label><input type="checkbox">熟练使用 String 的常用 API，知道 UTF-16 下标含义</label><label><input type="checkbox">能解释不可变性、字符串驻留及常量拼接</label><label><input type="checkbox">能正确选择 String、StringBuilder、StringBuffer</label><label><input type="checkbox">能区分 new、反射、clone、反序列化、工厂</label><label><input type="checkbox">能画可达性图并区分可回收与实际回收</label><label><input type="checkbox">能解释引用赋值、浅拷贝、深拷贝</label><label><input type="checkbox">能用拷贝构造器和 clone 实现独立副本</label><label><input type="checkbox">能画 Throwable 异常体系并说明受检异常</label><label><input type="checkbox">能预测 try/catch/finally 和 return 的执行顺序</label><label><input type="checkbox">能正确使用 throw、throws 和 try-with-resources</label><label><input type="checkbox">能独立实现泛型类、接口和泛型方法</label><label><input type="checkbox">能解释类型擦除、通配符和 PECS</label><label><input type="checkbox">完成 StudentApp 综合练习并独立测试异常输入</label><div class="check-footer"><span id="check-count"></span><button id="reset-check" type="button">重置进度</button></div></div><p class="source">同一浏览器通常可通过 localStorage 保留进度；若浏览器限制本地文件存储，则仅当前页面有效。</p><h2 id="sec-19">参考资料与边界说明</h2><p><b>主线：</b>小林 coding，《300道+Java面试题（Java基础+集合+并发+JVM+Spring）-小林coding-v2.0.pdf》，第 32–42、47–53 页。<a href="https://www.xiaolincoding.com/interview/">在线目录</a>。本文按已确定的 15 节大纲重组，不是 PDF 原文复刻。</p><p><b>官方参考与版本核对：</b><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html">Object API</a>、<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html">String API</a>、<a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html">JLS 第 4 章（类型、擦除）</a>、<a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html">JLS 第 5 章（转换）</a>。进一步查阅：<a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-11.html">JLS 第 11 章（异常）</a>、<a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.20">JLS 14.20（try）</a>、<a href="https://openjdk.org/jeps/254">JEP 254（Compact Strings）</a>。</p><p><b>明确补充与校正：</b>原资料中引用比较常被简写为地址比较，本教程采用引用身份表述；GC 采用现代 HotSpot 可达性解释，避免把引用计数、finalize 当成必然回收流程；反序列化说明不可序列化父类构造器的例外；泛型区分擦除与声明元数据；finally 并非无条件执行；String 性能和线程安全均按场景解释。反射、IO、并发和 GC 源码细节留到后续章节。所有完整示例均在 OpenJDK 21 下独立编译运行；图为教学概念示意而非真实内存布局。</p><div class="next"><span>下一章 · CHAPTER 04</span><b>Java 进阶机制与新特性</b>反射、注解、函数式接口、Lambda、Stream</div></main><script>document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{const s=b.nextElementSibling.innerText;try{await navigator.clipboard.writeText(s);b.textContent='已复制';}catch(e){const t=document.createElement('textarea');t.value=s;document.body.append(t);t.select();try{document.execCommand('copy');b.textContent='已复制'}catch(e){b.textContent='请手动复制'}t.remove()}setTimeout(()=>b.textContent='复制代码',1600)}));const checks=[...document.querySelectorAll('#checklist input')];let key='java-ch3-progress-v1';function update(){document.getElementById('check-count').textContent=checks.filter(c=>c.checked).length+' / '+checks.length+' 项';try{localStorage.setItem(key,JSON.stringify(checks.map(c=>c.checked)))}catch(e){}}try{const old=JSON.parse(localStorage.getItem(key)||'[]');checks.forEach((c,i)=>c.checked=!!old[i])}catch(e){}checks.forEach(c=>c.addEventListener('change',update));document.getElementById('reset-check').addEventListener('click',()=>{checks.forEach(c=>c.checked=false);update()});update();document.getElementById('print').addEventListener('click',()=>{document.querySelectorAll('details').forEach(d=>d.open=true);window.print()});</script></body></html>
