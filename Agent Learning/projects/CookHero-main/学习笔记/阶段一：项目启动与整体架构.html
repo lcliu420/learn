@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>CookHero 阶段一｜项目启动与整体架构 · Python 基础精讲版</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f4f6f8;color:#202a37;font-family:system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:16px;line-height:1.85}a{color:#1c6296;text-decoration-thickness:1px;text-underline-offset:3px;overflow-wrap:anywhere}a:hover{color:#124269}aside{position:fixed;left:0;top:0;bottom:0;width:250px;overflow:auto;padding:30px 19px;background:#142738;color:#e2e9ef}aside .brand{font-size:22px;font-weight:800;letter-spacing:.03em}aside p{font-size:13px;color:#a9bac9;line-height:1.5}aside a{color:#e3eaf1;display:block;padding:9px 11px;border-radius:6px;text-decoration:none;font-size:14px}aside a:hover{background:#294154;color:white}aside .num{font-size:12px;color:#88b9cc;margin-right:7px}aside button{margin-top:20px;width:100%;background:#263f54;color:white;border:1px solid #688196;padding:9px;border-radius:6px;cursor:pointer}main{max-width:1090px;margin-left:250px;padding:34px 44px 60px}.hero{background:#182e43;color:#fff;border-radius:15px;padding:42px 44px 34px;margin-bottom:25px;position:relative;overflow:hidden}.hero:after{content:"01";position:absolute;font-weight:800;font-size:160px;line-height:1;right:15px;top:12px;color:#fff;opacity:.055;pointer-events:none}.hero h1{font-size:clamp(34px,5vw,59px);letter-spacing:-.03em;line-height:1.22;margin:16px 0 15px}.hero p{font-size:17px;color:#dce7ee;max-width:650px}.eyebrow{font-size:12px;letter-spacing:2px;color:#287b8d;font-weight:750}.hero .eyebrow{color:#9cd1d2}.tags{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}.tags span{padding:3px 10px;border:1px solid #63869a;border-radius:5px;font-size:12px;color:#e5edf4}.meta{color:#bacbd9;font-size:13px;line-height:1.6}section,.intro{background:white;border:1px solid #dfe5eb;border-radius:12px;padding:30px 35px;margin-bottom:23px;scroll-margin-top:20px}h2{font-size:29px;line-height:1.35;color:#17364b;margin:8px 0 13px}h3{font-size:21px;color:#24485f;margin:32px 0 12px;line-height:1.45}h4{font-size:17px;margin:0 0 8px;color:#24485f}p{margin:12px 0}p.lead{color:#596b7b;font-size:17px;margin-bottom:24px}.muted,.source{font-size:13px;color:#627483}.source{margin:5px 0 17px}.note,.warning,.check{padding:14px 17px;margin:18px 0;border-left:4px solid #41849e;background:#eef5f8;border-radius:0 7px 7px 0}.warning{background:#fff7e8;border-color:#bd8a34}.check{background:#f1f5f1;border-color:#59836d}.compare,.two,.three{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin:13px 0}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.compare>div{border:1px solid #dce5e9;padding:17px;border-radius:8px}.compare p{font-size:15px}figure{margin:18px 0}.architecture,.flow{background:#f8fafc;border:1px solid #dae4eb;border-radius:9px;padding:20px}.layer,.node{padding:13px 10px;border:1px solid #c3d4df;background:#fff;border-radius:8px;text-align:center;line-height:1.45}.node{max-width:570px;margin:0 auto}.node b,.layer b{display:block;color:#17364b}.node small,.layer small{display:block;color:#536d80;font-size:13px;margin-top:4px}.top,.blue{background:#e8f1f9;border-color:#9bbcd5}.api{background:#e8f3f3;border-color:#a5c6c8}.green{background:#edf4ed;border-color:#afc5b0}.inner{background:#fff;padding:9px;border-radius:5px;border:1px solid #c8d6df;margin:8px 0 0;font-size:14px}.arrow{text-align:center;color:#47788e;font-size:16px;line-height:1.4;margin:6px 0}.flow>.arrow{font-size:20px}figcaption{color:#647686;font-size:13px;margin:12px 0 0;text-align:center}.code{margin:14px 0;border:1px solid #253747;border-radius:8px;overflow:hidden;background:#142432;color:#e4edf5}.codebar{background:#263b4b;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:7px 12px;color:#bfcfda;font-size:12px;line-height:1.4}.codebar span:first-child{flex:1}.codebar button{color:#dce9f0;border:1px solid #658092;border-radius:5px;background:transparent;padding:3px 8px;cursor:pointer;white-space:nowrap}pre{margin:0;padding:15px 16px;overflow:auto;line-height:1.58;tab-size:4;font-size:13px}code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}p code,td code,li code,.meta code{background:#eaf0f4;color:#183e56;padding:1px 4px;border-radius:4px;font-size:.88em;overflow-wrap:anywhere}.meta code{background:#29485e;color:#e8f0f6}table{width:100%;border-collapse:collapse;margin:15px 0;font-size:14px;line-height:1.65;table-layout:auto}th,td{border:1px solid #d9e2e8;padding:10px 11px;vertical-align:top;overflow-wrap:anywhere}th{background:#eaf1f5;color:#183a4e;text-align:left;font-weight:650}tr:nth-child(even) td{background:#fbfcfd}ol{padding-left:25px}li{margin:7px 0}details{border:1px solid #dce5ea;padding:12px 15px;border-radius:7px;margin:9px 0}summary{cursor:pointer;font-weight:600;color:#23475e}details p{font-size:15px}.checklist label{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid #e7ecf0;cursor:pointer}.checklist input{accent-color:#327d7a;margin-top:7px;width:17px;height:17px;flex-shrink:0}.checklist input:checked+span{text-decoration:line-through;color:#657781}.progress{height:9px;background:#e3eaf0;border-radius:10px;margin-top:18px;overflow:hidden}.progress div{height:100%;width:0;background:#327d7a;transition:width .2s}footer{font-size:13px;color:#627483;text-align:center;padding:10px}@media(max-width:850px){aside{position:static;width:auto;padding:15px 20px}aside nav{display:grid;grid-template-columns:1fr 1fr}aside button{width:auto;margin-top:10px}main{margin:0;padding:15px}section,.intro{padding:20px}.hero{padding:25px}.three{grid-template-columns:1fr 1fr 1fr}table{font-size:13px}th,td{padding:8px}}@media(max-width:520px){.two,.compare,.three{grid-template-columns:1fr}h2{font-size:24px}h3{font-size:19px}section,.intro{padding:15px}.architecture,.flow{padding:10px}pre{font-size:12px}aside nav a{font-size:12px}}@media print{body{background:white;font-size:11pt}aside{display:none}main{margin:0;padding:0;max-width:none}section,.intro{border:0;padding:0;break-before:page}.hero{background:white;color:#142738;padding:0;border-radius:0}.hero p,.hero .eyebrow,.hero .meta,.hero .tags span{color:#142738}.hero:after{display:none}.code{background:white;color:black;border:1px solid #ccc;break-inside:avoid}.codebar{background:#eee;color:#333}.codebar button{display:none}pre{white-space:pre-wrap;overflow-wrap:anywhere}figure,table,.note,.check{break-inside:avoid}h2,h3{break-after:avoid}a{color:#233c50}details{break-inside:avoid}}
+/* v2 reading experience */
+:root{--toc-width:250px} aside{width:var(--toc-width);z-index:20;transition:transform .22s ease,visibility .22s} main{transition:margin-left .22s ease;max-width:1220px} .toc-toggle{position:fixed;z-index:30;left:calc(var(--toc-width) - 14px);top:18px;display:flex;align-items:center;justify-content:center;width:34px;height:34px;background:#fff;border:1px solid #a8bcc9;border-radius:50%;color:#17364b;box-shadow:0 2px 8px #14273822;cursor:pointer;transition:left .22s ease;font-size:20px;line-height:1}.toc-toggle:focus-visible{outline:3px solid #2c819b;outline-offset:3px}body.toc-closed aside{transform:translateX(-100%);visibility:hidden;pointer-events:none}body.toc-closed main{margin-left:auto;margin-right:auto;padding-left:54px;padding-right:54px}body.toc-closed .toc-toggle{left:12px}.toc-toggle .show{display:none}body.toc-closed .toc-toggle .hide{display:none}body.toc-closed .toc-toggle .show{display:inline}.beginner{border-top:1px solid #dbe5ec;margin:29px 0 12px;padding-top:20px}.beginner h3{margin:5px 0 12px}.beginner .kicker{font-size:12px;letter-spacing:.12em;font-weight:700;color:#287b8d}.steps{counter-reset:step;list-style:none;padding:0}.steps li{position:relative;padding:7px 0 8px 40px;border-bottom:1px solid #e7ecf0}.steps li:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:8px;width:27px;height:27px;border-radius:50%;background:#e7f1f7;color:#215b77;font-weight:700;text-align:center;line-height:27px}.diagram-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.diagram-grid .layer{min-height:95px;display:flex;flex-direction:column;justify-content:center}.diagram-grid .layer b{overflow-wrap:anywhere}.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:stretch}.lanes>div{border:1px solid #d3e0e8;border-radius:5px;padding:10px;overflow-wrap:anywhere;font-size:14px}.lanes .head{background:#25465b;color:white;font-weight:bold;text-align:center}.lanes .empty{background:#edf2f5;color:#71818c}.lanes .active{background:#e7f3f3}.obj{background:#fff;border:1px solid #b6cbd8;border-radius:7px;padding:12px;margin:8px 0;overflow-wrap:anywhere}.obj b{color:#1c566e}.obj .obj{margin:7px 0 0 12px;background:#f0f5f8}.filemap td:first-child{font-weight:600;color:#24485f}.filemap td:nth-child(2){font-family:Consolas,monospace;font-size:13px}.beginner table td{font-size:14px}.rev{display:inline-block;border:1px solid #8bbdc7;color:#d8f2f2;padding:3px 10px;border-radius:5px;font-size:12px}.beginner pre{white-space:pre;line-height:1.65}.diagram-grid,.lanes{margin:12px 0}
+@media(max-width:850px){aside{position:fixed;width:min(280px,80vw);padding:27px 19px;overflow:auto}aside nav{display:block}aside button{width:100%}main,body.toc-closed main{margin:0;padding:58px 15px 30px;max-width:none}.toc-toggle{left:calc(min(280px,80vw) - 14px);top:12px}body.toc-closed .toc-toggle{left:12px}body:not(.toc-closed) .toc-scrim{display:block}.toc-scrim{position:fixed;inset:0;background:#14273866;z-index:19;display:none}.diagram-grid{grid-template-columns:1fr}.lanes{grid-template-columns:repeat(3,minmax(0,1fr))}.lanes>div{padding:6px;font-size:12px}}@media(min-width:851px){.toc-scrim{display:none!important}}@media(prefers-reduced-motion:reduce){aside,main,.toc-toggle{transition:none}}@media print{.toc-toggle,.toc-scrim{display:none!important}body.toc-closed main,main{margin:0!important;padding:0!important;max-width:none}.beginner{break-inside:auto}.diagram-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head><body><button aria-controls="toc-panel" aria-expanded="true" aria-label="收起目录" class="toc-toggle" id="toc-toggle" title="收起目录" type="button"><span aria-hidden="true" class="hide">‹</span><span aria-hidden="true" class="show">›</span></button><div aria-hidden="true" class="toc-scrim" id="toc-scrim"></div><aside id="toc-panel"><div class="brand">CookHero · 01</div><p>源码学习手册<br/>项目启动与整体架构</p><nav><a href="#s1"><span class="num">01</span>业务与整体架构</a><a href="#s2"><span class="num">02</span>项目目录与阅读顺序</a><a href="#s3"><span class="num">03</span>配置加载机制</a><a href="#s4"><span class="num">04</span>FastAPI 与 lifespan</a><a href="#s5"><span class="num">05</span>Agent 初始化</a><a href="#s6"><span class="num">06</span>AgentHub 注册系统</a><a href="#s7"><span class="num">07</span>本地部署与排错</a><a href="#s8"><span class="num">08</span>阶段复盘与验收</a></nav><button onclick="window.print()">打印 / 保存为 PDF</button></aside><main><header class="hero"><div class="eyebrow">COOKHERO / SOURCE CODE STUDY / 01</div><h1>项目启动与<br/>整体架构</h1><p>从 React 请求到 FastAPI 服务启动，再到配置加载、AgentHub 与工具注册。</p><div class="tags"><span>源码精读</span><span>Python · FastAPI</span><span>Agent 开发实习准备</span><span>V2 · Python 基础精讲</span></div><div class="meta">第一阶段 / 共八阶段 · 对照 main 分支源码 · 2026-12-09<br/>参考仓库快照 <code>ca2f79a</code> · HTML 离线教程</div></header>
+<div class="intro"><h2>阅读指南</h2><p>本阶段的目标不是立即读懂 ReAct 的每一行，也不是一次掌握所有数据库，而是建立一个清晰的启动模型：<strong>谁读取配置、谁启动服务、谁创建注册中心、谁处理第一次用户请求。</strong> 建议先浏览架构图，再打开对应源码，最后实际启动或完成最小实验。</p><p>文中标注「源码摘录」的代码取自读取到的 GitHub 文件（可能省略无关行）；「教学示例」为解释原理而写；「建议修改」不是作者原代码。源码链接固定到参考快照，若该链接后续不可访问，可在 <a href="https://github.com/Decade-qiu/CookHero">仓库 main 分支</a> 查找同路径。本文为静态源码分析，未运行完整项目或验证外部 API 密钥；特别是当前配置导入与数据初始化存在需要核实的阻塞点，详见第 7 章。</p><div class="note"><b>学习重点：</b>阶段一只要求理解注册和启动的职责分工；Function Calling、工具执行器、ReAct、RAG 检索算法等细节将在后续阶段深入。</div><div class="note"><b>V2 阅读方式：</b>侧栏左上方的箭头可收起或展开目录（Esc 也可收起）；手机默认收起。每章新增「基础精讲」：先解释 Python 写法，再对照真实代码，最后用数据或请求的流向把文件串起来。原有章节、练习、源码链接与进度清单保留。</div></div>
+<section id="s1"><div class="eyebrow">CHAPTER 01 / 阶段一</div><h2>理解项目业务与整体架构</h2><p class="lead">先建立对系统的全局认识：CookHero 为什么需要 Agent，又为什么不只有 Agent？</p>
+<h3>1.1 从一个业务需求出发</h3><p>假设用户说：“我想减脂，帮我制定一周饮食计划并保存。” 大模型可以写出文字计划，但如果希望把计划真正保存到账号中，就需要后端代码执行实际的数据库操作。CookHero 将这类操作封装成工具，由 Agent 根据可用工具和上下文决定是否调用。</p><div class="compare"><div><h4>普通问答</h4><p>用户提问 → 模型生成文字 → 页面展示。</p><p>模型的回答并不会自动改变业务数据库。</p></div><div><h4>Agent 应用</h4><p>用户提问 → 模型选择工具 → 后端执行 → 将结果返回模型 → 最终回答。</p><p>可以读写饮食计划、调用搜索或知识库。是否调用、是否执行成功取决于具体请求和工具结果。</p></div></div>
+<h3>1.2 系统架构图</h3><figure class="architecture"><div class="layer top"><b>React + TypeScript + Vite</b><small>聊天页面 · 工具选择 · 饮食管理</small></div><div class="arrow">↓ HTTP 请求 / ↑ SSE 事件</div><div class="layer api"><b>FastAPI · app/main.py</b><small>路由注册 · JWT · 安全检查 · 限流</small></div><div class="arrow">↓ 按 URL 路由分派</div><div class="two"><div class="layer blue"><b>AgentService</b><small>app/agent/service.py</small><div class="arrow">↓</div><div class="inner"><b>BaseAgent + LLMInvoker</b><small>上下文与模型调用；ReAct 循环</small></div><div class="arrow">↓</div><div class="inner"><b>AgentHub / ToolExecutor</b><small>本地工具 · MCP · 子代理</small></div></div><div class="layer green"><b>ConversationService</b><small>app/services/conversation_service.py</small><div class="arrow">↓</div><div class="inner"><b>意图识别 / 查询改写</b><small>按预定义业务流程编排</small></div><div class="arrow">↓</div><div class="inner"><b>RAGService / LLM</b><small>检索上下文并生成回答</small></div></div></div><div class="arrow">↓ 业务依赖 / 数据访问</div><div class="two"><div class="layer"><b>PostgreSQL · Redis</b><small>持久化 / 缓存与限流</small></div><div class="layer"><b>Milvus · MinIO · etcd</b><small>向量检索及其基础设施</small></div></div><figcaption>图 1 · 逻辑架构。箭头表示主要依赖方向，并非每一次请求都经过所有模块。</figcaption></figure>
+<p>还有普通的认证、个人资料、饮食 CRUD 接口等，它们不一定经过 Agent。不要把后端所有 API 都理解为模型调用。</p>
+<div class="beginner"><div class="kicker">PYTHON 基础精讲 · 代码与架构补充</div><h3 id="s1-deep-1">1.2A 先认识一台电脑上运行的各个程序</h3><p>你可以把 CookHero 想象成多个程序合作，而不是一个巨大的 Python 文件。浏览器中的 React 负责界面，Python 后端负责业务，数据库负责保存和检索数据。LLM 通常是远程服务，不是由 FastAPI 自己训练或运行出来的。</p>
+<figure class="architecture"><div class="diagram-grid"><div class="layer top"><b>浏览器（React）</b><small>用户输入、显示回答<br/>localhost:5173 提供开发页面</small></div><div class="layer api"><b>Python 后端</b><small>Uvicorn + FastAPI<br/>localhost:8000</small></div><div class="layer green"><b>模型供应商</b><small>通过 HTTPS API<br/>处理 messages 和 tools</small></div></div><div class="arrow">浏览器 ← HTTP / SSE → 后端 ← HTTPS → LLM</div><div class="arrow">后端 ↓ 数据库连接</div><div class="diagram-grid"><div class="layer"><b>PostgreSQL :5432</b><small>用户、会话、饮食记录</small></div><div class="layer"><b>Redis :6379</b><small>缓存、登录计数、限流</small></div><div class="layer"><b>Milvus :19530</b><small>Embedding 向量检索<br/>依赖 MinIO 与 etcd</small></div></div><figcaption>补图 A · 运行进程与网络边界。前端不直接连接数据库；后端才拥有模型密钥和业务访问权限。</figcaption></figure>
+<p>比如你在 React 页面点击发送，浏览器不是直接调用 Python 函数，而是发送一个 HTTP 请求。后端收到 JSON 后将它转为 Python 对象，再执行相应的函数；函数的处理结果通过 HTTP 或 SSE 回到前端。</p><table class="filemap"><thead><tr><th>组件</th><th>接收什么</th><th>返回什么</th></tr></thead><tbody><tr><td>前端</td><td>键盘输入 / SSE 事件</td><td>HTTP 请求 / 更新后的页面</td></tr><tr><td>FastAPI</td><td>HTTP 请求</td><td>路由函数结果、HTTP 响应</td></tr><tr><td>AgentService</td><td>用户 ID、文本、会话 ID</td><td>文本、工具事件、会话信息</td></tr><tr><td>LLM</td><td>messages、工具描述</td><td>文本或工具调用请求</td></tr><tr><td>Tool</td><td>工具名称和参数</td><td>实际执行结果</td></tr><tr><td>数据库</td><td>查询或写入命令</td><td>记录、向量匹配结果等</td></tr></tbody></table><div class="note"><b>关键区别：</b>大模型返回“请调用 calculator，参数为 2+3”并不等于它真的执行了 Python。实际执行由后端找到工具对象后完成。这是 Agent 的关键边界。</div></div><h3>1.3 两套对话模式为什么同时存在？</h3><table><thead><tr><th>维度</th><th>Conversation</th><th>Agent</th></tr></thead><tbody><tr><td>入口</td><td>conversation.py 路由</td><td>agent.py 路由</td></tr><tr><td>调度方式</td><td>业务代码确定意图识别、检索、生成等步骤</td><td>模型通过工具调用动态选择下一步</td></tr><tr><td>知识库</td><td>业务流程决定是否检索</td><td>知识库可作为 tool 暴露给模型</td></tr><tr><td>会话</td><td>Conversation / Message</td><td>AgentSession / AgentMessage</td></tr><tr><td>使用场景</td><td>适合相对稳定的问答流程</td><td>适合需要多步工具组合的任务</td></tr></tbody></table><p>两者共享部分 RAG、LLM 和基础设施模块，但会话系统独立。Workflow 与 Agent 的区别不是“有没有模型”，而是下一步由预先定义的流程控制，还是由模型参与动态决策。</p>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/agent/__init__.py" rel="noopener" target="_blank">app/agent/__init__.py</a> · 文件头明确说明 Agent 与 ConversationService 分离。</p>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/services/conversation_service.py" rel="noopener" target="_blank">app/services/conversation_service.py</a></p>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/agent/tools/common/knowledge_base_search.py" rel="noopener" target="_blank">app/agent/tools/common/knowledge_base_search.py</a></p>
+<div class="check"><b>自测：</b>为什么“生成饮食计划”与“保存饮食计划”是两个不同动作？试着用模型、工具、数据库三个角色解释。</div>
+<div class="beginner"><div class="kicker">PYTHON 基础精讲 · 代码与架构补充</div><h3 id="s1-deep-2">1.4A 一个业务请求中的角色接力</h3><p>下面用两个可能的场景分开说明。它们是教学化的执行示例，不表示每次实际调用都按同样顺序发生。</p>
+<figure class="flow"><div class="lanes"><div class="head">前端</div><div class="head">后端（Agent）</div><div class="head">LLM / 工具</div><div class="active">发送：“计算 125×36” →</div><div>构建消息和工具描述 →</div><div>模型返回 calculator 调用</div><div class="empty">等待或显示工具事件</div><div class="active">ToolExecutor 找工具并执行 →</div><div>Python 工具返回 4500</div><div class="empty">等待</div><div>把工具结果追加到 messages →</div><div class="active">模型生成最终文本</div><div class="active">← 显示 4500</div><div>← SSE 文本 / 持久化</div><div class="empty">本轮完成</div></div><figcaption>补图 B · Agent 模式时序（简化）。工具结果再次作为模型输入。</figcaption></figure>
+<figure class="flow"><div class="node blue"><b>用户：番茄炒蛋怎么做？</b><small>Conversation 入口</small></div><div class="arrow">↓</div><div class="two"><div class="layer"><b>意图识别</b><small>代码调用模型判断需求</small></div><div class="layer"><b>查询改写</b><small>按代码中的分支触发</small></div></div><div class="arrow">↓</div><div class="node api"><b>检索与组织上下文（按条件）</b><small>RAGService、上下文处理</small></div><div class="arrow">↓</div><div class="node green"><b>生成答案并保存会话</b><small>由预定义流程组织调用</small></div><figcaption>补图 C · Conversation 模式是代码编排的流程，可包含条件分支与 LLM 决策，并不是所有请求一律执行所有步骤。</figcaption></figure></div></section>
+<section id="s2"><div class="eyebrow">CHAPTER 02 / 阶段一</div><h2>目录结构与源码阅读顺序</h2><p class="lead">按调用关系阅读，而不是按文件名顺序把整个仓库读一遍。</p>
+<div class="code"><div class="codebar"><span>源码目录 · 精简</span><span>目录树</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>CookHero/
+├── app/
+│   ├── main.py              # 应用入口、lifespan、路由、中间件
+│   ├── config/              # YAML + 环境变量 -&gt; Settings
+│   ├── api/v1/endpoints/    # HTTP API，参数验证、响应
+│   ├── agent/
+│   │   ├── __init__.py      # 初始化和注册
+│   │   ├── registry/hub.py  # AgentHub 注册中心
+│   │   ├── agents/         # BaseAgent / DefaultAgent
+│   │   ├── tools/          # 本地工具、MCP、Provider
+│   │   ├── subagents/      # 子代理
+│   │   ├── service.py      # Agent 对话业务编排
+│   │   ├── context.py      # 上下文构建、压缩
+│   │   └── database/       # Agent 会话持久化
+│   ├── llm/                 # 模型统一调用
+│   ├── rag/                 # 检索、Embedding、缓存、重排
+│   ├── conversation/        # 传统对话编排
+│   ├── services/            # 业务服务层
+│   ├── database/            # SQLAlchemy 与数据访问
+│   ├── diet/                # 饮食业务与其工具
+│   ├── security/            # 认证、限流、提示词安全
+│   └── vision/              # 多模态
+├── frontend/                # React / TypeScript / Vite
+├── deployments/             # Compose、PostgreSQL SQL 初始化脚本
+├── scripts/                 # 菜谱同步和解析代码
+├── docs/                    # 文档
+├── tests/                   # 测试
+├── config.yml               # 公开配置
+├── .env.example             # 环境变量模板
+└── requirements.txt         # Python 依赖</code></pre></div>
+<div class="beginner"><div class="kicker">PYTHON 基础精讲 · 代码与架构补充</div><h3 id="s2-deep-1">2.0A Python 项目中的文件、包、模块和 import</h3><p>一个 <code>.py</code> 文件通常对应一个 Python 模块。包含 <code>__init__.py</code> 的目录通常是包。包是一种组织模块的方式。路径里的斜杠变成 import 中的点，例如 <code>app/config/config.py</code> 对应 <code>app.config.config</code>。</p><div class="code"><div class="codebar"><span>教学示例 · 两个文件（放在同一个目录）</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code># helper.py
+print("helper 模块被加载")
+
+def add(a, b):
+    return a + b
+
+# main.py（这里是另一个文件）
+from helper import add
+print(add(2, 3))</code></pre></div><p>运行 <code>python main.py</code> 时，会先导入 helper 模块，执行其顶层 print，随后将 add 函数绑定到 main 中，最后才调用 add(2, 3)。定义函数本身不会执行函数体。注意，这段代码要分别保存为两个文件。</p><figure class="flow"><div class="node blue"><b>main.py：from helper import add</b><small>解释器查找 helper.py</small></div><div class="arrow">↓</div><div class="node api"><b>执行 helper.py 顶层代码</b><small>print 运行，def 创建函数对象</small></div><div class="arrow">↓</div><div class="node"><b>回到 main.py</b><small>将 add 名字绑定到函数对象</small></div><div class="arrow">↓</div><div class="node green"><b>add(2, 3)</b><small>调用函数体，return 5</small></div><figcaption>补图 D · Python import 的典型执行顺序（首次导入、无循环依赖时）</figcaption></figure><p>CookHero 的 <code>app/config/__init__.py</code> 重新导出了 settings，因此其他模块可以直接写 <code>from app.config import settings</code>，而不必知道 settings 实际在 <code>config.py</code> 里定义。首次导入时依赖模块可能一起执行；同一进程一般通过 <code>sys.modules</code> 缓存复用模块。</p></div><h3>2.1 按职责拆分的四层</h3><table><tr><th>层</th><th>职责</th><th>例子</th></tr><tr><td>API</td><td>HTTP 协议、请求校验、认证、响应格式</td><td>api/v1/endpoints/agent.py</td></tr><tr><td>Service</td><td>协调业务对象、上下文、模型和持久化</td><td>agent/service.py</td></tr><tr><td>Core / Domain</td><td>Agent 执行、工具、RAG、饮食规则等</td><td>agents/base.py、rag/、diet/</td></tr><tr><td>Repository / Infrastructure</td><td>数据查询、连接、存储和外部接口</td><td>agent/database/repository.py、database/session.py</td></tr></table><p>这是便于学习的分层理解，而非仓库强制执行的严格架构规范。API 不应该塞满 ReAct 代码；Agent 核心也不应该依赖 React 页面组件。分层能使模块更容易复用和测试。</p><div class="beginner"><div class="kicker">PYTHON 基础精讲 · 代码与架构补充</div><h3 id="s2-deep-2">2.1A 以请求为线索分辨文件职责</h3><table class="filemap"><thead><tr><th>文件</th><th>关键符号</th><th>输入 → 输出 / 为什么独立</th></tr></thead><tbody><tr><td>app/main.py</td><td>app / lifespan</td><td>应用设置 → FastAPI 对象；负责组装，不负责计算饮食</td></tr><tr><td>app/api/v1/endpoints/agent.py</td><td>agent_chat</td><td>HTTP 请求 → 调用服务；处理请求格式、身份、响应</td></tr><tr><td>app/agent/service.py</td><td>AgentService.chat</td><td>业务参数 → Agent 事件；编排会话、上下文、模型和保存</td></tr><tr><td>app/agent/context.py</td><td>AgentContextBuilder</td><td>当前消息、用户信息、历史 → AgentContext</td></tr><tr><td>app/agent/agents/base.py</td><td>BaseAgent</td><td>AgentContext、Invoker → 执行循环；决定何时再次调用模型</td></tr><tr><td>app/llm/provider.py</td><td>LLMInvoker</td><td>messages / tools → 模型响应</td></tr><tr><td>app/agent/registry/hub.py</td><td>AgentHub</td><td>名称 / 配置 → Agent 实例、工具 Schema 或执行器</td></tr><tr><td>app/agent/tools/base.py</td><td>ToolExecutor</td><td>工具名 + 参数 → 工具执行结果</td></tr><tr><td>app/agent/database/repository.py</td><td>AgentRepository</td><td>会话/消息数据 → 数据库 CRUD</td></tr><tr><td>app/diet/tools/</td><td>Diet*Tool</td><td>模型传入的任务参数 → 具体饮食业务操作</td></tr></tbody></table><p>为什么 API、Service、Repository 三层要拆开？如果换成命令行客户端，AgentService 可以继续复用；如果修改数据库实现，API 的 HTTP 协议不必一起变动。这叫职责分离。它不是规定每个项目必须有这么多目录，而是大型项目中常见的组织方式。</p></div><h3>2.2 本阶段源码路径</h3><ol><li><a href="https://github.com/Decade-qiu/CookHero/blob/main/README.md">README.md</a>：项目用途、依赖、启动方法（可能有历史遗留内容）。</li><li><a href="https://github.com/Decade-qiu/CookHero/blob/main/docs/PROJECT_STRUCTURE.md">docs/PROJECT_STRUCTURE.md</a>：文件索引。</li><li><code>app/config/config_loader.py</code> → <code>app/config/config.py</code> → <code>app/config/__init__.py</code>：配置链路。</li><li><code>app/main.py</code>：应用实例、生命周期、HTTP 中间件。</li><li><code>app/agent/__init__.py</code> → <code>registry/hub.py</code> → <code>tools/providers/local.py</code>：注册链路。</li><li><code>deployments/docker-compose.yml</code>、<code>frontend/vite.config.ts</code>：部署与前后端连接。</li></ol><div class="note">暂时不必细读所有业务类。看到一个没掌握的模块，先记录它的输入、输出及职责；后面的阶段会回头分析其内部实现。</div>
+</section>
+<section id="s3"><div class="eyebrow">CHAPTER 03 / 阶段一</div><h2>配置加载：config.yml、.env 与 Settings</h2><p class="lead">理解项目如何将磁盘上的配置文件变成可以在 Python 中直接访问的对象。</p>
+<h3>3.1 为什么分开两个配置文件？</h3><div class="compare"><div><h4>config.yml</h4><p>模型名、API 地址、检索参数、数据库主机端口、功能开关等可公开的结构化参数。</p><p>使用 YAML 的原因是配置层级清晰，便于修改和版本管理。</p></div><div><h4>.env</h4><p>API Key、JWT 密钥、数据库密码等环境变量。通常不提交到 Git。</p><p>.env.example 是示例模板，不应该填入真实密钥后提交。</p></div></div><p>以下是从实际 YAML 中挑选的配置字段；fast 和 normal 分别配置不同模型供应商，密钥也必须对应供应商。模型清单、可用性与调用权限需由你自己的账户确认。</p>
+<div class="code"><div class="codebar"><span>源码摘录 · config.yml（选取字段）</span><span>YAML</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>llm:
+  fast:
+    model_names:
+      - "XiaomiMiMo/MiMo-V2-Flash"
+      - "Qwen/Qwen3-235B-A22B-Instruct-2507"
+      - "Qwen/Qwen3-VL-235B-A22B-Instruct"
+    base_url: "https://api-inference.modelscope.cn/v1"
+    temperature: 1
+    max_tokens: 131072
+  normal:
+    model_names:
+      - "Qwen/Qwen3-VL-30B-A3B-Instruct"
+      - "deepseek-ai/DeepSeek-V3.2"
+    base_url: "https://api.siliconflow.cn/v1"
+    temperature: 1
+    max_tokens: 131072
+retrieval:
+  top_k: 9
+  score_threshold: 0.2
+  ranker_type: "weighted"
+  ranker_weights: [0.8, 0.2]</code></pre></div>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/config.yml" rel="noopener" target="_blank">config.yml</a></p>
+<p><code>base_url</code> 是模型服务的 API 基础地址，<code>model_names</code> 是模型标识列表，<code>temperature</code> 控制采样随机性，<code>max_tokens</code> 是传给模型调用的配置值，不应直接等同于模型实际支持的上下文长度。<code>top_k</code> 是检索候选数量参数，后续第七阶段展开。</p><h3>3.2 配置加载图</h3>
+<figure class="flow"><div class="node"><b>config.yml + .env + 系统环境变量</b><small>普通参数 / 敏感参数</small></div><div class="arrow">↓</div><div class="node"><b>config_loader.py</b><small>load_dotenv()；yaml.safe_load()；os.getenv()</small></div><div class="arrow">↓</div><div class="node"><b>各模块 Pydantic 模型</b><small>LLMConfig / DatabaseConfig / RAGConfig 等</small></div><div class="arrow">↓</div><div class="node"><b>config.py：Settings</b><small>类字段初始化；settings = Settings()</small></div><div class="arrow">↓</div><div class="node"><b>app/config/__init__.py</b><small>对外重新导出 settings</small></div><div class="arrow">↓</div><div class="node"><b>from app.config import settings</b><small>main.py / Agent / RAG / 数据库等模块</small></div></figure>
+<figcaption>图 2 · 配置链路。注意 loader 读取 YAML 不只一次；各 load_* 函数分别调用 _load_config_data()。</figcaption><h3>3.3 第一段源码：读取环境变量和 YAML</h3>
+<div class="code"><div class="codebar"><span>源码摘录 · config_loader.py</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>load_dotenv()
+
+
+def _load_config_data() -&gt; Dict[str, Any]:
+    """Load raw YAML config as a dict."""
+    config_path = Path("config.yml")
+    if not config_path.exists():
+        raise FileNotFoundError("config.yml not found in the project root.")
+
+    with open(config_path, "r", encoding="utf-8") as f:
+        return yaml.safe_load(f) or {}</code></pre></div>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/config/config_loader.py" rel="noopener" target="_blank">app/config/config_loader.py</a></p>
+<table><tr><th>代码</th><th>含义</th></tr><tr><td><code>load_dotenv()</code></td><td>模块导入时将 .env 变量加载到进程环境中。默认不会覆盖已存在的同名环境变量。</td></tr><tr><td><code>Path("config.yml")</code></td><td>相对当前工作目录，而不是相对 config_loader.py。这就是推荐在仓库根目录启动 Uvicorn 的原因。</td></tr><tr><td><code>with open(...)</code></td><td>上下文管理器确保文件退出作用域时被关闭。</td></tr><tr><td><code>yaml.safe_load(f)</code></td><td>解析 YAML 为 Python 字典，避免使用可构造任意 Python 对象的不安全加载方式。</td></tr><tr><td><code>or {}</code></td><td>空文件可能解析为 None，于是使用空字典。</td></tr></table><div class="beginner"><div class="kicker">PYTHON 基础精讲 · 代码与架构补充</div><h3 id="s3-deep-1">3.3A 字典、环境变量与文件操作：逐句理解 loader</h3><p>YAML 是文本，Python 不能直接用点号访问文本中的层级。<code>yaml.safe_load(f)</code> 将内容解析成 Python 字典、列表等数据；<code>os.getenv()</code> 从当前进程的环境变量里找字符串。</p><div class="code"><div class="codebar"><span>教学示例 · 先熟悉字典，不需要安装依赖</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>data = {"llm": {"fast": {"temperature": 1}}}
+llm_root = data.get("llm", {})
+fast = dict(llm_root.get("fast", {}))
+fast["api_key"] = "DEMO_KEY"  # 仅演示，不是真实密钥
+print(fast)
+print(data)
+# {'temperature': 1, 'api_key': 'DEMO_KEY'}
+# {'llm': {'fast': {'temperature': 1}}}</code></pre></div><table class="filemap"><thead><tr><th>写法</th><th>基础含义</th><th>对应作用</th></tr></thead><tbody><tr><td>Path("config.yml")</td><td>构造路径对象</td><td>相对于当前工作目录找文件</td></tr><tr><td>if not config_path.exists():</td><td>布尔判断</td><td>文件不存在就抛异常</td></tr><tr><td>with open(...) as f:</td><td>上下文管理器</td><td>进入时打开文件，退出时关闭</td></tr><tr><td>yaml.safe_load(f) or {}</td><td>如果结果为假值则用空字典</td><td>空 YAML 返回 None 时避免后续错误</td></tr><tr><td>os.getenv("LLM_API_KEY")</td><td>读取环境变量（缺失返回 None）</td><td>不在源码硬编码真实密钥</td></tr><tr><td>dict(llm_root)</td><td>浅拷贝字典</td><td>复制当前层，嵌套对象仍可能共享</td></tr><tr><td>if normal_api_key:</td><td>字符串非空才进入分支</td><td>不拿缺失的环境变量覆盖 YAML</td></tr></tbody></table><div class="note"><b>为什么启动必须在根目录？</b>源码使用相对路径 <code>Path("config.yml")</code>，不是自动定位 config_loader.py 所在位置。你在 deployments 目录运行 Python 时，路径可能指向错误位置。</div></div><h3>3.4 第二段源码：将 API Key 注入模型配置</h3>
+<div class="code"><div class="codebar"><span>源码摘录 · 省略注释和 docstring</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>def load_llm_config() -&gt; LLMConfig:
+    config_data = _load_config_data()
+    llm_root = config_data.get("llm", {}) or {}
+    llm_data = dict(llm_root)
+
+    normal_api_key = os.getenv("LLM_API_KEY")
+    fast_api_key = os.getenv("FAST_LLM_API_KEY") or os.getenv("LLM_FAST_API_KEY")
+    vision_api_key = os.getenv("VISION_API_KEY") or os.getenv("LLM_API_KEY")
+
+    normal_data = dict(llm_data.get("normal", {}) or {})
+    fast_data = dict(llm_data.get("fast", {}) or {})
+    vision_data = dict(llm_data.get("vision", {}) or {})
+
+    if normal_api_key:
+        normal_data["api_key"] = normal_api_key
+    if fast_api_key:
+        fast_data["api_key"] = fast_api_key
+    if vision_api_key:
+        vision_data["api_key"] = vision_api_key
+
+    llm_data["normal"] = normal_data
+    llm_data["fast"] = fast_data
+    llm_data["vision"] = vision_data
+    return LLMConfig.model_validate(llm_data)</code></pre></div>
+<p>例如，YAML 的 <code>llm.fast.base_url</code> 与环境变量 <code>FAST_LLM_API_KEY</code> 会组合进入 fast 配置对象。<code>dict()</code> 复制字典，避免直接修改原始层级字典；<code>.get("llm", {})</code> 在没有 llm 键时使用空字典。Pydantic 的 <code>model_validate()</code> 将字典验证并转换为类型化对象，未提供的字段可采用模型默认值。</p><div class="warning"><b>阅读源码发现：</b>注释和 .env.example 声称 fast key 会回退到 LLM_API_KEY，但这段实际代码只读取 FAST_LLM_API_KEY 或 LLM_FAST_API_KEY，没有在 loader 中实现该回退；LLMConfig 的 fast 字段默认 api_key 为 None。因此建议分别明确设置正确的 fast / normal key，不依赖文档中的回退。vision key 则在此处确实回退到 LLM_API_KEY，但不同 API 地址时不保证可用。</div><h3>3.5 Pydantic 模型和 Settings</h3>
+<div class="code"><div class="codebar"><span>源码摘录 · llm_config.py（省略方法）</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>class LLMConfig(BaseModel):
+    fast: FastLLMConfig = Field(default_factory=FastLLMConfig)
+    normal: NormalLLMConfig = Field(default_factory=NormalLLMConfig)
+    vision: VisionLLMConfig = Field(default_factory=VisionLLMConfig)
+    default_type: LLMType = LLMType.NORMAL</code></pre></div>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/config/llm_config.py" rel="noopener" target="_blank">app/config/llm_config.py</a></p>
+<div class="code"><div class="codebar"><span>源码摘录 · config.py（省略无关字段）</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>class Settings(BaseModel):
+    API_V1_STR: str = "/api/v1"
+    PROJECT_NAME: str = "CookHero"
+    DEBUG: bool = False
+    JWT_SECRET_KEY: str = os.getenv("JWT_SECRET_KEY", "")
+    # ... 其他全局字段
+    llm: LLMConfig = load_llm_config()
+    database: DatabaseConfig = load_database_config()
+    rag: RAGConfig = load_rag_config(llm.normal)
+    # ... 其他模块字段
+
+settings = Settings()
+DefaultRAGConfig = settings.rag</code></pre></div>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/config/config.py" rel="noopener" target="_blank">app/config/config.py</a></p>
+<p>这里的冒号表示类型注解，等号右边是默认值或执行函数得到的对象。<code>Settings</code> 继承 <code>BaseModel</code>，内部字段又可以是其他 Pydantic 模型，所以 <code>settings.database.postgres.host</code> 这样的多级访问可以提供 IDE 提示和类型校验。它不是会自动监听 YAML 修改的对象，也不是 Pydantic BaseSettings；项目自己显式读取环境变量。</p><p>一个非常重要的 Python 细节：类体内 <code>load_llm_config()</code> 这类默认值表达式在类定义执行时求值，而非每次访问字段时才读取文件。<code>settings = Settings()</code> 是模块级实例，常规 import 在同一进程中利用模块缓存复用它；不是跨进程共享的单例，也不意味着禁止其他代码创建 Settings 实例。修改 .env 后建议完整重启服务。</p><div class="beginner"><div class="kicker">PYTHON 基础精讲 · 代码与架构补充</div><h3 id="s3-deep-2">3.5A 从 YAML 字典到对象：三个文件到底怎么合作</h3><figure class="flow"><div class="two"><div class="layer blue"><b>config.yml</b><small>llm.fast.temperature: 1</small></div><div class="layer green"><b>.env</b><small>FAST_LLM_API_KEY=...<br/>load_dotenv → os.environ</small></div></div><div class="arrow">↓ 两种输入合并</div><div class="node api"><b>config_loader.py · load_llm_config()</b><small>读取 YAML、取出 llm、复制字典、注入密钥</small></div><div class="arrow">↓ llm_data（普通 dict）</div><div class="node"><b>llm_config.py · LLMConfig.model_validate(llm_data)</b><small>根据 fast / normal / vision 的模型定义验证并构建对象</small></div><div class="arrow">↓ LLMConfig 实例</div><div class="node blue"><b>config.py · Settings.llm</b><small>把各模块配置聚合到 settings</small></div><div class="arrow">↓ app/config/__init__.py 导出</div><div class="node green"><b>from app.config import settings</b><small>业务代码访问 settings.llm.fast.temperature</small></div><figcaption>补图 E · 配置文件、加载函数、Pydantic 类型、聚合对象的职责分工。</figcaption></figure><div class="code"><div class="codebar"><span>教学示例 · 模拟 CookHero 的三层 Pydantic 配置</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>from pydantic import BaseModel
+
+class FastConfig(BaseModel):
+    temperature: float = 1.0
+    model_names: list[str] = ["demo-model"]
+
+class LLMConfig(BaseModel):
+    fast: FastConfig
+
+class Settings(BaseModel):
+    llm: LLMConfig
+
+raw = {"fast": {"temperature": "0.7"}}
+llm = LLMConfig.model_validate(raw)
+settings = Settings(llm=llm)
+print(type(raw))                         # dict
+print(type(settings.llm.fast))           # FastConfig
+print(settings.llm.fast.temperature)      # 0.7
+print(type(settings.llm.fast.temperature)) # float</code></pre></div><p><code>class FastConfig(BaseModel)</code> 表示 FastConfig 继承 Pydantic 提供的 BaseModel 类，获得验证等功能；<code>temperature: float = 1.0</code> 是字段类型和默认值。<code>list[str]</code> 规定列表中的元素是字符串。Pydantic 会验证输入，默认的非严格模式可转换一些类型（例如 "0.7" 到浮点数）；不合法输入可能抛出 ValidationError。真实 CookHero 用 <code>Field(default_factory=...)</code> 为列表等字段提供默认值，这个小例子只是为了降低阅读难度。</p><figure class="architecture"><div class="obj"><b>settings · Settings 实例</b><div class="obj"><b>.llm · LLMConfig 实例</b><div class="obj"><b>.fast · FastLLMConfig 实例</b><br/>.temperature → 1.0<br/>.model_names → [模型名称, ...]<br/>.api_key → 密钥或 None</div><div class="obj">.normal / .vision → 其他 profile</div></div><div class="obj">.database → DatabaseConfig<br/>.rag → RAGConfig<br/>.mcp → MCPConfig</div></div><figcaption>补图 F · 嵌套对象的形状。每一个点号都访问下一层对象的属性，不是在重复读取文件。</figcaption></figure><div class="code"><div class="codebar"><span>教学示例 · 类体默认值何时执行（纯 Python）</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>def load():
+    print("读取配置")
+    return 123
+
+class Settings:
+    value = load()  # 定义类时执行
+
+s1 = Settings()
+s2 = Settings()
+print(s1.value, s2.value)
+# 读取配置
+# 123 123</code></pre></div><p>这里是普通 Python 类的时机实验，不是 Pydantic 的对象复制实验。CookHero 的 <code>Settings</code> 类体执行多个 <code>load_...()</code>，每个加载函数又可能读一次 YAML；<code>settings = Settings()</code> 构造全局实例；后续访问字段不会重新读文件。所以「loader 负责读取并加工，config.py 负责调用 loader 并聚合」，而不是两个文件各自维护一套配置。</p></div><h3>3.6 单独做一个配置实验</h3><p>不依赖 CookHero，先用一个很小的模型验证类型转换和字段校验。在已装 Pydantic v2 的环境中运行：</p>
+<div class="code"><div class="codebar"><span>教学示例 · 非仓库原样代码</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>from pydantic import BaseModel, ValidationError
+
+class DBConfig(BaseModel):
+    host: str = "localhost"
+    port: int = 5432
+
+cfg = DBConfig.model_validate({"port": "5433"})
+print(cfg.host, cfg.port, type(cfg.port))
+# 预期：localhost 5433 &lt;class 'int'&gt;
+
+try:
+    DBConfig.model_validate({"port": "abc"})
+except ValidationError as e:
+    print("配置校验失败：", e.errors()[0]["type"])</code></pre></div>
+<h3>3.7 当前配置值得核对的地方</h3><table><tr><th>项目</th><th>当前源码观察 / 学习建议</th></tr><tr><td>Deep Research 导入</td><td>config.py 类体调用 load_deep_research_config()，但顶部的 import 列表没有它；loader 已定义函数。按所读源码，导入 Settings 时很可能 NameError。第 7 章提供最小修复建议。</td></tr><tr><td>Web Search</td><td>当前 loader 读取 YOUCOM_API_KEY，已有 You.com / Deep Research 模块，早期 README 的 Tavily 说明不再完全匹配。</td></tr><tr><td>图片生成</td><td>.env.example 写 OPENAI_IMAGE_API_KEY，但 loader 读取 IMAGE_GENERATION_API_KEY；YAML 当前配置 Kolors 而非 README 中的 DALL-E 3。按代码和所选服务商配置。</td></tr><tr><td>视觉模型</td><td>当前 loader 仅把 vision 节点中的领域关键词传给 VisionConfig；视觉模型配置由 LLMConfig.vision 接管。若要修改视觉模型，检查 llm.vision 而非只改旧 vision.model。</td></tr><tr><td>Reranker</td><td>loader 接收 normal 配置，但实际函数中未见将其 key 注入 reranker 的逻辑；应明确配置 RERANKER_API_KEY，别依赖旧注释。</td></tr></table><div class="check"><b>自测：</b>为什么从 app 目录运行 <code>uvicorn main:app</code> 可能找不到 config.yml？环境变量与 YAML 的同一字段发生冲突时，应该去哪个函数确认覆盖顺序？</div>
+</section>
+<section id="s4"><div class="eyebrow">CHAPTER 04 / 阶段一</div><h2>FastAPI 启动与生命周期</h2><p class="lead">理解 uvicorn 命令究竟启动了什么，以及 import 和 startup 是两个不同时间点。</p>
+<h3>4.1 Uvicorn 和 FastAPI 分别是什么？</h3><p>FastAPI 是 Python Web 框架，负责路由、参数校验、业务函数调用等；Uvicorn 是 ASGI 服务器，负责监听端口、处理 HTTP 连接，并把请求交给 ASGI 应用。React 是浏览器中的前端，和这两者职责不同。</p>
+<div class="code"><div class="codebar"><span>README 启动命令（仅用于可信本地开发环境）</span><span>Shell</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload</code></pre></div>
+<table><tr><th>部分</th><th>说明</th></tr><tr><td>app.main</td><td>Python 模块路径，即 app/main.py（不是文件系统命令）。</td></tr><tr><td>:app</td><td>该模块中的 FastAPI 应用对象变量名。</td></tr><tr><td>--host 0.0.0.0</td><td>监听所有网络接口。本机学习建议使用 127.0.0.1，避免不必要地暴露服务。</td></tr><tr><td>--port 8000</td><td>后端端口。</td></tr><tr><td>--reload</td><td>开发时源码变化自动重载，可能启动监视进程和应用子进程；生产环境通常不用。</td></tr></table><div class="beginner"><div class="kicker">PYTHON 基础精讲 · 代码与架构补充</div><h3 id="s4-deep-1">4.1A Uvicorn 启动命令拆词，以及 app 到底是什么</h3><p>启动命令 <code>uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload</code> 中有两个 app：左边是包名，右边是 Python 变量名。<code>app.main</code> 是模块，冒号之后的 <code>app</code> 是这个模块里创建的 FastAPI 对象。</p><table class="filemap"><thead><tr><th>部分</th><th>含义</th></tr></thead><tbody><tr><td>uvicorn</td><td>运行 ASGI 服务器程序</td></tr><tr><td>app.main</td><td>import app.main，触发该模块及依赖的顶层代码</td></tr><tr><td>:app</td><td>获取模块中的 app 对象交给服务器</td></tr><tr><td>--host 0.0.0.0</td><td>监听所有网卡；仅本机学习可用 127.0.0.1</td></tr><tr><td>--port 8000</td><td>监听 8000 端口</td></tr><tr><td>--reload</td><td>开发模式文件变更时重启服务进程，不是每个请求重新 import</td></tr></tbody></table><p>ASGI 是服务器和 Python 异步 Web 应用之间的接口约定。你可以理解成 Uvicorn 负责网络收发，FastAPI 负责“哪个请求交给哪个 Python 函数”。</p><figure class="flow"><div class="node blue"><b>终端输入 uvicorn app.main:app</b><small>服务器进程启动</small></div><div class="arrow">↓</div><div class="node"><b>import app.main</b><small>解释器执行 import、类定义、顶层对象创建</small></div><div class="arrow">↓</div><div class="node api"><b>app = FastAPI(lifespan=lifespan)</b><small>创建应用并登记中间件、路由</small></div><div class="arrow">↓</div><div class="node"><b>ASGI startup / lifespan</b><small>启动阶段初始化资源</small></div><div class="arrow">↓</div><div class="node green"><b>监听并处理 HTTP 请求</b><small>每个请求才调用对应路由函数</small></div><figcaption>补图 G · 从命令到 HTTP 服务</figcaption></figure></div><h3>4.2 import 阶段 vs lifespan 阶段</h3>
+<figure class="flow"><div class="node"><b>Uvicorn 导入 app.main</b><small>执行模块顶层代码和依赖模块</small></div><div class="arrow">↓</div><div class="node"><b>构建 FastAPI 对象</b><small>settings、路由和中间件注册</small></div><div class="arrow">↓</div><div class="node"><b>ASGI lifespan startup</b><small>执行 yield 之前的启动逻辑</small></div><div class="arrow">↓</div><div class="node"><b>HTTP 服务运行</b><small>多个请求由相应路由处理</small></div><div class="arrow">↓</div><div class="node"><b>ASGI lifespan shutdown</b><small>正常关闭时执行 yield 后的清理</small></div></figure>
+<figcaption>图 3 · 服务器生命周期。模块导入可能先触发 RAG、配置对象和数据库引擎初始化；并非所有初始化都发生在 lifespan。</figcaption><p>例如 <code>app/main.py</code> 顶层导入 <code>rag_service_instance</code>，而 rag_service.py 底部直接执行 <code>rag_service_instance = RAGService()</code>。该类初始化会创建本地 Embedding、向量存储连接及缓存管理器。因此服务还没执行 lifespan，就可能发生模型下载、向量数据库连接或配置错误。</p>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/services/rag_service.py" rel="noopener" target="_blank">app/services/rag_service.py</a></p>
+<h3>4.3 lifespan 函数：最核心的启动顺序</h3>
+<div class="code"><div class="codebar"><span>源码摘录 · main.py（省略日志和部分注释）</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # 校验 JWT 密钥（省略日志）
+    if not settings.JWT_SECRET_KEY:
+        raise RuntimeError("JWT_SECRET_KEY must be configured for security")
+
+    await init_db()
+
+    from app.agent import setup_agent_module, setup_mcp_servers
+    setup_agent_module()
+
+    try:
+        await setup_mcp_servers()
+    except Exception as e:
+        logger.warning(f"Failed to register MCP servers: {e}")
+
+    await DocumentRepository.init_all_metadata_cache()
+
+    if (
+        rag_service_instance.cache_manager
+        and rag_service_instance.cache_manager.redis_client
+    ):
+        rate_limiter.set_redis(rag_service_instance.cache_manager.redis_client)
+        auth_service.set_redis(rag_service_instance.cache_manager.redis_client)
+
+    yield
+    await close_db()</code></pre></div>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/main.py#L34-L86" rel="noopener" target="_blank">app/main.py#L34-L86</a></p>
+<table><tr><th>顺序</th><th>动作</th><th>为什么</th></tr><tr><td>1</td><td>JWT_SECRET_KEY 检查</td><td>服务不应在缺少签名密钥时启动。注意模板占位符虽然非空，但不安全。</td></tr><tr><td>2</td><td>await init_db()</td><td>连接 PostgreSQL，创建 ORM 元数据中的表结构（不是菜谱向量入库）。</td></tr><tr><td>3</td><td>setup_agent_module()</td><td>注册三类 Provider、本地工具、内置子代理和默认 Agent。</td></tr><tr><td>4</td><td>await setup_mcp_servers()</td><td>向远程 MCP 服务发现工具；失败在此层记录 warning，而非直接终止 startup。</td></tr><tr><td>5</td><td>init_all_metadata_cache()</td><td>预加载全局与用户文档元数据。</td></tr><tr><td>6</td><td>set_redis()</td><td>在缓存管理器已有 Redis client 时为限流和登录失败跟踪提供客户端。</td></tr><tr><td>7</td><td>yield</td><td>启动阶段结束，应用可处理请求；不是 HTTP 响应正文。</td></tr><tr><td>8</td><td>await close_db()</td><td>正常关闭时释放主数据库连接池。</td></tr></table><p>其中 <code>await</code> 用于等待协程完成，并给事件循环调度其他任务的机会；<code>setup_agent_module()</code> 是同步函数，所以不加 await。<code>async def</code> 本身不等于多线程，CPU 密集型同步代码仍可能阻塞事件循环。</p><div class="note"><b>失败语义：</b>JWT 缺失、init_db 或元数据缓存加载若抛出未捕获异常，启动会失败；MCP 的外部加载被 try/except 包裹，设计上允许部分功能降级。注意源码没有在 yield 周围显式写 try/finally，异常退出情况下资源清理的健壮性是可进一步讨论的工程点。</div><div class="beginner"><div class="kicker">PYTHON 基础精讲 · 代码与架构补充</div><h3 id="s4-deep-2">4.3A async、await、yield、装饰器分别做什么？</h3><p>这些词在项目里反复出现。先区分普通函数与协程函数：调用普通函数会立即执行函数体；调用 <code>async def</code> 定义的函数（没有 yield 时）会产生协程对象，需要 await 或由事件循环调度才能真正运行。</p><div class="code"><div class="codebar"><span>教学示例 · asyncio 等待实验（Python 标准库）</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>import asyncio
+
+async def work():
+    print("开始")
+    await asyncio.sleep(1)
+    print("结束")
+    return 42
+
+async def main():
+    value = await work()
+    print(value)
+
+asyncio.run(main())
+# 开始 -&gt; 等待约 1 秒 -&gt; 结束 -&gt; 42</code></pre></div><p><code>await</code> 并不是把工作变成多线程，也不是立即返回结果；它等待可等待对象完成，并在真正挂起期间允许事件循环调度其他任务。数据库连接、网络请求经常需要等待，所以适合这种写法。<code>asyncio.run</code> 用于独立脚本入口；FastAPI 已有事件循环，路由里不要再调用它。</p><div class="code"><div class="codebar"><span>教学示例 · yield 是暂停与继续的边界</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>def steps():
+    print("第一部分")
+    yield "暂停点"
+    print("第二部分")
+
+g = steps()
+print(next(g))  # 第一部分 / 暂停点
+next(g, None)   # 第二部分，生成器结束</code></pre></div><p>普通生成器在 yield 时暂停，下一次推进才继续。CookHero 的 <code>lifespan</code> 是异步生成器，并由 <code>@asynccontextmanager</code> 转换为异步上下文管理器。FastAPI 负责进入和退出这个管理器；在 yield 前做启动初始化，yield 后做关闭清理。这里的 yield 不等于将聊天文本返回给用户。</p><div class="code"><div class="codebar"><span>教学示例 · 装饰器语法等价形式</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>@decorate
+def f():
+    pass
+
+# 以上语法大致等价于：
+def f():
+    pass
+f = decorate(f)</code></pre></div><figure class="flow"><div class="node blue"><b>应用进入 lifespan</b><small>检查 JWT 密钥，await init_db()</small></div><div class="arrow">↓</div><div class="node api"><b>setup_agent_module()</b><small>同步登记本地类与对象</small></div><div class="arrow">↓</div><div class="node"><b>await setup_mcp_servers()</b><small>等待远程工具发现；异常可降级</small></div><div class="arrow">↓</div><div class="node"><b>await init_all_metadata_cache()</b><small>绑定 Redis 限流、认证（满足条件时）</small></div><div class="arrow">↓</div><div class="node green"><b>yield：服务运行期</b><small>请求 A、请求 B、请求 C… 生命周期函数暂停</small></div><div class="arrow">↓ 正常关闭</div><div class="node"><b>await close_db()</b><small>继续执行 yield 后的代码</small></div><figcaption>补图 H · 原 lifespan 的实际顺序。启动前失败可能无法到达 yield；强制杀进程也不能保证清理执行。</figcaption></figure></div><h3>4.4 用一个小 FastAPI 项目理解 asynccontextmanager</h3><p>下面是独立的教学实验，不是 CookHero 源码。它使用 try/finally 确保进入正常服务期后退出时尽力执行清理。</p>
+<div class="code"><div class="codebar"><span>教学示例 · 非仓库原样代码</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code># demo_lifespan.py
+from contextlib import asynccontextmanager
+from fastapi import FastAPI
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    print("STARTUP: init registry")
+    app.state.tools = ["calculator"]
+    try:
+        yield
+    finally:
+        print("SHUTDOWN: release resources")
+
+app = FastAPI(lifespan=lifespan)
+
+@app.get("/tools")
+async def tools():
+    return {"tools": app.state.tools}</code></pre></div>
+<div class="code"><div class="codebar"><span>教学实验 · 操作命令</span><span>Shell</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>python -m pip install fastapi uvicorn
+python -m uvicorn demo_lifespan:app --port 8001
+# 另一个终端：
+curl http://127.0.0.1:8001/tools
+# Ctrl+C 关闭后观察 SHUTDOWN 日志</code></pre></div>
+<p>预期：STARTUP 只在每次应用启动时打印；GET /tools 可重复调用；正常退出打印 SHUTDOWN。你也可以在路由中打印日志，比较每次请求和每次启动的区别。</p><h3>4.5 FastAPI 应用对象、路由注册与前缀</h3>
+<div class="code"><div class="codebar"><span>源码摘录 · main.py（省略其他路由及 docstring）</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>app = FastAPI(
+    title=settings.PROJECT_NAME,
+    description="The backend API for the CookHero intelligent dietary assistant.",
+    version="0.1.0",
+    lifespan=lifespan,
+)
+
+# 省略其他 routers
+app.include_router(agent.router, prefix=settings.API_V1_STR, tags=["Agent"])
+
+@app.get("/")
+async def root():
+    return {"message": "Welcome to CookHero API!"}</code></pre></div>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/main.py" rel="noopener" target="_blank">app/main.py</a></p>
+<div class="code"><div class="codebar"><span>教学简化 · 对应真实入口函数签名</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>router = APIRouter()
+
+# ...
+@router.post("/agent/chat")
+async def agent_chat(request: AgentChatRequest, http_request: Request):
+    # 安全检查、用户验证、agent_service.chat() 等
+    ...</code></pre></div>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/api/v1/endpoints/agent.py#L330" rel="noopener" target="_blank">app/api/v1/endpoints/agent.py#L330</a></p>
+<p><code>settings.API_V1_STR</code> 默认是 <code>/api/v1</code>，加上 router 的 <code>/agent/chat</code>，得到实际 HTTP 路径 <strong>POST /api/v1/agent/chat</strong>。装饰器在函数定义时把路由和函数关联；访问该路径才执行函数体。FastAPI 根据 Pydantic 请求模型完成参数校验并生成 OpenAPI 文档，可在 <code>http://127.0.0.1:8000/docs</code> 查看。</p><h3>4.6 中间件与请求状态</h3><p>中间件是在路由之前或之后统一处理请求/响应的代码。CookHero 的 main.py 安装 CORS、中间件认证、限流和安全响应头。实际 middleware 嵌套受 Starlette 注册顺序影响：后声明的 auth_gateway 位于先声明的 rate_limit 和 security_headers 外侧；若认证提前返回，内侧逻辑可能不执行。图中只描述职责，不能假定所有响应都会经过所有处理。</p>
+<div class="code"><div class="codebar"><span>源码摘录 · main.py</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code># auth_gateway 中的核心片段
+identity = auth_service.decode_token(token)
+if not identity or not identity.get("username"):
+    return JSONResponse(
+        status_code=401, content={"detail": "登录已失效，请重新登录"}
+    )
+
+request.state.username = identity.get("username")
+request.state.user_id = identity.get("user_id")
+# 原源码此处还有两行 print
+return await call_next(request)</code></pre></div>
+<p><code>Authorization: Bearer ...</code> 是前端向后端携带 JWT 的常见方式。认证成功后，把用户名和 user_id 挂到当前请求的 <code>request.state</code>，Agent API 可以通过 <code>getattr(request.state, "user_id", None)</code> 获取当前用户。它不是全局变量，也不会自动信任请求 JSON 里的 user_id。</p><table><tr><th>中间件</th><th>主要功能</th></tr><tr><td>auth_gateway</td><td>认证网关；login/register/root/docs 等特定路径免认证。</td></tr><tr><td>rate_limit_middleware</td><td>请求频率控制，必要时直接返回限流响应。</td></tr><tr><td>security_headers_middleware</td><td>给经过它的响应附加安全相关 HTTP 头。</td></tr><tr><td>CORSMiddleware</td><td>跨源访问控制；不等同于登录认证。Vite 开发代理还能避免部分浏览器跨域问题。</td></tr></table><div class="beginner"><div class="kicker">PYTHON 基础精讲 · 代码与架构补充</div><h3 id="s4-deep-3">4.6A 从一个路由请求理解参数和 request.state</h3><p>路由装饰器把 HTTP 方法、路径与函数绑定。FastAPI 会根据签名识别 Pydantic 请求体和 Request 对象。下面用教学例子（不是仓库 API）演示：</p><div class="code"><div class="codebar"><span>教学示例 · 最小 HTTP 参数处理</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>from fastapi import FastAPI, Request
+from pydantic import BaseModel
+
+app = FastAPI()
+
+class ChatRequest(BaseModel):
+    message: str
+
+@app.post("/chat")
+async def chat(body: ChatRequest, request: Request):
+    return {"reply": body.message, "path": request.url.path}</code></pre></div><p>浏览器发送 JSON <code>{"message":"你好"}</code>，FastAPI 会将其验证为 ChatRequest 实例，故可以访问 <code>body.message</code>；<code>request</code> 是框架提供的 HTTP 请求对象（包含 headers、URL、state 等）。如果缺少 message 字段，通常返回 422 校验错误。真实 AgentChatRequest 还包含 session_id、agent_name、selected_tools 等字段。</p><figure class="flow"><div class="node blue"><b>浏览器发 POST /api/v1/agent/chat</b><small>Authorization: Bearer ... + JSON 请求体</small></div><div class="arrow">↓</div><div class="node"><b>auth_gateway</b><small>验证 token，成功后 request.state.user_id = 当前用户 ID</small></div><div class="arrow">↓</div><div class="node"><b>其他中间件 / 路由匹配</b><small>限流、安全响应头等；若某步提前返回则不会继续</small></div><div class="arrow">↓</div><div class="node api"><b>agent_chat(request, http_request)</b><small>request：业务请求模型；http_request：框架 HTTP 对象</small></div><div class="arrow">↓</div><div class="node green"><b>AgentService.chat(..., user_id=...)</b><small>用户身份来自已验证的 request.state，不来自用户自报</small></div><figcaption>补图 I · 请求进入业务函数的主线，省略部分中间件细节和失败路径。</figcaption></figure></div><h3>4.7 数据库启动：init_db 到底做了什么？</h3>
+<div class="code"><div class="codebar"><span>源码摘录 · database/session.py（省略 docstring）</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>async def init_db() -&gt; None:
+    async with _engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    logger.info("Database tables initialized.")
+
+async def close_db() -&gt; None:
+    await _engine.dispose()
+    logger.info("Database connections closed.")</code></pre></div>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/database/session.py" rel="noopener" target="_blank">app/database/session.py</a></p>
+<p>SQLAlchemy 的异步 engine 在模块导入时创建，真正的连接/事务操作在 <code>_engine.begin()</code> 等使用时发生；<code>Base.metadata.create_all</code> 创建已注册 ORM 模型缺失的表，但不等于执行完整 schema migration，也不是导入菜谱文件。Compose 的 PostgreSQL 初始化 SQL 又是另一机制（新数据目录时执行）。关闭时 dispose 释放主连接池。三个机制要分清：<strong>连接与建表 / 结构迁移 / 知识库数据入库。</strong></p><div class="check"><b>自测：</b>为什么有时后端会在打印 “Initializing database...” 之前就失败？为什么不是把 setup_agent_module() 放进每个 API 请求里？</div>
+</section>
+<section id="s5"><div class="eyebrow">CHAPTER 05 / 阶段一</div><h2>Agent 初始化：setup_agent_module()</h2><p class="lead">启动期间把各种工具和 Agent 的定义登记到系统中，供后续请求查找。</p>
+<div class="code"><div class="codebar"><span>源码摘录 · app/agent/__init__.py（省略注释）</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>def setup_agent_module():
+    if not AgentHub.list_providers():
+        AgentHub.register_provider(LocalToolProvider())
+        AgentHub.register_provider(MCPToolProvider())
+        AgentHub.register_provider(SubagentToolProvider())
+
+    from app.agent.tools.common import register_common_tools
+    register_common_tools()
+
+    from app.diet.tools import register_diet_tools
+    register_diet_tools()
+
+    from app.agent.subagents import register_builtin_subagents
+    register_builtin_subagents()
+
+    _register_default_agent()</code></pre></div>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/agent/__init__.py" rel="noopener" target="_blank">app/agent/__init__.py</a></p>
+<p>这个函数不负责让模型回答问题。它负责准备可用组件，执行顺序必须让 Provider 先存在，才有地方存储本地 Tool。<code>if not AgentHub.list_providers()</code> 避免在已有 Provider 的情况下重复注册三类；它并非对所有部分初始化状态都健壮，例如只存在一个 Provider 时不会自动补齐剩余两种。</p><figure class="architecture"><div class="layer blue"><b>setup_agent_module()</b><small>由 lifespan 调用</small></div><div class="arrow">↓ 先注册 Provider</div><div class="three"><div class="layer"><b>Local</b><small>本地 Python 工具</small></div><div class="layer"><b>MCP</b><small>远程工具提供者</small></div><div class="layer"><b>Subagent</b><small>子代理工具提供者</small></div></div><div class="arrow">↓ 再登记组件</div><div class="two"><div class="layer green"><b>通用工具 + 饮食工具</b><small>共 6 个通用类与 3 个饮食类</small></div><div class="layer green"><b>内置子代理</b><small>DietPlannerSubagent</small></div></div><div class="arrow">↓</div><div class="layer"><b>注册 default Agent</b><small>DefaultAgent 类 + AgentConfig</small></div><div class="arrow">↓ lifespan 继续</div><div class="layer api"><b>await setup_mcp_servers()</b><small>远程工具发现与自定义 MCP 加载</small></div><figcaption>图 4 · Agent 初始化顺序。注册 Provider 不等于已经连接远程服务；内置子代理登记在其专用注册中心。</figcaption></figure><div class="beginner"><div class="kicker">PYTHON 基础精讲 · 代码与架构补充</div><h3 id="s5-deep-1">5.0A 初始化时到底创建了哪些东西？</h3><p>先认识类与实例。类是一种定义，例如 CalculatorTool 描述一个计算器工具应当有什么属性和方法；实例是由类创建的实际对象，例如 CalculatorTool()。CookHero 的 Provider、Tool 和 Agent 都以类或对象组织。</p><div class="code"><div class="codebar"><span>教学示例 · 类、实例、self 与 __init__</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>class Tool:
+    name = "calculator"
+
+    def __init__(self):
+        self.count = 0
+
+    def execute(self, a, b):
+        self.count += 1
+        return a + b
+
+tool = Tool()  # 实例化：调用 __init__
+print(tool.name)  # calculator
+print(tool.execute(2, 3))  # 5
+print(tool.count)  # 1</code></pre></div><p><code>self</code> 是当前实例，调用 <code>tool.execute(2, 3)</code> 时 Python 会自动将 tool 作为 self 传入。<code>name</code> 写在类体上，是类属性；<code>self.count</code> 是实例属性。<code>__init__</code> 初始化实例属性，不代表必须马上执行 execute。</p><table class="filemap"><thead><tr><th>启动步骤</th><th>真实文件 / 函数</th><th>执行结果（不是模型回答）</th></tr></thead><tbody><tr><td>1. Provider</td><td>agent/__init__.py → AgentHub.register_provider</td><td>建立 local、mcp、subagent 三个工具来源</td></tr><tr><td>2. 通用工具</td><td>agent/tools/common/__init__.py → register_common_tools</td><td>创建六个工具对象并登记到 local</td></tr><tr><td>3. 饮食工具</td><td>diet/tools/__init__.py → register_diet_tools</td><td>创建计划、记录、分析工具并登记到 local</td></tr><tr><td>4. 内置子代理</td><td>agent/subagents/__init__.py → register_builtin_subagents</td><td>在 subagent_registry 中登记 DietPlannerSubagent 与配置</td></tr><tr><td>5. 默认 Agent</td><td>agent/__init__.py → _register_default_agent</td><td>在 AgentHub._agents 中登记 DefaultAgent 类和配置</td></tr><tr><td>6. MCP（之后）</td><td>agent/tools/mcp/setup.py → register_mcp_servers</td><td>加载高德与自定义 MCP 服务工具（满足配置、网络等条件时）</td></tr></tbody></table><div class="note"><b>为什么注册顺序重要？</b>如果还没登记 LocalToolProvider，AgentHub.register_tool(..., provider="local") 就无法找到对应 Provider，注册会失败。初始化是准备组件，业务处理才是使用组件。</div></div><h3>5.1 本地工具是如何批量注册的？</h3>
+<div class="code"><div class="codebar"><span>源码摘录 · tools/common/__init__.py</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>def register_common_tools():
+    AgentHub.register_tool(CalculatorTool(), provider="local")
+    AgentHub.register_tool(DateTimeTool(), provider="local")
+    AgentHub.register_tool(WebSearchTool(), provider="local")
+    AgentHub.register_tool(ImageGeneratorTool(), provider="local")
+    AgentHub.register_tool(KnowledgeBaseSearchTool(), provider="local")
+    AgentHub.register_tool(DeepResearchTool(), provider="local")</code></pre></div>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/agent/tools/common/__init__.py" rel="noopener" target="_blank">app/agent/tools/common/__init__.py</a></p>
+<div class="code"><div class="codebar"><span>源码摘录 · diet/tools/__init__.py</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>def register_diet_tools():
+    AgentHub.register_tool(DietPlanTool(), provider="local")
+    AgentHub.register_tool(DietLogTool(), provider="local")
+    AgentHub.register_tool(DietAnalysisTool(), provider="local")</code></pre></div>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/diet/tools/__init__.py" rel="noopener" target="_blank">app/diet/tools/__init__.py</a></p>
+<p>括号 <code>CalculatorTool()</code> 表示实例化工具类；传入 register_tool 的是对象，而不是运行计算的结果。注册发生在启动期，调用工具的 execute() 发生在具体任务执行期。6 个通用类和 3 个饮食工具类是源码调用次数，不保证每个工具在缺少密钥时都能成功执行。</p><div class="beginner"><div class="kicker">PYTHON 基础精讲 · 代码与架构补充</div><h3 id="s5-deep-2">5.1A 追踪一次 CalculatorTool 的注册：四个文件如何协作</h3><figure class="flow"><div class="node blue"><b>app/main.py · lifespan()</b><small>调用 setup_agent_module()</small></div><div class="arrow">↓</div><div class="node"><b>app/agent/__init__.py</b><small>先注册 LocalToolProvider()，再调用 register_common_tools()</small></div><div class="arrow">↓</div><div class="node api"><b>app/agent/tools/common/__init__.py</b><small>AgentHub.register_tool(CalculatorTool(), provider="local")</small></div><div class="arrow">↓</div><div class="node"><b>app/agent/registry/hub.py</b><small>get_provider("local").register_tool(tool)</small></div><div class="arrow">↓</div><div class="node green"><b>app/agent/tools/providers/local.py</b><small>self._tools[tool.name] = tool</small></div><figcaption>补图 J · 真实注册链路。CalculatorTool 类本身定义在 common/calculator.py，注册函数只创建并登记对象。</figcaption></figure><div class="code"><div class="codebar"><span>教学展开 · 将真实 register_tool 的链式调用拆成几句</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code># 原思路：AgentHub.get_provider(provider).register_tool(tool)
+# 拆开后更易理解：
+tool = CalculatorTool()
+provider = AgentHub.get_provider("local")
+provider.register_tool(tool)
+# LocalToolProvider 内部相当于：
+# self._tools[tool.name] = tool</code></pre></div><p>这段教学代码需要在已导入相关类且完成 Provider 注册的 CookHero 环境中才可执行。原调用链中 <code>AgentHub.register_tool</code> 是统一入口，真正修改字典的是 LocalToolProvider。两个方法都叫 register_tool，并不表示重复实现同一个职责。前者转发，后者存储。</p><div class="check"><b>自测：</b>从 main.py 出发，你能不看图说出 CalculatorTool 最终存在哪里吗？答案：AgentHub 的 local Provider 实例内部的 _tools 字典，不是 AgentHub._agents。</div></div><h3>5.2 子代理与 MCP 的初始化</h3>
+<div class="code"><div class="codebar"><span>源码摘录 · subagents/__init__.py（格式精简）</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>def register_builtin_subagents() -&gt; None:
+    from app.agent.subagents.builtin.diet_planner import DietPlannerSubagent
+    subagent_registry.register_builtin(
+        DietPlannerSubagent,
+        DietPlannerSubagent.get_default_config(),
+    )</code></pre></div>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/agent/subagents/__init__.py" rel="noopener" target="_blank">app/agent/subagents/__init__.py</a></p>
+<p>主 Agent 可以把部分任务委派给子代理。这里登记的是饮食规划专家的类及配置，不是启动时真的执行一次规划。子代理的工具包装、用户自定义和同步机制留到第六阶段。</p>
+<div class="code"><div class="codebar"><span>源码摘录 · 两个文件的对应函数</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>async def setup_mcp_servers():
+    from app.agent.tools.mcp.setup import register_mcp_servers
+    await register_mcp_servers()
+
+# 在 tools/mcp/setup.py 中：
+async def register_mcp_servers() -&gt; None:
+    await _register_amap_mcp()
+    await _register_custom_mcp_servers()</code></pre></div>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/agent/tools/mcp/setup.py" rel="noopener" target="_blank">app/agent/tools/mcp/setup.py</a></p>
+<p>高德 MCP 注册逻辑先检查 <code>settings.mcp.amap.enabled</code> 和 API Key，再从 AgentHub 获取 MCP Provider，登记 server endpoint 并 <code>await mcp_provider.load_server_tools("amap")</code>。远程工具加载涉及网络 I/O，适合异步等待。自定义 MCP 通过 mcp_service.register_all() 进行登记。网络、鉴权或服务不可用时，部分异常被记录并降级。此时本地工具仍然可能可用。</p><h3>5.3 默认 Agent 只是类和配置的组合</h3>
+<div class="code"><div class="codebar"><span>源码摘录 · app/agent/__init__.py</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>def _register_default_agent():
+    default_config = AgentConfig(
+        name="default",
+        description="通用助手 Agent，可以进行对话、使用工具完成任务。",
+        system_prompt=DEFAULT_AGENT_SYSTEM_PROMPT,
+        tools=[],
+        max_iterations=10,
+    )
+    AgentHub.register_agent(DefaultAgent, default_config)</code></pre></div>
+<div class="code"><div class="codebar"><span>源码摘录 · agents/default.py（省略 docstring）</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>class DefaultAgent(BaseAgent):
+    pass</code></pre></div>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/agent/agents/default.py" rel="noopener" target="_blank">app/agent/agents/default.py</a></p>
+<p>DefaultAgent 没有重写任何逻辑，直接继承 BaseAgent 的构造方法和执行方法。Python 的 <code>pass</code> 是占位语句，不表示不能执行 Agent。<code>max_iterations=10</code> 限制执行循环轮数，不是固定要调用 10 次模型，也不是 10 个工具的硬上限。<code>tools=[]</code> 表明默认配置不预绑定工具；运行时由上下文的 available_tools 决定。稍后会解释 selected_tools 的 None 与空列表差异。</p><div class="check"><b>自测：</b>现在启动了 Agent 模块，是不是已经执行了计算器？如果把 register_common_tools() 放在注册 LocalToolProvider 之前，会发生什么？</div>
+<div class="beginner"><div class="kicker">PYTHON 基础精讲 · 代码与架构补充</div><h3 id="s5-deep-3">5.4A 继承为什么让 DefaultAgent 只有 pass 也能工作</h3><div class="code"><div class="codebar"><span>源码摘录 · agents/default.py（省略文档字符串）</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>from app.agent.agents.base import BaseAgent
+
+class DefaultAgent(BaseAgent):
+    pass</code></pre></div><div class="code"><div class="codebar"><span>教学示例 · 继承与方法查找</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>class BaseAgent:
+    def __init__(self, name):
+        self.name = name
+
+    def run(self):
+        return f"{self.name} is running"
+
+class DefaultAgent(BaseAgent):
+    pass
+
+agent = DefaultAgent("default")
+print(agent.run())  # default is running</code></pre></div><p>当子类没有实现 __init__ 或 run 时，Python 会沿继承关系查找父类实现。真实项目的 BaseAgent 已包含上下文构建器、配置属性与执行循环，所以 DefaultAgent 可以复用它。这里的设计价值在于，以后需要特殊 Agent 时，可以继承 BaseAgent 并重写某些方法，而不是复制整套循环。</p><figure class="architecture"><div class="node blue"><b>BaseAgent（父类）</b><small>__init__ / run / run_streaming / 工具调用辅助方法</small></div><div class="arrow">↑ 继承</div><div class="node api"><b>DefaultAgent（子类）</b><small>pass：未新增、未重写方法</small></div><div class="arrow">↓ AgentHub.get_agent("default") 创建实例</div><div class="node green"><b>DefaultAgent 对象</b><small>name="default"、system_prompt、max_iterations=10</small></div><figcaption>补图 K · 类继承、配置与运行时实例是三种不同概念。</figcaption></figure></div></section>
+<section id="s6"><div class="eyebrow">CHAPTER 06 / 阶段一</div><h2>AgentHub：注册、查找与请求时实例化</h2><p class="lead">理解 Registry、Provider、Tool 与 Agent 的关系，以及项目如何把它们组织起来。</p>
+<h3>6.1 三个角色的区别</h3><table><tr><th>对象</th><th>作用</th><th>类比</th></tr><tr><td>AgentHub</td><td>统一注册与查找入口</td><td>图书馆总目录</td></tr><tr><td>ToolProvider</td><td>管理某类来源的工具，提供 schema 和查询接口</td><td>不同书库</td></tr><tr><td>Tool</td><td>实际可被调用的功能</td><td>具体一本书（类比仅用于理解查找）</td></tr><tr><td>Agent</td><td>使用上下文和可用工具完成任务</td><td>查目录并使用资源的人</td></tr></table><h3>6.2 Hub 内部保存什么？</h3>
+<div class="code"><div class="codebar"><span>源码摘录 · registry/hub.py（省略日志、其他方法）</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>@dataclass(frozen=True)
+class _AgentEntry:
+    cls: Type["BaseAgent"]
+    config: AgentConfig
+
+class AgentHub:
+    _agents: dict[str, _AgentEntry] = {}
+    _providers: dict[str, ToolProvider] = {}
+
+    @classmethod
+    def register_agent(cls, agent_cls: Type["BaseAgent"], config: AgentConfig) -&gt; None:
+        cls._agents[config.name] = _AgentEntry(cls=agent_cls, config=config)
+
+    @classmethod
+    def get_agent(cls, name: str) -&gt; "BaseAgent":
+        entry = cls._agents.get(name)
+        if not entry:
+            raise KeyError(f"Agent '{name}' not found")
+        return entry.cls(entry.config)</code></pre></div>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/agent/registry/hub.py" rel="noopener" target="_blank">app/agent/registry/hub.py</a></p>
+<p><code>@dataclass</code> 自动生成构造函数等常用方法；<code>frozen=True</code> 限制对 entry 字段重新赋值，但不保证内部 config 对象深度不可变。<code>cls</code> 是当前类，而不是实例 self；<code>@classmethod</code> 允许直接调用 <code>AgentHub.register_agent(...)</code>。<code>_agents</code> 与 <code>_providers</code> 是类级字典，通常在同一应用进程中共享。多 worker 是多份进程内状态，不会自动互相同步。</p><p>最关键的一行是 <code>return entry.cls(entry.config)</code>：注册时保存 Agent 的类及配置，查找时创建实例；不是直接把同一个 Agent 实例供所有用户请求复用。配置对象可能仍被共享，所以不要随意在 Agent 内修改共享配置。</p><div class="beginner"><div class="kicker">PYTHON 基础精讲 · 代码与架构补充</div><h3 id="s6-deep-1">6.2A 类方法、字典注册表和 dataclass 从零解释</h3><p>Python 中普通方法使用 <code>self</code> 访问实例；<code>@classmethod</code> 修饰的方法使用 <code>cls</code> 访问当前类。所以 AgentHub 不需要先写 <code>hub = AgentHub()</code>，就能直接调用 <code>AgentHub.register_agent(...)</code>。类属性 _agents、_providers 在通常的单进程应用中供这些类方法共同访问。</p><div class="code"><div class="codebar"><span>教学示例 · 类方法与注册表（可直接运行）</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>class Registry:
+    _items = {}
+
+    @classmethod
+    def register(cls, name, value):
+        cls._items[name] = value
+
+    @classmethod
+    def get(cls, name):
+        return cls._items.get(name)
+
+Registry.register("hello", "world")
+print(Registry.get("hello"))  # world
+print(Registry.get("missing"))  # None</code></pre></div><p><code>dict.get()</code> 在键不存在时返回 None（可提供默认值），而 <code>dict[name]</code> 会抛出 KeyError。真实 AgentHub.get_agent 先检查 entry 是否存在，再主动抛出有说明的 KeyError。<code>Optional[BaseTool]</code> 类型注解表达可能返回工具或 None；它本身不负责运行时验证。<code>_items</code> 前面的下划线表示内部属性的命名约定，并不是强制禁止外部访问。</p><div class="code"><div class="codebar"><span>教学示例 · dataclass 保存类与配置</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>from dataclasses import dataclass
+
+class Agent:
+    def __init__(self, config):
+        self.config = config
+
+@dataclass(frozen=True)
+class Entry:
+    cls: type
+    config: dict
+
+entry = Entry(cls=Agent, config={"name": "default"})
+a = entry.cls(entry.config)
+b = entry.cls(entry.config)
+print(a is b)  # False：两次创建实例
+print(a.config is b.config)  # True：共享同一配置对象</code></pre></div><p>dataclass 帮你自动生成构造方法等常用方法；这里的 <code>entry.cls</code> 存的是一个类（类本身也是对象），加括号就可实例化。<code>frozen=True</code> 保护 entry 字段不被重新赋值，却没有深度冻结 config 字典。真实 _AgentEntry 保存的是 AgentConfig，而不是此例中的字典。</p></div><h3>6.3 Provider 如何注册与存储 Tool</h3>
+<div class="code"><div class="codebar"><span>源码摘录 · AgentHub（省略日志）</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>@classmethod
+def register_provider(cls, provider: ToolProvider) -&gt; None:
+    if provider.name in cls._providers:
+        raise ValueError(f"Provider already registered: {provider.name}")
+    cls._providers[provider.name] = provider
+
+@classmethod
+def get_provider(cls, name: str) -&gt; ToolProvider:
+    provider = cls._providers.get(name)
+    if not provider:
+        raise KeyError(f"Provider '{name}' not found")
+    return provider
+
+@classmethod
+def register_tool(cls, tool: BaseTool, provider: str = "local") -&gt; None:
+    cls.get_provider(provider).register_tool(tool)</code></pre></div>
+<div class="code"><div class="codebar"><span>源码摘录 · local.py（省略日志和其他方法）</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>class LocalToolProvider:
+    name = "local"
+
+    def __init__(self):
+        self._tools: dict[str, BaseTool] = {}
+
+    def register_tool(self, tool: BaseTool) -&gt; None:
+        self._tools[tool.name] = tool
+
+    def get_tool(self, name: str) -&gt; Optional[BaseTool]:
+        return self._tools.get(name)</code></pre></div>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/agent/tools/providers/local.py" rel="noopener" target="_blank">app/agent/tools/providers/local.py</a></p>
+<p>对比两个 register 方法：Provider 同名注册会抛出 ValueError；本地 Tool 同名登记会覆盖字典里的旧值。Tool 的存储在 LocalToolProvider 内部，不在 AgentHub 的独立 _tools 字典中。Hub 负责委托。</p><figure class="architecture"><div class="layer blue"><b>AgentHub</b><small>类级共享字典</small></div><div class="two"><div class="layer"><b>_agents</b><small>"default" → _AgentEntry</small><div class="inner">DefaultAgent 类 + config<br/><small>get_agent() 创建实例</small></div></div><div class="layer"><b>_providers</b><small>"local" / "mcp" / "subagent"</small><div class="inner">LocalToolProvider 实例<br/><small>_tools: 工具名 → 工具实例</small></div></div></div><figcaption>图 5 · 注册中心的数据结构示意。Agent 类与 Tool 实例的存储方式不同。</figcaption></figure><div class="beginner"><div class="kicker">PYTHON 基础精讲 · 代码与架构补充</div><h3 id="s6-deep-2">6.3A 注册前后，内存中的对象结构发生了什么？</h3><p>下图以已正常完成初始化的进程为例，省略工具对象细节。名称用实际类名与已确认的工具名表示，远程工具是否存在取决于配置和加载结果。</p><figure class="architecture"><div class="obj"><b>AgentHub（类）</b><div class="obj"><b>_agents：dict</b><div class="obj">键 "default" → _AgentEntry<br/>cls = DefaultAgent（类）<br/>config = AgentConfig（对象）</div></div><div class="obj"><b>_providers：dict</b><div class="obj">键 "local" → LocalToolProvider 实例<div class="obj"><b>_tools：dict</b><br/>"calculator" → CalculatorTool 实例<br/>"datetime" → DateTimeTool 实例<br/>"knowledge_base_search" → KnowledgeBaseSearchTool 实例<br/>其他通用与饮食工具…</div></div><div class="obj">键 "mcp" → MCPToolProvider 实例</div><div class="obj">键 "subagent" → SubagentToolProvider 实例（关联子代理管理机制）</div></div></div><figcaption>补图 L · 进程内对象关系。注册 Agent 存的是类与配置，注册 local 工具存的是已经创建的工具实例。</figcaption></figure><table class="filemap"><thead><tr><th>操作</th><th>Hub 做什么</th><th>最终结果</th></tr></thead><tbody><tr><td>register_agent(DefaultAgent, config)</td><td>写入 _agents</td><td>保存类与配置</td></tr><tr><td>get_agent("default")</td><td>查找 entry 后 entry.cls(entry.config)</td><td>创建新的 Agent 实例</td></tr><tr><td>register_provider(LocalToolProvider())</td><td>按 provider.name 写入 _providers</td><td>保存 Provider 对象</td></tr><tr><td>register_tool(tool, "local")</td><td>查找 local 并委托 register_tool</td><td>Provider 的 _tools 增加/覆盖条目</td></tr><tr><td>get_tool_schemas(["calculator"])</td><td>遍历 Provider 查找名称</td><td>得到工具描述字典，不执行工具</td></tr><tr><td>create_tool_executor(...)</td><td>收集指定工具对象并创建执行器</td><td>执行器持有可调用工具对象</td></tr></tbody></table><div class="note"><b>不要混淆两个 Provider：</b>AgentHub 的 ToolProvider 管理工具来源；<code>app/llm/provider.py</code> 中的 LLMProvider 管理模型客户端与调用配置。名称类似，职责完全不同。</div></div><h3>6.4 工具 Schema：让模型知道有哪些工具</h3><p>Provider 协议由 <code>typing.Protocol</code> 定义：具备 get_tool、get_tool_schema、register_tool 等方法的对象可以符合该接口（结构化类型），不一定显式继承它。AgentHub 聚合 Provider 的 Schema，工具对象通过 <code>to_openai_schema()</code> 形成模型可理解的名称、描述、参数结构。</p>
+<div class="code"><div class="codebar"><span>源码摘录 · agent/context.py</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>available_tools = AgentHub.get_tool_schemas(tools_to_use, user_id=user_id)</code></pre></div>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/agent/context.py#L49-L133" rel="noopener" target="_blank">app/agent/context.py#L49-L133</a></p>
+<p>这里的 <code>tools_to_use = selected_tools</code>。当 selected_tools 为 None 时，Hub 会收集全部可用 schema；当它是空列表 [] 时，循环不处理任何名称，得到空 schema 列表；当它包含特定名称时，只收集查找到的工具。这个差异非常重要，不能把两者笼统理解为“使用默认工具”。在 build() 中还会同步当前用户的子代理。</p><p>下一阶段将深入分析模型如何依据 Schema 返回 Tool Calls；当前阶段只需理解注册是如何帮助后续获得工具信息的。</p><div class="beginner"><div class="kicker">PYTHON 基础精讲 · 代码与架构补充</div><h3 id="s6-deep-3">6.4A 从注册好的 Python 对象变成模型认识的工具</h3><p>你可能会问：大模型怎么知道后端 Python 有 calculator 这个工具？不是把 Python 对象传给远程模型，而是把对象的名称、描述和参数格式转换成 JSON 可表达的结构。下面的图示仅展示核心数据流，详细 Function Calling 在阶段二学习。</p><figure class="flow"><div class="node blue"><b>前端 selected_tools=["calculator"]</b><small>只传名称，不上传 Python 函数</small></div><div class="arrow">↓</div><div class="node"><b>AgentContextBuilder.build()</b><small>AgentHub.get_tool_schemas(names, user_id=...)</small></div><div class="arrow">↓</div><div class="node api"><b>LocalToolProvider.get_tool_schema(name)</b><small>从 _tools 查找对象 → tool.to_openai_schema()</small></div><div class="arrow">↓</div><div class="node"><b>context.available_tools</b><small>得到 schema 列表；BaseAgent 将其交给 LLMInvoker</small></div><div class="arrow">↓</div><div class="node green"><b>模型返回工具调用请求（若选择调用）</b><small>ToolExecutor 用工具名找到真实 Python 对象并执行</small></div><figcaption>补图 M · 工具描述链路与执行链路的分界</figcaption></figure><div class="code"><div class="codebar"><span>教学示意 · 简化后的工具 Schema 与工具调用（不是原始参数逐字复制）</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code># 发给模型的工具描述：
+{
+    "type": "function",
+    "function": {
+        "name": "calculator",
+        "description": "执行数学计算",
+        "parameters": {
+            "type": "object",
+            "properties": {"expression": {"type": "string"}},
+            "required": ["expression"]
+        }
+    }
+}
+# 模型可能返回的调用意图（简化）：
+# {"name": "calculator", "arguments": {"expression": "2+3"}}</code></pre></div><p>Schema 只是说明书；工具对象才真正实现功能。<code>selected_tools=None</code> 表示 Hub 聚合所有可用工具描述，<code>selected_tools=[]</code> 表示不提供工具描述，指定列表则只查相应名称。源码中 streaming 循环在没有 schema 时直接调用模型，不进入工具调用分支。</p></div><h3>6.5 手写一个最小注册中心（不需要 API Key）</h3>
+<div class="code"><div class="codebar"><span>教学示例 · 非仓库原样代码</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>class Calculator:
+    name = "calculator"
+    def execute(self, a, b):
+        return a + b
+
+class LocalProvider:
+    name = "local"
+    def __init__(self):
+        self.tools = {}
+    def register_tool(self, tool):
+        self.tools[tool.name] = tool
+    def get_tool(self, name):
+        return self.tools.get(name)
+
+class Hub:
+    providers = {}
+    @classmethod
+    def register_provider(cls, provider):
+        cls.providers[provider.name] = provider
+    @classmethod
+    def register_tool(cls, tool, provider="local"):
+        cls.providers[provider].register_tool(tool)
+    @classmethod
+    def get_tool(cls, name):
+        for provider in cls.providers.values():
+            tool = provider.get_tool(name)
+            if tool is not None:
+                return tool
+        return None
+
+# 启动时
+Hub.register_provider(LocalProvider())
+Hub.register_tool(Calculator())
+
+# 收到请求后（此处直接调用，未接入模型）
+calculator = Hub.get_tool("calculator")
+assert calculator is not None
+print(calculator.execute(2, 3))  # 5
+assert Hub.get_tool("missing") is None</code></pre></div>
+<p>这个实验去掉异步、Schema、MCP 和用户隔离，保留最关键的“注册 → 查找 → 执行”。练习：再写一个 WeatherStub 工具，返回固定字符串；不修改 Hub 的代码即可注册新工具，这就是扩展点的价值（不是真正的天气查询）。</p><h3>6.6 从初始化走到第一条 Agent 请求</h3><p>前端 Vite 配置将 /api 请求代理到 8000 端口；前端的 Agent API 使用 fetch 发送 POST 请求，并读取 response.body 的流。与之前学习过的 React <code>await response.json()</code> 不同，流式接口要逐块读取。</p>
+<div class="code"><div class="codebar"><span>源码摘录 · frontend/vite.config.ts</span><span>TypeScript</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      }
+    }
+  }
+})</code></pre></div>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/frontend/vite.config.ts" rel="noopener" target="_blank">frontend/vite.config.ts</a></p>
+<div class="code"><div class="codebar"><span>源码摘录 · frontend/src/services/api/agent.ts（分段）</span><span>TypeScript</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>const response = await fetch(`${API_BASE}/agent/chat`, {
+  method: 'POST',
+  headers: createJsonHeaders(token),
+  body: JSON.stringify({
+    ...request,
+    stream: true,
+  }),
+  signal,
+});
+// 检查 response.ok 后读取响应体
+const reader = response.body?.getReader();</code></pre></div>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/frontend/src/services/api/agent.ts" rel="noopener" target="_blank">frontend/src/services/api/agent.ts</a></p>
+<figure class="flow"><div class="node"><b>前端 fetch POST /api/v1/agent/chat</b><small>携带请求参数与认证信息</small></div><div class="arrow">↓</div><div class="node"><b>FastAPI agent_chat()</b><small>参数验证、消息安全检查、user_id</small></div><div class="arrow">↓</div><div class="node"><b>AgentService.chat()</b><small>会话、上下文、模型调用器</small></div><div class="arrow">↓</div><div class="node"><b>AgentHub.get_agent()</b><small>根据 Agent 名查找配置和类、创建 Agent</small></div><div class="arrow">↓</div><div class="node"><b>BaseAgent.run_streaming()</b><small>获取模型事件，按需使用工具</small></div><div class="arrow">↓</div><div class="node"><b>StreamingResponse / SSE</b><small>返回 text、tool_call、tool_result 等事件</small></div></figure>
+<figcaption>图 6 · 请求主链路。图中省略队列、图片处理、工具 Schema 构建及数据库保存等分支。</figcaption><p>实际 <code>agent_chat()</code> 在 stream=True 时创建 asyncio 任务，把 AgentService 输出放进队列，StreamingResponse 从队列逐项消费；非流式分支汇总 text 等事件后返回 JSON。阶段八再展开 SSE。<code>AgentService.chat()</code> 先建立/读取会话、构建上下文，随后选择 Agent 和 LLMInvoker（当前源码创建 fast profile invoker），并进入 run_streaming 或 run。此处仅用于串起第一阶段。</p>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/api/v1/endpoints/agent.py#L330-L477" rel="noopener" target="_blank">app/api/v1/endpoints/agent.py#L330-L477</a></p>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/agent/service.py#L131-L220" rel="noopener" target="_blank">app/agent/service.py#L131-L220</a></p>
+<div class="check"><b>自测：</b>AgentHub.get_agent("default") 返回的是类、配置还是实例？Tool 的实例在哪里存储？为什么不应该把每个工具的执行逻辑全部写进 main.py？</div>
+<div class="beginner"><div class="kicker">PYTHON 基础精讲 · 代码与架构补充</div><h3 id="s6-deep-4">6.7A 最后把启动期和请求期串起来</h3><figure class="architecture"><div class="two"><div class="layer blue"><b>启动期：一次应用启动</b><div class="inner">config.py<br/>构建 settings</div><div class="arrow">↓</div><div class="inner">main.py / lifespan<br/>初始化 DB、Agent</div><div class="arrow">↓</div><div class="inner">AgentHub<br/>保存类、配置、Provider</div></div><div class="layer green"><b>请求期：每次聊天请求</b><div class="inner">agent.py<br/>接收消息和用户身份</div><div class="arrow">↓</div><div class="inner">AgentService / ContextBuilder<br/>会话、上下文、可用工具</div><div class="arrow">↓</div><div class="inner">AgentHub.get_agent<br/>创建实例，再运行 BaseAgent</div></div></div><div class="arrow">启动期准备的注册表与配置 → 请求期使用</div><figcaption>补图 N · 两个时间阶段。应用正常启动不是每次发消息都重新运行 setup_agent_module；多进程或 reload 会另有启动过程。</figcaption></figure><table class="filemap"><thead><tr><th>文件</th><th>何时执行关键代码</th><th>你应该能回答的问题</th></tr></thead><tbody><tr><td>config/config_loader.py</td><td>首次 import 时执行 load_dotenv；加载函数在被调用时读取 YAML</td><td>配置来自哪里？</td></tr><tr><td>config/config.py</td><td>首次 import 时定义 Settings 并创建 settings</td><td>配置最终保存在哪里？</td></tr><tr><td>main.py</td><td>import 创建 app；lifespan 启动时初始化</td><td>为什么有 yield？</td></tr><tr><td>agent/__init__.py</td><td>lifespan 调用 setup_agent_module</td><td>谁负责登记工具？</td></tr><tr><td>agent/registry/hub.py</td><td>启动注册 / 请求期间查找</td><td>注册时是类还是对象？</td></tr><tr><td>api/v1/endpoints/agent.py</td><td>收到匹配的 HTTP 请求</td><td>用户消息与身份如何传进业务层？</td></tr><tr><td>agent/service.py</td><td>每次对话请求</td><td>如何构建上下文并得到模型响应？</td></tr></tbody></table><p>这就是阶段一真正需要理解的主线。即使暂时还看不懂 SSE 的每一个事件、RAG 如何计算相似度、ReAct 的每一行代码，也可以在脑中定位这些模块所处的阶段。</p></div></section>
+<section id="s7"><div class="eyebrow">CHAPTER 07 / 阶段一</div><h2>本地部署、启动检查与排错</h2><p class="lead">本节提供可操作步骤，但不宣称已经成功运行；当前源码存在需要先修复的地方。</p>
+<div class="warning"><b>部署前说明：</b>仓库 README 的部分步骤落后于当前代码。我根据实际 Compose、配置加载器和脚本整理了以下建议。未替你执行 git clone、安装、容器运行或外部 API 测试。请先确认每一步的输出，再进入下一步；不要把所有错误归因于自己的操作。</div><h3>7.1 基础环境与源码版本</h3><p>需要 Git、Python 3.12（优先使用 3.12.x 以提高依赖兼容性）、Docker + Compose 插件、Node.js（Vite 7 推荐兼容的 Node 22.12+ 或合适的 20.19+ 版本）。Python 后端依赖较多，首次安装以及本地 Embedding 下载可能占用较多磁盘、内存和网络资源。建议先创建独立虚拟环境。</p>
+<div class="code"><div class="codebar"><span>步骤 1 · 克隆与确认版本（可跳过 checkout 以学习更新代码）</span><span>Shell</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>git clone https://github.com/Decade-qiu/CookHero.git
+cd CookHero
+git rev-parse HEAD
+# 若需要与本文完全对照，可检出本文参考快照：
+git checkout ca2f79a3200ee75cd6ff560f354b29d025d87aa0
+# 建议创建自己的学习分支，方便后续修复
+git switch -c study/stage1
+python --version
+node --version
+npm --version
+docker --version
+docker compose version</code></pre></div>
+<p>若检出时提示快照不存在，可用当前 main，记录实际 commit，并对比配置模块是否已经修复。Windows 下若 <code>python</code> 未指向 Python 3.12，可使用 <code>py -3.12</code>。</p>
+<div class="code"><div class="codebar"><span>步骤 2A · macOS / Linux</span><span>Shell</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code># macOS / Linux
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt</code></pre></div>
+<div class="code"><div class="codebar"><span>步骤 2B · Windows</span><span>PowerShell</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code># Windows PowerShell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt</code></pre></div>
+<p>PowerShell 若禁止激活脚本，可直接使用 <code>.\.venv\Scripts\python.exe -m pip ...</code>（后续 Python 命令也使用该解释器）。不用降低全局安全策略。先确认 python -m pip --version 指向虚拟环境。</p><div class="beginner"><div class="kicker">PYTHON 基础精讲 · 代码与架构补充</div><h3 id="s7-deep-1">7.1A 虚拟环境、pip、npm 和 Docker 到底是什么关系</h3><figure class="architecture"><div class="diagram-grid"><div class="layer blue"><b>Python 虚拟环境 .venv</b><small>pip 安装 requirements.txt<br/>运行 FastAPI 后端</small></div><div class="layer api"><b>Node.js / npm</b><small>安装 frontend/package.json<br/>运行 Vite 开发服务器</small></div><div class="layer green"><b>Docker Compose</b><small>启动 PostgreSQL、Redis、Milvus、MinIO、etcd 容器</small></div></div><div class="arrow">三者各自准备依赖，最后协同工作</div><div class="node"><b>CookHero 本地系统</b><small>浏览器 5173 → 后端 8000 → 数据库与模型服务</small></div><figcaption>补图 O · Python 环境、Node 环境与容器不是同一个环境。</figcaption></figure><p><code>python -m venv .venv</code> 创建项目专属 Python 环境；激活只是让当前终端优先找到其中的 Python。<code>python -m pip install -r requirements.txt</code> 表示用当前解释器运行 pip，按照依赖文件安装包；<code>npm install</code> 则安装前端 JavaScript 依赖。Docker 镜像是一套预打包运行环境，容器是从镜像启动的实例，Compose 负责根据 YAML 编排多个容器。</p><p>建议打开三个终端：第一个从项目根目录启动 Docker Compose，第二个激活 Python 环境并启动 Uvicorn，第三个切换到 frontend 启动 Vite。这样每类日志都可以独立检查，定位问题更方便。</p></div><h3>7.2 配置 .env，优先保证最基本的模型与数据库功能</h3>
+<div class="code"><div class="codebar"><span>步骤 3 · 创建配置</span><span>Shell</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code># macOS / Linux
+cp .env.example .env
+# Windows PowerShell: Copy-Item .env.example .env
+# 生成随机 JWT 密钥，将结果填到 .env 的 JWT_SECRET_KEY：
+python -c "import secrets; print(secrets.token_hex(32))"</code></pre></div>
+<div class="code"><div class="codebar"><span>教学模板 · 按实际供应商与功能选择填写</span><span>dotenv</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code># 教学模板：替换占位符，禁止将真实密钥提交 Git
+LLM_API_KEY=&lt;normal模型供应商的实际key&gt;
+FAST_LLM_API_KEY=&lt;fast模型供应商的实际key&gt;
+JWT_SECRET_KEY=&lt;生成的随机字符串&gt;
+DATABASE_PASSWORD=&lt;自定义本地密码&gt;
+# 默认 Compose 未配置 Redis 密码；先保持一致
+REDIS_PASSWORD=
+# 默认 Milvus Compose 没有显式启用认证；不要填虚假的认证值
+MILVUS_USER=
+MILVUS_PASSWORD=
+# 可选能力的 key：有账户时填写
+VISION_API_KEY=
+RERANKER_API_KEY=
+YOUCOM_API_KEY=
+AMAP_API_KEY=
+IMAGE_GENERATION_API_KEY=
+IMGBB_STORAGE_API_KEY=</code></pre></div>
+<p>若只具备一个 OpenAI 兼容服务的密钥，可按其真实 base_url 和模型标识修改 YAML 的 fast、normal 两个 profile，并分别填相应环境变量。确保选择的模型支持工具调用；有些模型支持聊天却不支持 Function Calling。可选功能缺少 key 时，先在 config.yml 关闭暂时不需要的 reranker、web_search、deep_research、image_generation、mcp.amap 等开关；这不保证所有工具构造都可用，仍需观察日志。避免在配置中放置真实 key，也不要打印整个 settings 对象。</p><h3>7.3 启动基础设施</h3>
+<div class="code"><div class="codebar"><span>步骤 4 · 启动容器</span><span>Shell</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code># 保持在项目根目录，显式给 Compose 指定 .env
+# 注意：不要用默认示例密码做公网部署
+docker compose --env-file .env -f deployments/docker-compose.yml up -d
+docker compose --env-file .env -f deployments/docker-compose.yml ps</code></pre></div>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/deployments/docker-compose.yml" rel="noopener" target="_blank">deployments/docker-compose.yml</a></p>
+<p>使用 --env-file 是为了确保 Compose 读取项目根目录的 DATABASE_PASSWORD。只在 deployments 子目录执行 docker compose up -d，不一定会采用根目录 .env 的值，可能导致后端密码与实际数据库密码不匹配。</p><table><tr><th>服务</th><th>镜像 / 端口</th><th>职责</th></tr><tr><td>PostgreSQL</td><td>postgres:16-alpine / 5432</td><td>账号、会话、消息、饮食数据、统计</td></tr><tr><td>Redis</td><td>redis:alpine / 6379</td><td>精确缓存、限流与登录跟踪</td></tr><tr><td>Milvus</td><td>milvusdb/milvus:v2.5.14 / 19530、9091</td><td>向量与混合检索；注意 README 标注版本与 Compose 不完全一致</td></tr><tr><td>MinIO</td><td>9001 映射容器 9000</td><td>Milvus 对象存储依赖；映射不保证是 Web 控制台</td></tr><tr><td>etcd</td><td>容器内部 2379</td><td>Milvus 元数据依赖</td></tr></table><figure class="architecture"><div class="layer blue"><b>宿主机 Python 后端</b><small>localhost:8000</small></div><div class="arrow">↓ localhost 映射端口</div><div class="three"><div class="layer"><b>PostgreSQL</b><small>5432</small></div><div class="layer"><b>Redis</b><small>6379</small></div><div class="layer"><b>Milvus</b><small>19530</small><div class="inner">↓ Docker 内部网络<br/>etcd + MinIO</div></div></div><figcaption>图 7 · Docker 只运行基础设施；此部署方式中前端和 Python 后端仍在宿主机运行。</figcaption></figure><p>Compose 原文件把若干服务端口绑定到宿主机所有接口，并使用示例级 MinIO 密钥。只用于可信本地开发；若在共享网络环境，可将端口映射改为 127.0.0.1:宿主端口:容器端口，并妥善配置认证。容器启动不等于依赖全部 ready，查看 ps 和日志。</p>
+<div class="code"><div class="codebar"><span>步骤 4B · 依赖检查</span><span>Shell</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>docker compose -f deployments/docker-compose.yml logs --tail=80 postgres
+docker compose -f deployments/docker-compose.yml logs --tail=80 milvus
+docker exec cookhero_postgres pg_isready -U cookhero -d cookhero
+docker exec cookhero_redis redis-cli ping
+# 预期 Redis 输出 PONG</code></pre></div>
+<h3>7.4 当前源码的疑似启动阻塞：缺少导入</h3><p>在所读 config.py 中，Settings 类体有 <code>deep_research: DeepResearchConfig = load_deep_research_config()</code>，但是顶部 <code>from app.config.config_loader import (...)</code> 的导入列表没有 load_deep_research_config。与此同时 config_loader.py 已经定义该函数。按 Python 名称解析规则，在执行到此字段时预计会抛出 NameError（其他依赖或配置错误可能更早出现）。</p><p>先检查你实际检出的文件；若确实仍缺失，则只需在原 import 列表补一项。不要整段覆盖 config.py。</p>
+<div class="code"><div class="codebar"><span>建议修改 · 仅在确认缺失时添加</span><span>Python</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code># app/config/config.py 中的原导入列表，增加这一行
+from app.config.config_loader import (
+    # ... 保留所有已有导入
+    load_deep_research_config,
+    # ...
+)</code></pre></div>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/config/config.py" rel="noopener" target="_blank">app/config/config.py</a></p>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/config/config_loader.py" rel="noopener" target="_blank">app/config/config_loader.py</a></p>
+<div class="code"><div class="codebar"><span>步骤 5 · 导入验证</span><span>Shell</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code># 修改后先验证配置导入；注意不打印密钥
+python -c "from app.config import settings; print(settings.PROJECT_NAME, settings.API_V1_STR, settings.database.postgres.host)"
+# 预期：CookHero /api/v1 localhost（未更改默认值时）</code></pre></div>
+<h3>7.5 菜谱知识库初始化与数据库建表是两回事</h3><p>README 中的 <code>python -m scripts.howtocook_loader</code> 标为“初始化数据库”。然而当前文件树里 scripts/howtocook_loader.py 定义 HowToCookLoader 与解析方法，文件末尾未见直接执行入口；运行该模块不应被当作已将菜谱导入 Milvus 的证据。另一个 scripts/sync_data.py 有入口，会将 HowToCook 仓库 clone/pull 到 data/HowToCook，但同步 Markdown 也不等于向量入库。</p>
+<div class="code"><div class="codebar"><span>步骤 6 · 可选：同步源食谱（需要网络）</span><span>Shell</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>python -m scripts.sync_data
+# 预期：data/HowToCook 下出现食谱仓库，或更新已有仓库</code></pre></div>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/scripts/sync_data.py" rel="noopener" target="_blank">scripts/sync_data.py</a></p>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/scripts/howtocook_loader.py" rel="noopener" target="_blank">scripts/howtocook_loader.py</a></p>
+<p>当前 RAGService 的 _init_vector_stores() 调用 get_vector_store(..., chunks=[], force_rebuild=False)，优先连接已有 collection；没有 collection 时工厂可能用占位文档创建结构再删除占位数据。能启动 Milvus、能创建 collection、能查到真实食谱是三个不同检查点。此阶段不冒充已经验证了全局食谱导入方案；第七阶段会详细检查 Loader、元数据与索引构建流程。在这里只需先验证 Agent 和本地计算工具，不强依赖有食谱的知识库。</p>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/rag/vector_stores/vector_store_factory.py" rel="noopener" target="_blank">app/rag/vector_stores/vector_store_factory.py</a></p>
+<h3>7.6 启动后端和前端</h3>
+<div class="code"><div class="codebar"><span>步骤 7 · 后端</span><span>Shell</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code># 终端 A：项目根目录，虚拟环境已激活
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload</code></pre></div>
+<div class="code"><div class="codebar"><span>步骤 8 · 前端</span><span>Shell</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code># 终端 B：项目根目录
+cd frontend
+npm install
+npm run dev</code></pre></div>
+<p class="source">源码 · <a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/frontend/package.json" rel="noopener" target="_blank">frontend/package.json</a></p>
+<p>启动后端后，观察实际日志和异常。RAG 的本地 Embedding 使用 HuggingFace 模型，配置名为 BAAI/bge-small-zh-v1.5，源码指定 CPU 和归一化，首次可能需要下载。若安装报错，先定位具体依赖版本和 Python/系统架构，不要盲目升级所有包。前端通常显示 localhost:5173；若端口冲突，以 Vite 输出为准。</p><h3>7.7 按顺序验证，不要直接测试复杂 Agent</h3>
+<div class="code"><div class="codebar"><span>步骤 9 · HTTP 验证</span><span>Shell</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code># 先测试无需登录的根路由
+curl http://127.0.0.1:8000/
+# 预期：{"message":"Welcome to CookHero API!"}
+# 再测试保护接口：未携带令牌时预期 401
+curl -i http://127.0.0.1:8000/api/v1/agent/tools</code></pre></div>
+<ol><li>打开 <a href="http://127.0.0.1:8000/docs">后端 Swagger 文档</a>，确认 API 可加载；打开 <a href="http://localhost:5173">前端页面</a>。</li><li>使用前端注册并登录自己的测试账号。浏览器开发者工具 Network 中观察 POST、状态码、响应；不要截图或分享真实 JWT。</li><li>进入 Agent 模式，选择计算器工具，输入“请调用计算器计算 125 × 36”。预期数值 4500；若成功调用，应出现工具调用与结果事件，而不是仅凭答对数值判定工具被用过。</li><li>继续提问，检查是否复用会话 ID；刷新页面，观察消息与工具轨迹是否保留。</li><li>最后再测试知识库、MCP、图片等依赖外部服务的能力。未配置相应服务时不要期待成功。</li></ol><p>如果需要直接用 HTTP 验证已认证的工具列表，用自己的测试 token 替换占位符（不要在共享终端记录真实令牌）：</p>
+<div class="code"><div class="codebar"><span>教学命令 · 已认证工具列表</span><span>Shell</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code>curl -H "Authorization: Bearer &lt;你的测试JWT&gt;"   http://127.0.0.1:8000/api/v1/agent/tools</code></pre></div>
+<p>实际 endpoint 会返回按 server 分组的工具列表，并排除 subagent 类型；因此不要期待在该接口看到全部子代理。子代理使用独立的 /agent/subagents 等端点。</p><div class="beginner"><div class="kicker">PYTHON 基础精讲 · 代码与架构补充</div><h3 id="s7-deep-2">7.7A 调试时从哪里开始，不用一上来就读完整报错栈</h3><p>下面是可操作的排查顺序，而不是本次已经验证成功的运行结果。先确认较低层的资源可用，再逐步验证上层业务。</p><figure class="flow"><div class="node blue"><b>Python 环境 / import</b><small>版本与依赖可用；先修复配置导入问题</small></div><div class="arrow">↓</div><div class="node"><b>Docker 基础设施</b><small>docker compose ps；数据库连接与认证</small></div><div class="arrow">↓</div><div class="node api"><b>后端根路由 /docs</b><small>证明 FastAPI 应用启动并能处理请求</small></div><div class="arrow">↓</div><div class="node"><b>注册登录 / 工具列表</b><small>证明用户认证、数据库及本地注册表可用</small></div><div class="arrow">↓</div><div class="node green"><b>只选 calculator 测试 Agent</b><small>验证模型调用 + 工具调用 + SSE</small></div><div class="arrow">↓</div><div class="node"><b>知识库 / MCP / 图片等功能</b><small>再逐个配置并测试外部依赖</small></div><figcaption>补图 P · 从最简单到最复杂的验收顺序</figcaption></figure><p>如果根路由不能访问，先看 Uvicorn 终端中的 traceback（从最后一行异常类型与消息入手，再往上看哪个文件触发）。例如 <code>NameError: name 'load_deep_research_config' is not defined</code> 指向名称未定义，和模型 API Key 错误不是一类问题；<code>ConnectionRefusedError</code> 可能是服务未启动、端口错误或监听地址问题。每次只改变一个变量，并重新测试。</p></div><h3>7.8 排错表（从底层往上排查）</h3><table><tr><th>现象</th><th>检查</th><th>处理思路</th></tr><tr><td>NameError: load_deep_research_config</td><td>app/config/config.py 的 import</td><td>若仍缺失，按第 7.4 节补导入。</td></tr><tr><td>FileNotFoundError: config.yml</td><td>当前工作目录</td><td>cd 回 CookHero 根目录，再用 app.main:app 启动。</td></tr><tr><td>ModuleNotFoundError</td><td>python -m pip --version</td><td>确认虚拟环境和 requirements 安装成功。</td></tr><tr><td>JWT_SECRET_KEY not configured</td><td>.env 是否存在、变量非空</td><td>生成随机密钥并重启；不要使用模板值。</td></tr><tr><td>Postgres 连接或密码错误</td><td>容器状态、端口、DB 用户、密码</td><td>显式 --env-file；已有数据卷不会因修改环境变量自动重置密码，需按实际数据库账号安全修改。</td></tr><tr><td>Redis AuthenticationError</td><td>REDIS_PASSWORD 与容器实际配置</td><td>本地默认 Compose 无密码时留空；共享/生产环境另行配置安全认证。</td></tr><tr><td>Embedding 下载失败</td><td>HuggingFace 访问、磁盘、代理</td><td>在合法可访问的环境下载或使用匹配的本地模型配置。</td></tr><tr><td>Milvus 连接异常</td><td>容器日志及 etcd/MinIO</td><td>确认各依赖 ready、端口正确、无虚假认证值。</td></tr><tr><td>API 401</td><td>Authorization 头与登录状态</td><td>重新登录；未认证访问保护路由本来就应返回 401。</td></tr><tr><td>模型服务 401 / 404 / 429</td><td>key、base_url、model 名、额度</td><td>确认 fast 与 normal 的实际服务商；查看供应商响应与日志。</td></tr><tr><td>无工具事件</td><td>selected_tools、模型工具能力</td><td>确认工具选择、Schema 是否传入、模型是否支持 tools。</td></tr><tr><td>页面 502 / fetch failed</td><td>后端监听、Vite 代理目标</td><td>先检查 curl 根路由，再检查浏览器 Network。</td></tr><tr><td>RAG 无结果</td><td>collection 数据量、真实索引</td><td>不要把 sync_data 或建空 collection 当作成功导入菜谱。</td></tr></table><h3>7.9 结束实验</h3>
+<div class="code"><div class="codebar"><span>步骤 10 · 正常停止</span><span>Shell</span><button onclick="copyCode(this)" type="button">复制</button></div><pre><code># 分别在前端和后端终端 Ctrl+C
+# 在项目根目录停止基础设施：
+docker compose --env-file .env -f deployments/docker-compose.yml down
+# 如需以后继续实验，保留 deployments/volumes 下的数据
+# 不要为了排错直接删除数据目录</code></pre></div>
+</section>
+<section id="s8"><div class="eyebrow">CHAPTER 08 / 阶段一</div><h2>阶段复盘与实战验收</h2><p class="lead">把学习结果变成可以自行讲明白、验证和复现的能力。</p>
+<h3>8.1 阶段一学习清单</h3><div class="checklist" id="checklist">
+<label><input data-check="0" type="checkbox"/><span>了解项目业务功能与整体架构：能画出两套对话流程。</span></label>
+<label><input data-check="1" type="checkbox"/><span>了解项目目录结构与模块职责：能定位入口、服务层与核心模块。</span></label>
+<label><input data-check="2" type="checkbox"/><span>理解 config.yml 和 .env 配置机制：能解释加载、覆盖、类型校验。</span></label>
+<label><input data-check="3" type="checkbox"/><span>理解 FastAPI 与 lifespan：能区分 import、startup、HTTP 请求、shutdown。</span></label>
+<label><input data-check="4" type="checkbox"/><span>理解 Agent 模块初始化流程：能说明 3 类 Provider 与各注册步骤。</span></label>
+<label><input data-check="5" type="checkbox"/><span>理解 Agent、Tool、Provider 注册过程：能手写最小注册中心。</span></label>
+<label><input data-check="6" type="checkbox"/><span>完成本地部署与运行：验证后端根路由、前端登录、计算器工具事件；尚有阻塞时记录原因。</span></label>
+</div><div class="progress"><div id="bar"></div></div><p class="muted" id="progressText">0 / 7 完成</p><p class="muted">勾选状态尝试保存在当前浏览器本地；不同设备或部分本地文件浏览器可能不支持持久化。可打印或手工记录。</p><h3>8.2 建议动手任务</h3><table><tr><th>任务</th><th>通过标准</th></tr><tr><td>配置实验</td><td>能用 Pydantic 解析端口字符串，并解释非法配置为什么报错。</td></tr><tr><td>最小 lifespan</td><td>能观察 STARTUP、HTTP 请求、SHUTDOWN 的不同触发时机。</td></tr><tr><td>最小注册中心</td><td>能新增一个工具且不修改 Hub 核心查找代码。</td></tr><tr><td>源码调试</td><td>在 main.lifespan、setup_agent_module、AgentHub.get_agent、agent_chat 中设置断点，理解启动和请求分界。</td></tr><tr><td>端到端验证</td><td>浏览器确认 200/401、请求体和 SSE 工具事件；记录具体 commit、环境版本及未通过项目。</td></tr></table><p>如用 VS Code，启动后端调试时可先不加 --reload，以减少子进程带来的断点调试困难。条件允许再测试完整项目。</p><div class="beginner"><div class="kicker">PYTHON 基础精讲 · 代码与架构补充</div><h3 id="s8-deep-1">8.2A 学会用自己的话解释，而不是背函数名</h3><p>以下是建议在本阶段完成的独立口述练习。先画图，再用自己的话解释每条箭头，最后打开对应源码核对。</p><ol class="steps"><li>从 <code>uvicorn app.main:app</code> 开始，说清楚 import、app 对象创建、lifespan 启动、HTTP 请求处理四个时间点。</li><li>画出 <code>.env + config.yml → config_loader → Pydantic 模型 → Settings → settings</code>，解释为什么多个文件不等于多份配置。</li><li>追踪 <code>CalculatorTool()</code> 从 register_common_tools 到 LocalToolProvider._tools，解释注册和执行为什么是两回事。</li><li>解释 AgentHub._agents 保存类和配置，而 get_agent 创建对象，DefaultAgent 为什么可以只写 pass。</li><li>说清楚前端的请求如何经 FastAPI 进入 AgentService，并说明工具 Schema 是怎么从注册表获得的。</li></ol><div class="check"><b>通过标准：</b>即使不记得每个函数的全部参数，也能正确找到文件、说出职责与输入输出，画出完整调用主线。</div></div><h3>8.3 面试问题（先自己答，再展开）</h3>
+<details><summary>为什么 CookHero 同时需要 FastAPI 和 Uvicorn？</summary><p>FastAPI 负责 ASGI 应用内的路由、验证和业务逻辑；Uvicorn 负责监听 HTTP 端口并将请求交给应用。两者分别属于应用框架和服务器。</p></details>
+<details><summary>lifespan 中 yield 前后代码分别何时执行？</summary><p>前半部分在应用启动时运行，yield 将控制权交回框架处理请求，正常 shutdown 后执行后半部分。它不是每次请求的 generator 响应。模块导入又是更早的独立阶段。</p></details>
+<details><summary>为什么采用 AgentHub + Provider，而不是在 Agent 中直接 import 所有工具？</summary><p>注册中心统一查找入口，Provider 封装不同工具来源，Agent 可依据工具名或 schema 动态获取能力。新增来源不必修改 Agent 执行循环。应注意多进程状态和权限边界。</p></details>
+<details><summary>DefaultAgent 为什么可以只有 pass？</summary><p>继承 BaseAgent，复用其构造和运行逻辑。注册时保留类和配置，get_agent 时实例化，具体工具列表由上下文决定。</p></details>
+<details><summary>什么时候模型会真的执行工具？</summary><p>模型返回工具调用描述，应用通过执行器查找并执行实际 Python/远程工具。注册阶段仅准备组件，不直接执行用户任务。</p></details>
+<details><summary>为什么不能把 API Key 放在 config.yml 后提交 Git？</summary><p>密钥泄露可造成未授权调用和费用损失；使用 .env 或生产密钥管理，忽略真实 .env，避免日志打印。若已泄露应轮换密钥。</p></details>
+<details><summary>数据库 init_db() 是否完成 RAG 知识库初始化？</summary><p>不是。它是 SQLAlchemy 建表逻辑；RAG 的文档同步、解析、向量索引和 Milvus collection 是不同流程。</p></details>
+<details><summary>为什么有时未进入 lifespan 就启动失败？</summary><p>Python import 会执行模块顶层代码，包括 Settings 默认表达式、RAGService 单例创建、engine 初始化等；配置、依赖或外部服务异常可能先发生。</p></details>
+<h3>8.4 一张图记住本阶段</h3>
+<figure class="flow"><div class="node"><b>配置先准备</b><small>config_loader → Settings → settings</small></div><div class="arrow">↓</div><div class="node"><b>应用启动</b><small>Uvicorn 导入 main.py → FastAPI → lifespan</small></div><div class="arrow">↓</div><div class="node"><b>基础资源与注册</b><small>init_db → AgentHub / Provider / Tool / Agent → MCP</small></div><div class="arrow">↓</div><div class="node"><b>请求进入</b><small>React fetch → 路由 → AgentService</small></div><div class="arrow">↓</div><div class="node"><b>查找与执行</b><small>根据配置创建 Agent；按需调用 Tool；返回结果</small></div></figure>
+<div class="note"><b>下一阶段：LLM 与 Function Calling。</b> 我们将从 app/llm/provider.py 入手，重点分析 ChatOpenAI、Messages、bind_tools、ainvoke/astream 与工具参数 Schema，理解模型如何生成一个结构化的工具调用请求。本阶段无需提前掌握完整执行循环。</div><h3>源码索引与核验范围</h3><p>本文通过 GitHub 读取 main 的完整目录树、README、PROJECT_STRUCTURE 文档及关键启动和配置文件，参考树 SHA 如封面所示。源码链接用于进一步核对；当前环境未实际运行项目，因此代码示例的预期结果、排错建议与改动方案应由你在本地验证。特别保留 config.py 缺失导入、README 与配置差异、菜谱入库入口未确认三项限制。</p><table><tr><th>主题</th><th>源码文件</th></tr>
+<tr><td>总体文档</td><td><a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/README.md" rel="noopener" target="_blank">README.md</a></td></tr>
+<tr><td>目录文档</td><td><a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/docs/PROJECT_STRUCTURE.md" rel="noopener" target="_blank">docs/PROJECT_STRUCTURE.md</a></td></tr>
+<tr><td>配置入口</td><td><a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/config/config.py" rel="noopener" target="_blank">app/config/config.py</a></td></tr>
+<tr><td>配置加载</td><td><a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/config/config_loader.py" rel="noopener" target="_blank">app/config/config_loader.py</a></td></tr>
+<tr><td>模型配置</td><td><a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/config/llm_config.py" rel="noopener" target="_blank">app/config/llm_config.py</a></td></tr>
+<tr><td>应用入口</td><td><a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/main.py" rel="noopener" target="_blank">app/main.py</a></td></tr>
+<tr><td>数据库连接</td><td><a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/database/session.py" rel="noopener" target="_blank">app/database/session.py</a></td></tr>
+<tr><td>初始化</td><td><a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/agent/__init__.py" rel="noopener" target="_blank">app/agent/__init__.py</a></td></tr>
+<tr><td>注册中心</td><td><a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/agent/registry/hub.py" rel="noopener" target="_blank">app/agent/registry/hub.py</a></td></tr>
+<tr><td>本地 Provider</td><td><a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/agent/tools/providers/local.py" rel="noopener" target="_blank">app/agent/tools/providers/local.py</a></td></tr>
+<tr><td>默认 Agent</td><td><a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/agent/agents/default.py" rel="noopener" target="_blank">app/agent/agents/default.py</a></td></tr>
+<tr><td>上下文</td><td><a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/agent/context.py" rel="noopener" target="_blank">app/agent/context.py</a></td></tr>
+<tr><td>Agent API</td><td><a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/api/v1/endpoints/agent.py" rel="noopener" target="_blank">app/api/v1/endpoints/agent.py</a></td></tr>
+<tr><td>Agent Service</td><td><a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/app/agent/service.py" rel="noopener" target="_blank">app/agent/service.py</a></td></tr>
+<tr><td>前端代理</td><td><a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/frontend/vite.config.ts" rel="noopener" target="_blank">frontend/vite.config.ts</a></td></tr>
+<tr><td>基础设施</td><td><a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/deployments/docker-compose.yml" rel="noopener" target="_blank">deployments/docker-compose.yml</a></td></tr>
+<tr><td>环境变量模板</td><td><a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/.env.example" rel="noopener" target="_blank">.env.example</a></td></tr>
+<tr><td>食谱同步</td><td><a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/scripts/sync_data.py" rel="noopener" target="_blank">scripts/sync_data.py</a></td></tr>
+<tr><td>食谱解析</td><td><a href="https://github.com/Decade-qiu/CookHero/blob/ca2f79a3200ee75cd6ff560f354b29d025d87aa0/scripts/howtocook_loader.py" rel="noopener" target="_blank">scripts/howtocook_loader.py</a></td></tr>
+</table>
+</section><footer>CookHero 源码学习手册 · 阶段 01 / 08 · 仅供学习参考</footer></main><script>function copyCode(btn){const s=btn.closest('.code').querySelector('pre').innerText;const done=()=>{btn.textContent='已复制';setTimeout(()=>btn.textContent='复制',1200)};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(done).catch(()=>fallback(s,btn))}else{fallback(s,btn)}}function fallback(s,btn){const t=document.createElement('textarea');t.value=s;document.body.appendChild(t);t.select();try{if(document.execCommand('copy')){btn.textContent='已复制';setTimeout(()=>btn.textContent='复制',1200)}else btn.textContent='请手动复制'}catch(e){btn.textContent='请手动复制'}t.remove()}const checks=[...document.querySelectorAll('[data-check]')];const key='cookhero-stage1-'+ 'ca2f79a';function update(){const n=checks.filter(c=>c.checked).length;document.getElementById('bar').style.width=100*n/checks.length+'%';document.getElementById('progressText').textContent=n+' / '+checks.length+' 完成';try{localStorage.setItem(key,JSON.stringify(checks.map(c=>c.checked)))}catch(e){}}try{const saved=JSON.parse(localStorage.getItem(key)||'[]');checks.forEach((c,i)=>c.checked=!!saved[i])}catch(e){}checks.forEach(c=>c.addEventListener('change',update));update();
+(function(){const button=document.getElementById('toc-toggle'),panel=document.getElementById('toc-panel'),scrim=document.getElementById('toc-scrim'),mq=window.matchMedia('(max-width:850px)'),key='cookhero-stage1-toc-v2';let closed=mq.matches;try{const pref=localStorage.getItem(key);if(!mq.matches&&pref!==null)closed=pref==='closed'}catch(e){}function apply(value,save){closed=value;document.body.classList.toggle('toc-closed',closed);button.setAttribute('aria-expanded',String(!closed));button.setAttribute('aria-label',closed?'展开目录':'收起目录');button.title=closed?'展开目录':'收起目录';panel.inert=closed;if(save&&!mq.matches){try{localStorage.setItem(key,closed?'closed':'open')}catch(e){}}}apply(closed,false);button.addEventListener('click',()=>apply(!closed,true));scrim.addEventListener('click',()=>apply(true,false));panel.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>{if(mq.matches)apply(true,false)}));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!closed){apply(true,true);button.focus()}});mq.addEventListener('change',e=>{let next=e.matches;try{if(!e.matches)next=localStorage.getItem(key)==='closed'}catch(e){}apply(next,false)})})();</script></body></html>
