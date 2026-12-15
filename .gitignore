@@ -1,9 +1,24 @@
+# Python 虚拟环境和缓存
+.venv/
+venv/
+__pycache__/
+*.pyc
+site-packages/
+
+# API Key
 .env
 .env.*
 !.env.example
-__pycache__/
-*.pyc
-.venv/
-venv/
+
+# 项目依赖及编译产物
+node_modules/
+target/
+*.class
+
+# IDE配置
 .idea/
 .vscode/
+
+# 私人资料
+/简历/
+/面试准备/
