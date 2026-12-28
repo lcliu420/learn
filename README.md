@@ -10,6 +10,7 @@
 | ----------------------------------------------- | ----------------------------------------------------- |
 | [Agent Learning](./Agent%20Learning/)           | LLM、RAG、MCP、Agent、Multi-Agent 及相关项目实践      |
 | [Backend Development](./Backend%20Development/) | Java、Spring Boot、MySQL、Redis、消息队列及计算机基础 |
+| [每日学习记录](./Learning%20Log.md)             | 按日期记录每天的学习内容和进度                        |
 
 ## 🎯 学习目标
 
