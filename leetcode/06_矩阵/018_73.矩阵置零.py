@@ -52,14 +52,35 @@ n == matrix[0].length
 ============================================================
 """
 
+import sys
 
 class Solution:
     def setZeroes(self, matrix: list[list[int]]) -> None:
-        pass
+        m = len(matrix)
+        n = len(matrix[0])
+        row = set()
+        col = set()
+
+        for i in range(m):
+            for j in range(n):
+                if matrix[i][j] == 0:
+                    row.add(i)
+                    col.add(j)
+        for i in range(m):
+            for j in range(n):
+                if i in row or j in col:
+                    matrix[i][j] = 0
 
 
 # ==================== ACM 输入输出 ====================
 
+matrix = []
+for line in sys.stdin:
+    if not line.strip():
+        break
+    matrix.append(list(map(int, line.split())))
+Solution().setZeroes(matrix)
+print(matrix)
 
 """
 矩阵每行占一行，元素用空格分隔。

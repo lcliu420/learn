@@ -46,14 +46,34 @@ n == matrix[i].length
 ============================================================
 """
 
+import sys
 
 class Solution:
     def searchMatrix(self, matrix: list[list[int]], target: int) -> bool:
-        pass
+        m = len(matrix)
+        n = len(matrix[0])
+        i = 0
+        j = n - 1
+        while i <= m - 1 and j >= 0:
+            if matrix[i][j] > target:
+                j -= 1
+            elif matrix[i][j] < target:
+                i += 1
+            else:
+                return True
+
+        return False
 
 
 # ==================== ACM 输入输出 ====================
 
+matrix = []
+for line in sys.stdin:
+    if not line.strip():
+        break
+    matrix.append(list(map(int, line.split())))
+target = matrix.pop()[0]
+print(Solution().searchMatrix(matrix, target))
 
 """
 矩阵每行占一行，元素用空格分隔。最后一行为额外参数。

@@ -40,11 +40,19 @@
 
 class Solution:
     def maxSubArray(self, nums: list[int]) -> int:
-        pass
+        cur = nums[0]
+        ans = nums[0]
+        for i in range(1, len(nums)):
+            cur = max(cur + nums[i], nums[i])
+            ans = max(ans, cur)
+        return ans
+        
 
 
 # ==================== ACM 输入输出 ====================
 
+nums = list(map(int, input().split()))
+print(Solution().maxSubArray(nums))
 
 """
 测试输入：

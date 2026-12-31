@@ -46,11 +46,57 @@ m、n 分别为 s、t 的长度，Σ 为字符集大小。
 
 class Solution:
     def minWindow(self, s: str, t: str) -> str:
-        pass
+        if len(t) > len(s) or not t:
+            return ""
+
+        # need 记录每种字符的最低需求，window 只统计窗口中与 t 有关的字符。
+        need = {}
+        window = {}
+        for ch in t:
+            need[ch] = need.get(ch, 0) + 1
+
+        left = 0
+        min_length = float('inf')
+        start = 0
+        # valid 统计出现次数已达标的字符种类数。例如 t = "AAB" 时，最多有 2 种达标。
+        valid = 0
+
+        for right in range(len(s)):
+            ch = s[right]
+            if ch in need:
+                window[ch] = window.get(ch, 0) + 1
+                # 只有从不足变为刚好达标时才加 1，多出的同类字符不重复计数。
+                if window[ch] == need[ch]:
+                    valid += 1
+
+            # 所有字符都达标后，先记录当前答案，再尝试收缩左端，直到窗口无法覆盖 t。
+            while valid == len(need):
+                if right - left + 1 < min_length:
+                    start = left
+                    min_length = right - left + 1
+
+                d = s[left]
+                if d in need:
+                    # 移出前若数量刚好够用，移出后就会缺少一种字符。
+                    if window[d] == need[d]:
+                        valid -= 1
+                    window[d] -= 1
+                left += 1
+
+        if min_length == float('inf'):
+            return ""
+        return s[start:start+min_length]
+
+
+
+
 
 
 # ==================== ACM 输入输出 ====================
 
+s = input()
+t = input()
+print(Solution().minWindow(s, t))
 
 """
 测试输入：

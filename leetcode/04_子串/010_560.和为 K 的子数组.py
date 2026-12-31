@@ -35,11 +35,28 @@
 
 class Solution:
     def subarraySum(self, nums: list[int], k: int) -> int:
-        pass
+        # freq 记录各前缀和的出现次数。空前缀的和为 0，可统计从下标 0 开始的子数组。
+        freq = {0: 1}
+        pre = 0
+        ans = 0
+
+        for num in nums:
+            pre += num
+
+            # 当前前缀和减去之前的前缀和等于 k，因此每个 pre - k 都对应一个合法起点。
+            if pre - k in freq:
+                ans += freq[pre-k]
+
+            # 先查询再记录，避免 k 为 0 时把当前前缀与自身配对，误计空子数组。
+            freq[pre] = freq.get(pre, 0) + 1
+        return ans
 
 
 # ==================== ACM 输入输出 ====================
 
+nums = list(map(int, input().split()))
+k = int(input())
+print(Solution().subarraySum(nums, k))
 
 """
 测试输入：

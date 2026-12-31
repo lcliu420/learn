@@ -31,14 +31,35 @@
 ============================================================
 """
 
+from collections import deque
 
 class Solution:
     def maxSlidingWindow(self, nums: list[int], k: int) -> list[int]:
-        pass
+        ans = []
+        # 队列保存候选元素的下标，下标从小到大，对应的值从大到小。
+        q = deque()
+
+        for i in range(len(nums)):
+            # 窗口左端为 i - k + 1。窗口每次只移动一格，最多有一个下标过期。
+            if q and q[0] + k <= i:
+                q.popleft()
+
+            # 新元素比队尾元素更晚过期，值又不小于它，因此队尾元素可以淘汰。
+            while q and nums[q[-1]] <= nums[i]:
+                q.pop()
+            q.append(i)
+
+            # 凑满 k 个元素后，队首下标对应的值就是当前窗口的最大值。
+            if i >= k - 1:
+                ans.append(nums[q[0]])
+        return ans
 
 
 # ==================== ACM 输入输出 ====================
 
+nums = list(map(int, input().split()))
+k = int(input())
+print(Solution().maxSlidingWindow(nums, k))
 
 """
 测试输入：

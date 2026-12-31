@@ -38,14 +38,26 @@ intervals[i].length == 2
 ============================================================
 """
 
+import json
 
 class Solution:
     def merge(self, intervals: list[list[int]]) -> list[list[int]]:
-        pass
+        ans = []
+        intervals.sort(key = lambda x : x[0])
+        for interval in intervals:
+            start = interval[0]
+            end = interval[1]
+            if not ans or ans[-1][1] < start:
+                ans.append([start, end])
+            else:
+                ans[-1][1] = max(ans[-1][1], end)
+        return ans
 
 
 # ==================== ACM 输入输出 ====================
 
+intervals = json.loads(input())
+print(Solution().merge(intervals))
 
 """
 区间列表用一行 JSON 二维数组表示。

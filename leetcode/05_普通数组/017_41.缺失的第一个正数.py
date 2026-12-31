@@ -39,11 +39,24 @@
 
 class Solution:
     def firstMissingPositive(self, nums: list[int]) -> int:
-        pass
+        n = len(nums)
+        for i in range(n):
+            while 1 <= nums[i] <= n:
+                j = nums[i] - 1
+                if nums[i] == nums[j]:
+                    break
+                nums[i], nums[j] = nums[j], nums[i]
+        for i in range(n):
+            if nums[i] != i + 1:
+                return i + 1
+        return n + 1
+
 
 
 # ==================== ACM 输入输出 ====================
 
+nums = list(map(int, input().split()))
+print(Solution().firstMissingPositive(nums))
 
 """
 测试输入：

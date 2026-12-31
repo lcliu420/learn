@@ -48,14 +48,29 @@ n == matrix.length == matrix[i].length
 ============================================================
 """
 
+import sys
 
 class Solution:
     def rotate(self, matrix: list[list[int]]) -> None:
-        pass
+        n = len(matrix)
+        for i in range(n - 1):
+            for j in range(i + 1, n):
+                matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j]
+        for row in matrix:
+            row.reverse()
+
 
 
 # ==================== ACM 输入输出 ====================
 
+matrix = []
+for line in sys.stdin:
+    if not line.strip():
+        break
+    matrix.append(list(map(int, line.split())))
+Solution().rotate(matrix)
+for row in matrix:
+    print(*row)
 
 """
 矩阵每行占一行，元素用空格分隔。
